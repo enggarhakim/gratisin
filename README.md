@@ -6,7 +6,7 @@ Gratisin mengumpulkan promo game dan aplikasi gratis di Android. Pilih platform,
 
 ## Cara pakai
 
-Di halaman rilis, buka **Assets** dan pilih berkas `.apk`. Gunakan Android 6 atau lebih baru dengan Android System WebView yang sudah diperbarui. Kalau masih memakai Freegames, APK Gratisin bisa langsung dipasang sebagai pembaruan.
+Di halaman rilis, buka **Assets** dan pilih berkas `.apk`. Gunakan Android 6 atau lebih baru dengan Android System WebView yang sudah diperbarui. Versi 3.0 memakai kunci tanda tangan baru. Kalau masih memakai Freegames atau Gratisin 2.3 ke bawah, copot dulu aplikasi lamanya.
 
 Pilih kategori di tab **Gratis**. Angka di dalam kurung adalah jumlah promonya. Tahan satu kategori lalu geser untuk mengatur urutannya. Kalau satu judul tersedia di beberapa toko, buka detailnya untuk memilih tempat klaim.
 
