@@ -1,0 +1,80 @@
+name: APK
+on:
+  pull_request:
+  release:
+    types: [published]
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    permissions:
+      contents: write
+    env:
+      RUSTUP_TOOLCHAIN: 1.85.1
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - name: Siapkan alat
+        run: |
+          echo "JAVA_HOME=$JAVA_HOME_17_X64" >> "$GITHUB_ENV"
+          echo "$JAVA_HOME_17_X64/bin" >> "$GITHUB_PATH"
+          echo "ANDROID_NDK_HOME=$ANDROID_HOME/ndk/27.2.12479018" >> "$GITHUB_ENV"
+          (yes || true) | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" 'platforms;android-34' 'build-tools;34.0.0' 'ndk;27.2.12479018' > /dev/null
+          rustup toolchain install 1.85.1 --profile minimal -t aarch64-linux-android -t armv7-linux-androideabi -t x86_64-linux-android
+      - name: Tes
+        run: cargo test --locked --lib
+      - name: Kunci rilis
+        if: github.event_name == 'release'
+        env:
+          KEYSTORE: ${{ secrets.KEYSTORE_BASE64 }}
+          PRERELEASE: ${{ github.event.release.prerelease }}
+        run: |
+          mkdir -p build
+          if [ -n "$KEYSTORE" ]; then
+            echo "$KEYSTORE" | base64 -d > build/test.jks
+          elif [ "$PRERELEASE" != true ]; then
+            echo '::error::Isi secret KEYSTORE_BASE64 dulu, atau tandai rilis ini sebagai pre-release.'
+            exit 1
+          else
+            echo 'SUFFIX=-uji' >> "$GITHUB_ENV"
+          fi
+      - name: Build
+        run: |
+          bash build.sh
+          version=$("$ANDROID_HOME/build-tools/34.0.0/aapt" dump badging gratisin.apk | sed -n "s/.*versionName='\([^']*\)'.*/\1/p")
+          echo "APK=gratisin-$version${SUFFIX:-}.apk" >> "$GITHUB_ENV"
+          mv gratisin.apk "gratisin-$version${SUFFIX:-}.apk"
+          "$ANDROID_HOME/build-tools/34.0.0/apksigner" verify --print-certs gratisin-*.apk
+          sha256sum gratisin-*.apk
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: apk
+          path: gratisin-*.apk
+      - name: Uji di emulator
+        if: github.event_name == 'pull_request'
+        run: |
+          sudo chmod 666 /dev/kvm
+          export ANDROID_AVD_HOME="$RUNNER_TEMP/avd"
+          mkdir -p "$ANDROID_AVD_HOME"
+          image='system-images;android-34;google_apis;x86_64'
+          (yes || true) | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" emulator platform-tools "$image" > /dev/null
+          echo no | "$ANDROID_HOME/cmdline-tools/latest/bin/avdmanager" create avd -n uji -k "$image" -d pixel_5
+          "$ANDROID_HOME/emulator/emulator" -avd uji -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader_indirect -memory 4096 -cores 4 > emulator.log 2>&1 &
+          export PATH="$ANDROID_HOME/platform-tools:$PATH"
+          timeout 420 adb wait-for-device shell 'while [ "$(getprop sys.boot_completed)" != 1 ]; do sleep 2; done' || { cat emulator.log; exit 1; }
+          python3 .github/uji_emulator.py "$APK"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        if: always() && github.event_name == 'pull_request'
+        with:
+          name: layar
+          path: layar
+          if-no-files-found: ignore
+      - name: Lampirkan ke rilis
+        if: github.event_name == 'release'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.event.release.tag_name }}
+        run: gh release upload "$TAG" "$APK" --clobber --repo "$GITHUB_REPOSITORY"

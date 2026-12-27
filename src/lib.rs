@@ -5,11 +5,44 @@ use std::collections::HashSet;
 fn between<'a>(s: &'a str, start: &str, end: &str) -> Option<&'a str> {
     Some(s.split_once(start)?.1.split_once(end)?.0.trim())
 }
+fn entity(name: &str) -> Option<char> {
+    match name {
+        "quot" => Some('"'),
+        "apos" => Some('\''),
+        "amp" => Some('&'),
+        "lt" => Some('<'),
+        "gt" => Some('>'),
+        "nbsp" => Some(' '),
+        _ => {
+            let number = name.strip_prefix('#')?;
+            let code = match number.strip_prefix(['x', 'X']) {
+                Some(hex) => u32::from_str_radix(hex, 16),
+                None => number.parse(),
+            };
+            char::from_u32(code.ok()?).filter(|c| !c.is_control())
+        }
+    }
+}
+// Decode in one pass so "&amp;#39;" stays the literal text "&#39;".
 fn decode(s: &str) -> String {
-    s.replace("&quot;", "\"")
-        .replace("&#39;", "'")
-        .replace("&#x27;", "'")
-        .replace("&amp;", "&")
+    let mut out = String::with_capacity(s.len());
+    let mut rest = s;
+    while let Some(at) = rest.find('&') {
+        out.push_str(&rest[..at]);
+        rest = &rest[at + 1..];
+        match rest
+            .split_once(';')
+            .and_then(|(name, tail)| Some((entity(name)?, tail)))
+        {
+            Some((c, tail)) => {
+                out.push(c);
+                rest = tail;
+            }
+            None => out.push('&'),
+        }
+    }
+    out.push_str(rest);
+    out
 }
 fn json_data(s: &str) -> Option<Value> {
     serde_json::from_str(s).ok()
@@ -56,27 +89,91 @@ fn apple(s: &str) -> Option<Value> {
     }).collect();
     Some(Value::Array(items))
 }
+// None marks a row missing a field the UI needs.
+fn giveaway(g: &Value) -> Option<Value> {
+    let id = g["id"].as_u64()?;
+    g["title"].as_str()?;
+    g["type"].as_str()?;
+    g["platforms"].as_str()?;
+    g["open_giveaway_url"].as_str()?;
+    let mut item = g.clone();
+    item["id"] = json!(format!("gp-{id}"));
+    Some(item)
+}
 fn gamerpower(s: &str) -> Option<Value> {
     let data = json_data(s)?;
-    let mut items = vec![];
     if data["status"] == 0 {
         return Some(json!([]));
     }
+    let mut items = vec![];
+    let mut malformed = false;
     for g in data.as_array()? {
         if g["status"] != "Active" || g["type"] == "Other" || g["platforms"] == "VR" {
             continue;
         }
-        if !g["open_giveaway_url"]
+        let Some(item) = giveaway(g) else {
+            malformed = true;
+            continue;
+        };
+        if item["open_giveaway_url"]
             .as_str()?
             .starts_with("https://www.gamerpower.com/")
         {
-            continue;
+            items.push(item);
         }
-        let mut item = g.clone();
-        item["id"] = json!(format!("gp-{}", g["id"].as_u64()?));
-        items.push(item);
     }
-    Some(Value::Array(items))
+    // Only unreadable rows: report a failure so the saved list is kept.
+    (!items.is_empty() || !malformed).then_some(Value::Array(items))
+}
+/// Name of the store a link opens, or None for any other website.
+fn store_of(url: &str) -> Option<&'static str> {
+    let host = url
+        .strip_prefix("https://")?
+        .split(['/', '?', '#'])
+        .next()?
+        .to_lowercase();
+    [
+        ("steampowered.com", "Steam"),
+        ("epicgames.com", "Epic Games Store"),
+        ("gog.com", "GOG"),
+        ("itch.io", "Itch.io"),
+    ]
+    .into_iter()
+    .find(|(domain, _)| {
+        host.strip_suffix(domain)
+            .is_some_and(|head| head.is_empty() || head.ends_with('.'))
+    })
+    .map(|(_, name)| name)
+}
+/// Categories shown in the app. A PC store counts only when the claim link
+/// really opens it; keys handed out by other websites go to "Giveaway".
+fn tags(g: &Value) -> Vec<&'static str> {
+    let direct = g["link"].as_str().and_then(store_of);
+    let mut out: Vec<&'static str> = direct.into_iter().collect();
+    let mut elsewhere = false;
+    for name in g["platforms"].as_str().unwrap_or("").split(',') {
+        let p = name.trim().to_lowercase();
+        let tag = match p.as_str() {
+            "steam" | "epic games store" | "gog" | "itch.io" | "itchio" => {
+                elsewhere |= direct.is_none();
+                continue;
+            }
+            "android" | "google play" => "Android",
+            "ios" | "app store" => "iOS",
+            "drm-free" => "DRM-Free",
+            _ if p.starts_with("xbox") => "Xbox",
+            _ if p.starts_with("playstation") => "PlayStation",
+            _ if p.starts_with("nintendo") => "Nintendo",
+            _ => continue,
+        };
+        if !out.contains(&tag) {
+            out.push(tag);
+        }
+    }
+    if elsewhere || out.is_empty() {
+        out.push("Giveaway");
+    }
+    out
 }
 // The storefront and "Giveaway" suffix describe a listing, not the product.
 fn identity(g: &Value) -> Option<String> {
@@ -162,7 +259,10 @@ fn merge(s: &str) -> Option<Value> {
             by_title.insert(key, idx);
             if same_url.is_none() {
                 by_url.insert(url.to_owned(), idx);
-                result[idx]["offers"].as_array_mut()?.push(item.clone());
+                let mut offer = item.clone();
+                offer["tags"] = json!(tags(item));
+                offer["store"] = json!(item["link"].as_str().and_then(store_of));
+                result[idx]["offers"].as_array_mut()?.push(offer);
             }
         }
     }
@@ -195,8 +295,10 @@ fn price_map(s: &str) -> Option<Value> {
     Some(out)
 }
 pub fn process(op: i32, s: &str) -> Option<String> {
-    if op == 2 {
-        return candidate_ids(s);
+    match op {
+        2 => return candidate_ids(s),
+        6 => return Some(decode(s)),
+        _ => {}
     }
     Some(
         match op {
@@ -275,5 +377,51 @@ mod tests {
     fn reject_invalid() {
         assert!(android("<html>unavailable</html>").is_none());
         assert!(apple("{}").is_none());
+    }
+    #[test]
+    fn skip_malformed_giveaways() {
+        let good = json!({"id":1,"title":"A","type":"Game","platforms":"PC","status":"Active","open_giveaway_url":"https://www.gamerpower.com/open/a"});
+        let mut rows = vec![good.clone()];
+        for field in ["id", "title", "type", "platforms", "open_giveaway_url"] {
+            let mut bad = good.clone();
+            bad[field] = Value::Null;
+            rows.push(bad);
+        }
+        let v = gamerpower(&json!(rows).to_string()).unwrap();
+        assert_eq!(v.as_array().unwrap().len(), 1);
+        assert_eq!(v[0]["id"], "gp-1");
+        // Nothing readable means the format changed: keep the saved data instead.
+        assert!(gamerpower(&json!(rows[1..]).to_string()).is_none());
+        // Valid but filtered rows are a genuine empty result.
+        let mut expired = good;
+        expired["status"] = json!("Expired");
+        assert_eq!(gamerpower(&json!([expired]).to_string()).unwrap(), json!([]));
+    }
+    #[test]
+    fn html_entities() {
+        assert_eq!(decode("Tom&#039;s &amp; &quot;Co&quot;"), "Tom's & \"Co\"");
+        assert_eq!(decode("A&#8217;B &#x2019; &lt;3 &apos;"), "A\u{2019}B \u{2019} <3 '");
+        assert_eq!(decode("&amp;#039;"), "&#039;");
+        assert_eq!(decode("R&D &bogus; &#xZZ; &#0; caf\u{e9} &"), "R&D &bogus; &#xZZ; &#0; caf\u{e9} &");
+    }
+    #[test]
+    fn store_only_when_link_opens_it() {
+        let tag = |platforms: &str, link: &str| tags(&json!({"platforms":platforms,"link":link}));
+        assert_eq!(tag("PC, Steam", "https://store.steampowered.com/app/1/"), ["Steam"]);
+        assert_eq!(tag("PC, Steam", "https://www.alienwarearena.com/x"), ["Giveaway"]);
+        assert_eq!(tag("PC, Epic Games Store", "https://store.epicgames.com/p/x"), ["Epic Games Store"]);
+        assert_eq!(tag("PC, Itch.io, DRM-Free", "https://dev.itch.io/x"), ["Itch.io", "DRM-Free"]);
+        assert_eq!(tag("PC, DRM-Free", "https://indiegala.com/x"), ["DRM-Free"]);
+        assert_eq!(tag("PC, Steam, Playstation 5, Playstation 4", "https://x.com/"), ["PlayStation", "Giveaway"]);
+        assert_eq!(tag("PC", "https://x.com/"), ["Giveaway"]);
+        assert_eq!(tags(&json!({"platforms":"PC, Steam"})), ["Giveaway"]);
+        assert_eq!(tags(&json!({"platforms":"Google Play"})), ["Android"]);
+    }
+    #[test]
+    fn lookalike_hosts_are_not_stores() {
+        assert_eq!(store_of("https://fakesteampowered.com/"), None);
+        assert_eq!(store_of("https://steampowered.com.evil.net/"), None);
+        assert_eq!(store_of("https://x.net/?u=https://store.steampowered.com/"), None);
+        assert_eq!(store_of("http://store.steampowered.com/"), None);
     }
 }

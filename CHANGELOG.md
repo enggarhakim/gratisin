@@ -1,0 +1,40 @@
+# Riwayat perubahan
+
+## 3.0
+
+- Browser di dalam aplikasi. Tautan toko tetap dibuka di aplikasinya kalau sudah terpasang.
+- Steam, Epic Games, GOG, dan itch.io hanya berisi promo yang langsung membuka tokonya. Promo lewat situs lain masuk kategori Giveaway. Kategori PC dihapus.
+- Semua kategori tampil di satu layar dengan jumlah promonya. Tahan lalu geser untuk mengatur urutan.
+- Deskripsi diterjemahkan otomatis saat bahasa aplikasi Indonesia.
+- Pilihan 15, 30, atau 50 promo per halaman.
+- Mode OLED, Dim, Light, dan System, delapan warna aksen, tiga pilihan font, dan teks lebih kecil.
+- Tes notifikasi dan pengecualian dari penghemat baterai.
+- Formulir lapor masalah, tombol bagikan, petunjuk awal, kebijakan privasi, dan halaman Tentang.
+- Ikon baru.
+- Satu data promo yang rusak tidak lagi menggagalkan seluruh daftar GamerPower.
+
+## 2.3
+
+- Daftar lebih ringkas dengan 15 promo per halaman.
+- Waktu pembaruan tiap sumber, tema sistem, dan tema AMOLED.
+
+## 2.2
+
+- Tab Gratis dengan deretan platform yang bisa digeser.
+- Pemisahan aplikasi dan game untuk Android dan iOS.
+
+## 2.1
+
+- Filter untuk toko PC, konsol, dan perangkat seluler.
+- Judul yang sama dari beberapa toko digabung.
+- Perkiraan harga normal dalam rupiah.
+
+## 2.0
+
+- Freegames berganti nama menjadi Gratisin.
+- Promo Google Play dan App Store.
+- Notifikasi promo baru, urutan daftar, dan font Ubuntu.
+
+## 1.0
+
+- Rilis pertama dengan nama Freegames, berisi promo game PC dari GamerPower.

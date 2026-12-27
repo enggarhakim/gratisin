@@ -1,330 +1,141 @@
 <!doctype html>
 <html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src https://www.gamerpower.com https://lh3.googleusercontent.com https://*.mzstatic.com; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src https://www.gamerpower.com https://lh3.googleusercontent.com https://*.mzstatic.com; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
 <title>Gratisin</title>
 <style>
+@font-face{font-family:Ubuntu;src:url('/Ubuntu.ttf') format('truetype');font-display:swap}
+@font-face{font-family:Inter;src:url('/Inter.ttf') format('truetype');font-weight:100 900;font-display:swap}
+@font-face{font-family:Cousine;src:url('/Cousine.ttf') format('truetype');font-display:swap}
+/* 14.4px is 90% of the size used up to 2.3 */
+html{font-size:14.4px}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-body{--bg:#101416;--card:#1c2226;--ink:#f5f6f8;--muted:#a6b2ba;--line:#31393e;--green:#80f8bc;--pill:#213e34;color-scheme:dark;margin:0;font:15px/1.45 system-ui,sans-serif;background:var(--bg);color:var(--ink)}
-body.light{--bg:#f5f7f8;--ink:#152122;--card:white;--muted:#54636b;--line:#dde5e7;--green:#08764d;--pill:#d4f5e5;color-scheme:light}
-button,input,select,a{font:inherit;color:inherit;border:0;background:none;text-decoration:none}button,select,a{cursor:pointer}button:active,a:active{opacity:.68}
-main{margin:auto;max-width:690px;padding:18px 18px 100px}
-header,nav,.row,.bar,.buy,.tabs{display:flex;align-items:center;gap:10px}
-header,.bar,.row{justify-content:space-between}
-header{font-size:23px;letter-spacing:-1px;font-weight:850;margin-bottom:20px}
-.brand{display:flex;align-items:center;gap:8px}
-svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;vertical-align:middle}
-.brand svg{color:var(--green);width:30px;height:30px}
-.square,.search,.panel,.item,select{background:var(--card);border:1px solid var(--line);border-radius:15px}
-.square{width:44px;height:44px;padding:0;flex:none}
-.search{display:flex;align-items:center;padding:0 13px;gap:9px;color:var(--muted);margin-bottom:13px}
-input{width:100%;height:46px;color:var(--ink);outline:none}
-.search:focus-within{border-color:var(--green)}
-.tabs{overflow:auto;scrollbar-width:none;gap:7px;padding-bottom:3px}
-.tabs::-webkit-scrollbar{display:none}
-.tabs button,select{font-size:13px;font-weight:630;white-space:nowrap;padding:10px 14px;border:1px solid var(--line);border-radius:24px}
-.tabs .active,.buy{background:var(--green);color:var(--bg);border-color:transparent}
-.bar{margin:15px 0 12px}
-h1,h2,h3,p{margin:0}h1{font-size:28px;letter-spacing:-.9px}h2{font-size:19px;letter-spacing:-.5px}h3{font-size:16px;line-height:1.3}
-small,.sub,footer{font-size:13px;color:var(--muted)}small{font-weight:500}
-select{max-width:48%;padding:9px 10px;border-radius:12px}
-.item{display:flex;width:100%;text-align:left;gap:12px;padding:10px;margin-bottom:11px;align-items:center;overflow:hidden}
-.art{background:linear-gradient(140deg,#174b43,#202337);width:32%;height:84px;flex:none;border-radius:10px;overflow:hidden;display:grid;place-items:center;color:#80f8bc}
-.art>*{grid-area:1/1}img{width:100%;height:100%;object-fit:cover;min-height:0;min-width:0}
-.info{flex:1;min-width:0}.platform{font-weight:650;color:var(--green);font-size:12px;margin-bottom:4px}
-.item .sub{font-size:12px;margin-top:6px}
-nav{position:fixed;bottom:0;left:0;right:0;background:var(--card);border-top:1px solid var(--line);justify-content:center;padding:9px 0 10px}
-nav button{width:45%;max-width:280px;font-size:12px;color:var(--muted);font-weight:600}
-nav svg{display:block;margin:0 auto 3px;width:60px;height:30px;padding:4px;border-radius:22px}
-nav .active{color:var(--green)}nav .active svg{background:var(--pill)}
-.panel{margin:17px 0;padding:16px}.panel .row{padding:8px 0}.panel .row+.row{border-top:1px solid var(--line);padding-top:16px;margin-top:10px}
-.buy{justify-content:center;font-weight:700;border-radius:15px;padding:15px;margin:20px 0}
-.detail .art{border-radius:18px;margin:15px 0}.detail p{white-space:pre-line;margin:10px 0 18px;overflow-wrap:anywhere}
-footer{text-align:center;padding:18px 0}footer a{color:var(--green)}
-[hidden]{display:none!important}.notice{text-align:center;padding:22px 0;color:var(--muted)}
-@font-face{font-family:Ubuntu;src:url('/ubuntu.ttf') format('truetype');font-display:swap}
-body{font-family:Ubuntu,sans-serif;--bg:#101512;--ink:#e2e9e2;--card:#1d2521;--line:#36433d;--pill:#224f3f;--green:#91d8b6;--muted:#b9c7be}
-body.light{--bg:#f6fbf5;--card:#e9f1eb;--pill:#b5f1d4;--green:#116b4e;--line:#c7d5cc;--ink:#16221c;--muted:#45574d}
-header{margin-bottom:16px;font-size:26px;letter-spacing:-.6px}
-.brand svg{width:36px;height:36px}
-.search,.square,.buy{border-radius:32px;border:0}
-.search{padding:2px 18px}.tabs button{border-radius:10px;min-height:40px;padding:8px 12px}
-.tabs .active{background:var(--pill);color:var(--ink)}
-.tabs .active:before{content:'✓ ';color:var(--green)}
-.panel{border:0;border-radius:18px}
-select{min-height:42px}.sorts{display:flex;gap:8px;align-items:center;margin:0 0 14px}
-.sorts select{width:50%;max-width:50%;flex:1;background:var(--card);font-size:14px}
-.panel .row{padding:16px 0;gap:12px}.panel .row:last-child{padding-bottom:6px}
-#notify{appearance:none;-webkit-appearance:none;flex:none;width:52px;height:32px;border-radius:24px;background:var(--line);padding:4px;margin:0}
-#notify:before{content:'';display:block;width:24px;height:24px;background:var(--muted);border-radius:50%}
-#notify:checked{background:var(--green)}#notify:checked:before{transform:translateX(20px);background:var(--bg)}
-#contact{color:var(--green);overflow-wrap:anywhere}#license{color:var(--green);padding:12px}
-nav{padding:12px 0}nav svg{width:66px;height:32px}nav button{font-size:13px}
-footer a{display:inline-block;margin:5px}pre{white-space:pre-wrap;overflow-wrap:anywhere;font-size:12px}
-.prices{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:8px}
-.prices s{color:var(--muted);font-size:13px}.prices strong{font-size:15px;color:var(--green)}
-.prices em{font-size:11px;font-style:normal;background:var(--pill);color:var(--green);padding:3px 7px;border-radius:7px}
-.fx{font-size:12px;color:var(--muted);margin:0 0 14px;line-height:1.5}.fx a{color:var(--green);text-decoration:underline}
-#stores{scroll-padding-inline:18px;margin:0 -18px 10px;padding:0 18px 4px;overflow-x:auto;overscroll-behavior-x:contain}
-#stores button{flex-shrink:0;min-height:42px;font-size:14px}
-.sorts{justify-content:space-between;gap:6px;flex-wrap:wrap;margin-bottom:10px}
-.sortBox{display:flex;align-items:center;gap:6px;padding-left:12px;background:var(--card);border-radius:22px;max-width:100%}
-.sortBox svg{width:18px;height:18px;color:var(--green)}
-.sortBox select{width:auto;max-width:none;border:0;background:transparent;padding:8px 10px 8px 0;field-sizing:content}
-.offer+.offer{border-top:1px solid var(--line);margin-top:20px;padding-top:20px}.offer h3{color:var(--green)}
-.item .platform{line-height:1.35}.bar{margin:16px 0 12px}.item h3{overflow-wrap:anywhere}
-body.amoled{--bg:#000;--card:#000;--line:#272d2b;--pill:#123d30;--ink:#fafafa;--muted:#a9b4af;--green:#90ebbd}
-body.amoled .search,body.amoled .square,body.amoled .sortBox,body.amoled .panel{outline:1px solid var(--line)}
-main{padding:10px 16px 84px}header{font-size:22px;margin-bottom:9px}.brand{gap:5px}.brand svg{width:32px;height:32px}
-#updated{font:400 11.5px/1.4 Ubuntu,sans-serif;color:var(--muted);letter-spacing:0;display:block;margin-left:2px}
-.search{padding:0 14px;margin-bottom:10px}.search input{height:42px;font-size:14px}
-#stores{padding:0 16px 3px;margin:0 -16px 6px;scroll-padding-inline:16px}
-#stores button{font-size:13px;min-height:36px;padding:6px 11px;border-radius:12px}
-.sorts{margin:0 0 4px;justify-content:space-between}.sortBox{gap:4px;padding-left:9px}
-#sort{min-height:36px;font-size:13px}.sortBox svg{width:16px;height:16px}
-#list{border-top:1px solid var(--line)}
-.item{padding:10px 0;gap:11px;background:none;border:0;border-bottom:1px solid var(--line);border-radius:0;margin:0}
-.art{width:56px;height:56px;flex:0 0 56px;border-radius:12px;position:relative}
-.art img{position:absolute;inset:0;object-fit:cover;object-position:center;width:100%;height:100%;display:block}
-.art svg{width:26px;height:26px}
-.detail .art{width:100%;height:auto;aspect-ratio:2.15;display:grid;margin:12px 0;border-radius:14px}
-.detail .art.mobile{width:76px;height:76px;aspect-ratio:1}
-.item .platform,.item h3,.meta{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.item h3{font-size:15px;line-height:1.35;letter-spacing:-.2px}
-.item .platform{color:var(--muted);font-size:12px;font-weight:400;margin:0;line-height:1.5}
-.item .prices{gap:6px;flex-wrap:nowrap;margin:3px 0 0;font-size:12px}
-.item .prices strong{font-size:13px}.item .prices s{font-size:11px}.item .prices em{display:none}
-.until{color:var(--muted);font-size:11px;margin-left:auto;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.pager{display:flex;align-items:center;gap:6px;color:var(--muted);font-size:13px}
-.pager button{border-radius:50%;width:36px;height:36px;color:var(--ink);display:grid;place-items:center;padding:0}
-.pager button:disabled{opacity:.3;cursor:default}.pager svg{width:18px;height:18px}
-#bottomPager{justify-content:center;gap:12px;margin:12px auto}
-#bottomPager button{background:var(--card);border:1px solid var(--line);width:42px;height:42px}
-nav{padding:7px 0}nav button{font-size:12px}nav svg{height:29px;width:58px;margin-bottom:2px}
-h1{font-size:23px}.panel{padding:4px 14px;margin:12px 0}.panel .row,.panel .row+.row,.panel .row:last-child{padding:12px 0;margin:0}
-.panel b{font-size:14px}.panel select{min-height:38px;padding:8px}
-.panel a,#credits a{color:var(--green);overflow-wrap:anywhere}
-#credits{text-align:left;font-size:13px;padding:4px 3px 0;line-height:1.7}
-#credits a{margin:0}#credits .fx{margin:7px 0 0;font-size:12px}
-#license{padding:8px 0;font-size:12px}
-#times{margin:5px 0;color:var(--muted);font-size:12px}
-#terms{margin:0}
-@media(max-width:350px){#updated{font-size:11px}.item .art{width:48px;height:48px;flex-basis:48px}.item{gap:8px}.until{font-size:10px}.pager{gap:1px}}
+body{--bg:#17191c;--card:#202327;--line:#34383d;--ink:#e8e9eb;--muted:#a3a8ae;color-scheme:dark;margin:0;background:var(--bg);color:var(--ink);font:1rem/1.45 Ubuntu,sans-serif}
+body.light{--bg:#faf9f7;--card:#f0eeea;--line:#d9d5ce;--ink:#1d1c1a;--muted:#625f59;color-scheme:light}
+body.oled{--bg:#000000;--card:#0e0e0f;--line:#2b2b2d;--ink:#f2f2f2;--muted:#a6a6a8}
+body[data-font=inter]{font-family:Inter,sans-serif}
+body[data-font=cousine]{font-family:Cousine,monospace}
+button,input,select,textarea,a{font:inherit;color:inherit;border:0;background:none;text-decoration:none;margin:0}
+button,select,a{cursor:pointer}
+button:active,a:active{opacity:.65}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+[hidden]{display:none!important}
+h1,h2,h3,p{margin:0}
+h1{font-size:1.4rem;line-height:1.25}
+h2{font-size:.86rem;color:var(--muted);font-weight:500;margin:22px 0 6px}
+main{margin:auto;max-width:690px;padding:10px 16px 84px}
+svg{width:20px;height:20px;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.icon{width:40px;height:40px;display:grid;place-items:center;padding:0;flex:none}
+.link{color:var(--accent)}
+.small{font-size:.8rem;color:var(--muted)}
+button.small{padding:10px 0;color:var(--accent)}
+
+header{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}
+header b{font-size:1.35rem;line-height:1.2}
+header time{display:block;font-size:.76rem;color:var(--muted)}
+.search{display:flex;align-items:center;gap:8px;border:1px solid var(--line);border-radius:8px;padding:0 10px;color:var(--muted)}
+.search:focus-within{border-color:var(--accent)}
+.search input{width:100%;height:40px;color:var(--ink);outline:none}
+
+#stores{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0;user-select:none;-webkit-user-select:none}
+#stores button{font-size:.84rem;line-height:1;padding:9px 9px;border:1px solid var(--line);border-radius:6px;white-space:nowrap;-webkit-touch-callout:none}
+#stores i{font-style:normal;color:var(--muted);font-variant-numeric:tabular-nums}
+#stores .empty{color:var(--muted)}
+#stores .active{background:var(--accent);border-color:var(--accent);color:var(--on)}
+#stores .active i{color:inherit}
+#stores .gap{opacity:.3}
+.ghost{position:fixed;z-index:9;pointer-events:none;background:var(--card)!important;color:var(--ink)!important;border:1px solid var(--accent)!important;box-shadow:0 4px 12px #0006;font-size:.84rem;line-height:1;padding:9px;border-radius:6px}
+
+.bar{display:flex;align-items:center;justify-content:space-between;min-height:38px;border-bottom:1px solid var(--line)}
+.bar select{font-size:.86rem;height:36px;max-width:60%;color:var(--ink);background:var(--bg)}
+.pager{display:flex;align-items:center;font-size:.84rem;color:var(--muted);font-variant-numeric:tabular-nums}
+.pager button{color:var(--ink)}.pager button:disabled{opacity:.3}
+#bottomPager{justify-content:center;gap:10px;margin-top:8px}
+#status:not(:empty){padding:14px 0;color:var(--muted);font-size:.9rem;border-bottom:1px solid var(--line)}
+.item{display:flex;width:100%;text-align:left;gap:11px;padding:9px 0;align-items:center;border-bottom:1px solid var(--line)}
+.art{width:54px;height:54px;flex:none;border-radius:7px;overflow:hidden;background:var(--card);color:var(--muted);display:grid;place-items:center}
+.art>*{grid-area:1/1}.art img{width:100%;height:100%;object-fit:cover;min-width:0;min-height:0}
+.info{flex:1;min-width:0}
+.info h3,.info div{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.info h3{font-size:.98rem;line-height:1.35;font-weight:600}
+.where{font-size:.8rem;color:var(--muted)}
+.price{display:flex;gap:7px;align-items:baseline;font-size:.84rem;font-variant-numeric:tabular-nums}
+.price b{color:var(--accent)}.price s{color:var(--muted);font-size:.78rem}
+.price span{margin-left:auto;color:var(--muted);font-size:.76rem}
+
+.top{display:flex;align-items:center;gap:4px;margin:0 0 8px -10px}
+#details .art{width:100%;height:auto;aspect-ratio:2.15;margin-bottom:12px}
+#details .art.square{width:72px;aspect-ratio:1}
+.offer{border-top:1px solid var(--line);margin-top:14px;padding-top:14px}
+.offer .price{font-size:1rem;margin:2px 0}.offer .price s{font-size:.86rem}
+.offer h3{font-size:.86rem;margin:16px 0 4px}
+.text{white-space:pre-line;overflow-wrap:anywhere}
+.main{display:flex;width:100%;align-items:center;justify-content:center;gap:8px;min-height:44px;margin:12px 0 6px;background:var(--accent);color:var(--on);border-radius:8px;font-weight:600}
+.main:disabled{opacity:.5}
+
+.group{border-top:1px solid var(--line)}
+.row{display:flex;width:100%;min-height:46px;align-items:center;justify-content:space-between;gap:12px;padding:7px 0;border-bottom:1px solid var(--line);text-align:left}
+.row>span:first-child{min-width:0}.row small{display:block;font-size:.8rem;color:var(--muted)}
+.row>svg{color:var(--muted)}
+.row select{height:34px;max-width:58%;background:var(--bg);text-align:right;color:var(--ink)}
+.seg{display:flex;border:1px solid var(--line);border-radius:7px;overflow:hidden;flex:none}
+.seg button{padding:7px 10px;font-size:.84rem;line-height:1.2;min-height:34px}
+.seg button+button{border-left:1px solid var(--line)}
+.seg .active{background:var(--accent);color:var(--on)}
+#sub .seg button{flex:1}
+.stack{flex-wrap:wrap}
+.colors{display:flex;gap:4px;width:100%;justify-content:space-between}
+.colors button{width:36px;height:36px;border-radius:50%;padding:0;border:2px solid transparent;display:grid;place-items:center}
+.colors button:before{content:'';width:22px;height:22px;border-radius:50%;background:var(--c)}
+.colors .active{border-color:var(--ink)}
+input[type=checkbox]{appearance:none;-webkit-appearance:none;flex:none;width:44px;height:26px;border-radius:13px;background:var(--line);padding:3px}
+input[type=checkbox]:before{content:'';display:block;width:20px;height:20px;background:var(--ink);border-radius:50%}
+input[type=checkbox]:checked{background:var(--accent)}
+input[type=checkbox]:checked:before{transform:translateX(18px);background:var(--on)}
+.sources{display:grid;grid-template-columns:1fr 1fr;gap:0 14px;border-top:1px solid var(--line)}
+.sources a{display:flex;gap:9px;align-items:center;min-width:0;padding:9px 0;border-bottom:1px solid var(--line)}
+.sources svg{color:var(--accent)}
+.sources span{min-width:0}
+.sources b,.sources small{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sources b{font-size:.88rem;font-weight:500}.sources small{font-size:.74rem;color:var(--muted)}
+
+#sub .text{margin-bottom:12px}
+#sub h3{font-size:1rem;margin:18px 0 4px}
+#sub ul{margin:4px 0 0;padding-left:18px}#sub li{margin:3px 0}
+label.field{display:block;margin-top:12px;font-size:.86rem;color:var(--muted)}
+.field input,.field textarea{display:block;width:100%;margin-top:4px;padding:9px 10px;border:1px solid var(--line);border-radius:8px;color:var(--ink);font-size:1rem;line-height:1.45}
+.field textarea{min-height:130px;resize:vertical}
+pre{white-space:pre-wrap;overflow-wrap:anywhere;font-size:.76rem;margin:0}
+
+nav{position:fixed;bottom:0;left:0;right:0;background:var(--bg);border-top:1px solid var(--line);display:flex;justify-content:center;z-index:2}
+nav button{width:50%;max-width:280px;padding:7px 0 8px;font-size:.8rem;color:var(--muted)}
+nav svg{display:block;margin:0 auto 2px}
+nav .active{color:var(--accent)}
+
+#tour{position:fixed;inset:0;z-index:20}
+#hole{position:absolute;border-radius:8px;box-shadow:0 0 0 9999px #000000b8;outline:2px solid var(--accent)}
+#card{position:absolute;left:16px;right:16px;max-width:420px;margin:auto;background:var(--card);border-radius:10px;padding:14px 16px 10px}
+#card p{margin:4px 0 10px;color:var(--muted)}
+#card div{display:flex;justify-content:space-between;align-items:center}
+#card button{min-height:40px;padding:0 12px;color:var(--accent);font-weight:600}
+#card .next{outline:none;margin-right:-12px}
+#card .skip{margin-left:-12px;color:var(--muted);font-weight:400}
 </style></head><body>
-<main><header><div><div class="brand"><svg viewBox="0 0 96 96" style="stroke:none;fill:currentColor"><path d="M76 43H47V55H62A16 16 0 1 1 56 34L66 24A30 30 0 1 0 76 43M73 10L76 19 85 22 76 25 73 34 70 25 61 22 70 19Z"/></svg>Gratisin</div><time id="updated" aria-live="polite"></time></div>
-<button id="refresh" class="square"><svg viewBox="0 0 24 24"><path d="M20 10a8 8 0 1 0-1 7M20 4v6h-6"/></svg></button></header>
+<main>
 <section id="feed">
+<header><div><b>Gratisin</b><time id="updated" aria-live="polite"></time></div>
+<button id="refresh" class="icon"><svg viewBox="0 0 24 24"><path d="M20 10a8 8 0 1 0-1 7M20 4v6h-6"/></svg></button></header>
 <label class="search"><svg viewBox="0 0 24 24"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg><input type="search" id="query"></label>
-<div class="tabs" role="group" id="stores" aria-label="Platform"></div>
-<div class="sorts">
-<label class="sortBox"><svg viewBox="0 0 24 24"><path d="M3 6h18M3 12h12M3 18h6"/></svg><select id="sort"></select></label>
-<div class="pager" id="topPager"></div></div>
+<div id="stores" role="group"></div>
+<div class="bar"><select id="sort"></select><div class="pager" id="topPager"></div></div>
 <div id="status" role="status"></div><div id="list"></div>
 <div class="pager" id="bottomPager"></div>
 </section>
-<section class="detail" id="details" hidden></section>
-<section id="settings" hidden><h1 id="heading"></h1><div class="panel">
-<label class="row"><b id="themeLabel"></b><select id="theme"></select></label>
-<label class="row"><b id="langLabel"></b><select id="lang"><option value="id">Indonesia</option><option value="en">English</option></select></label>
-<label class="row"><span><b id="nLabel"></b><br><small id="nHelp"></small></span><input id="notify" type="checkbox" role="switch"></label>
-<div class="row"><div><b id="cLabel"></b><br><a id="contact" href="mailto:enggar.hakim@gmail.com">enggar.hakim@gmail.com ↗</a></div></div></div>
-<div class="panel">
-<div class="row"><b id="vLabel"></b><span id="version"></span></div>
-<div class="row"><div><b>GitHub</b><br><a id="github" href="https://github.com/enggarhakim/freegames">github.com/enggarhakim/freegames ↗</a></div></div>
-</div>
-<footer id="credits"><b id="source"></b><br>
-<a href="https://www.gamerpower.com/">GamerPower</a> · <a href="https://www.app-sales.net/nowfree/">AppSales</a> · <a href="https://www.cheapcharts.com/us/itunes/apps/currently-free">CheapCharts</a> · <a href="https://itunes.apple.com/">Apple Lookup</a>
-<div id="times"></div><div class="fx" id="fx"></div>
-<button id="license">Ubuntu Font Licence ⌄</button></footer><pre hidden id="terms"></pre></section></main>
-<nav><button id="home"><svg viewBox="0 0 24 24"><path d="M3 12h18v9H3zM2 8h20v4H2zM12 8v13M12 8C1 8 6-4 12 8c6-12 11 0 0 0"/></svg><span id="homeLabel">Gratis</span></button>
-<button id="prefs"><svg viewBox="0 0 24 24"><path d="m10 2 4 0 1 3 3-.5 2 3-1 3 3 1v3l-3 1 1 3-3 2-3-1-1 3h-3l-1-3-3 1-2-3 1-3-3-1v-3l3-1-1-3 3-2 2 1z"/><circle cx="12" cy="12" r="3.4"/></svg><span></span></button></nav>
-<script>
-const $=id=>document.getElementById(id),esc=v=>String(v||'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
-let lang=localStorage.lang||'id', theme=localStorage.theme||'system', store='',order='',page='feed',pos=0,busy=false,failed=[];
-let games=JSON.parse(localStorage.groups21||'[]');
-let fx=JSON.parse(localStorage.fx21||'{}'),visible=[];
-const t=(id,en)=>lang==='id'?id:en;
-const size=15;
-let current=0, stamps=JSON.parse(localStorage.times23||'{}');
-const systemDark=matchMedia('(prefers-color-scheme: dark)');
-function applyTheme(){
- const night=window.Android&&Android.night?Android.night():systemDark.matches;
- const mode=theme==='system'?(night?'dark':'light'):theme;
- document.body.className=mode;
- if(window.Android&&Android.bars)Android.bars(mode)
-}
-systemDark.addListener(applyTheme);
-function clock(ms){
- return new Date(ms).toLocaleString(lang==='id'?'id-ID':'en-GB',{day:'numeric',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit',second:'2-digit',hour12:false})
-}
-function freshness(){
- const last=Math.max(0,...Object.values(stamps));
- $('updated').hidden=page!=='feed';
- $('updated').textContent=busy?t('Memperbarui…','Refreshing…'):last?(failed.length===3?t('Data tersimpan','Saved data'):failed.length?t('Update sebagian','Partial update'):t('Diperbarui','Updated'))+' · '+clock(last):t('Belum diperbarui','Not updated yet');
- $('refresh').disabled=busy;
- $('times').innerHTML=['GamerPower','Google Play','App Store'].map(k=>k+' · '+(stamps[k]?clock(stamps[k]):'—')).join('<br>')
-}
-function apply(){
- applyTheme();document.documentElement.lang=lang;
- $('heading').textContent=$('prefs').lastElementChild.textContent=t('Pengaturan','Settings');
- $('themeLabel').textContent=t('Tema','Theme');$('langLabel').textContent=t('Bahasa','Language');
- $('theme').innerHTML=['system','light','dark','amoled'].map((v,i)=>'<option value="'+v+'">'+[t('Sistem','System'),t('Terang','Light'),t('Gelap','Dark'),'AMOLED'][i]+'</option>').join('');
- $('vLabel').textContent=t('Versi aplikasi','App version');
- $('version').textContent=window.Android&&Android.version?Android.version():'2.3';
- $('theme').value=theme;$('lang').value=lang;
- $('query').placeholder=t('Cari aplikasi dan game…','Search apps and games…');
- $('refresh').ariaLabel=t('Muat ulang','Refresh');
- $('homeLabel').textContent=t('Gratis','Free');
- $('sort').ariaLabel=t('Urutkan','Sort');
- $('sort').innerHTML='<option hidden disabled value="">'+t('Urutkan','Sort')+'</option>'+['az','za','end','value'].map((k,i)=>'<option value="'+k+'">'+['A–Z','Z–A',t('Segera berakhir','Ending soon'),t('Harga tertinggi','Highest price')][i]+'</option>').join('');
- $('sort').value=order;
- $('nLabel').textContent=t('Notifikasi promo','Offer notifications');
- $('cLabel').textContent=t('Kontak email','Contact email');
- if(window.Android)Android.language(lang==='en');
- syncNotice(false);
- $('source').textContent=t('Data dari','Data from');filters();render()
-}
-const stores=['','PC','Steam','Epic Games Store','Itch.io','GOG','Xbox','PlayStation','Nintendo','Android','iOS','DRM-Free'];
-function platformName(p){
- return ({'Epic Games Store':'Epic Games','Android':'Android / Google Play','iOS':'iOS / App Store','Nintendo':'Nintendo Switch','Itch.io':'itch.io'})[p]||p||t('Semua','All')
-}
-function targets(g){
- return [...new Set(g.platforms.split(',').map(v=>{
- const p=v.trim().toLowerCase();
- if(p.startsWith('xbox'))return 'Xbox';
- if(p.startsWith('playstation')||/^ps[45]/.test(p))return 'PlayStation';
- if(p.includes('nintendo')||p==='switch')return 'Nintendo';
- if(p==='google play')return 'Android';
- if(p==='app store')return 'iOS';
- if(p==='itchio')return 'Itch.io';
- return stores.find(s=>s.toLowerCase()===p)||v.trim()
- }))]
-}
-function markButtons(){
- for(const b of $('stores').children){
-  const active=b.dataset.store===store;
-  b.classList.toggle('active',active);b.setAttribute('aria-pressed',String(active))
- }
-}
-function filters(){
- const x=$('stores').scrollLeft;
- $('stores').innerHTML=stores.map(p=>'<button data-store="'+p+'">'+platformName(p)+'</button>').join('');
- markButtons();$('stores').scrollLeft=x
-}
-function rupiah(value){return 'Rp'+Math.round(value).toLocaleString('id-ID')}
-function dollars(g){
- const value=String(g.worth||'').trim().match(/^\$([0-9]+(?:\.[0-9]+)?)$/);
- return value?Number(value[1]):0
-}
-function prices(g){
- const normal=dollars(g)*fx.idr;
- return '<div class="prices">'+(normal>0?'<s>≈ '+rupiah(normal)+'</s>':'')+'<strong>Rp0</strong>'+(normal>0?'<em>−100%</em>':'')+'</div>'
-}
-function fxNote(){
- return (fx.idr?t('Estimasi harga normal','Estimated regular price')+' · US$1 ≈ '+rupiah(fx.idr)+' · '+new Date(fx.asOf*1000).toLocaleDateString(lang==='id'?'id-ID':'en-GB',{day:'numeric',month:'short',year:'numeric'}):t('Kurs belum tersedia','Exchange rate unavailable'))+
- '<br><a href="https://www.exchangerate-api.com">Rates By Exchange Rate API</a>'
-}
-function active(g){
- const d=new Date();
- const today=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
- return !/^\d{4}-\d{2}-\d{2}/.test(g.end_date)||g.end_date.slice(0,10)>=today
-}
-function syncNotice(requested){
- const on=window.Android&&Android.enabled();
- $('notify').checked=!!on;
- $('nHelp').textContent=requested&&!on?t('Izinkan notifikasi di pengaturan Android.','Allow notifications in Android settings.'):t('Cek promo baru sekitar 6 jam sekali.','Check for new offers about every 6 hours.')
-}
-$('notify').onchange=e=>{if(window.Android)Android.toggle(e.target.checked);else syncNotice(true)};
-$('license').onclick=async()=>{const el=$('terms');el.hidden=!el.hidden;if(!el.textContent)el.textContent=await (await fetch('/license')).text()};
-const mobile=g=>['Google Play','App Store'].includes(g.platforms);
-function art(g){
- const url=String(g.image||g.thumbnail);
- return '<div class="art'+(mobile(g)?' mobile':'')+'"><svg viewBox="0 0 96 96" style="stroke:none;fill:currentColor"><path d="M76 43H47V55H62A16 16 0 1 1 56 34L66 24A30 30 0 1 0 76 43M73 10L76 19 85 22 76 25 73 34 70 25 61 22 70 19Z"/></svg>'+(url.startsWith('https://')?'<img loading="lazy" alt="" src="'+esc(url)+'">':'')+'</div>'
-}
-document.addEventListener('error',e=>{if(e.target.tagName==='IMG')e.target.remove()},true);
-function date(g){
- if(mobile(g))return g.platforms==='App Store'?t('Gratis · Indonesia','Free · Indonesia'):t('Promo · Cek harga di toko','Offer · Check store price');
-
- const d=new Date(String(g.end_date).split(' ')[0]+'T12:00:00');
- return isNaN(d)?t('Tanpa tanggal akhir','No end date') : t('Hingga ','Until ')+d.toLocaleDateString(lang==='id'?'id-ID':'en-GB',{day:'numeric',month:'short',year:'numeric'})
-}
-const title=g=>esc(g.title.replace(/\s*(\((Epic Games( Store)?|Steam|GOG|Itch\.?io|IndieGala|Mobile)\) )?(Key )?Giveaway$/i,''));
-function render(){
- const q=$('query').value.trim().toLowerCase();
- $('fx').innerHTML=fxNote();
- const items=[];
- for(const group of games){
-   const offers=group.offers.filter(active);
-   const matches=offers.filter(g=>(!store||targets(g).includes(store)));
-   if(!matches.length||!offers.some(o=>o.title.toLowerCase().includes(q)))continue;
-   const first=matches[0];
-   items.push({...first,offers:[first,...offers.filter(o=>o!==first)]})
- }
- if(order==='value')items.sort((a,b)=>dollars(b)-dollars(a));
- if(order==='az'||order==='za')items.sort((a,b)=>a.title.localeCompare(b.title,lang)*(order==='az'?1:-1));
- const end=g=>/^202[0-9]-|^20[3-9][0-9]-/.test(g.end_date)?g.end_date:'9999';
- if(order==='end')items.sort((a,b)=>end(a).localeCompare(end(b)));
- freshness();
- current=Math.min(current,Math.max(0,Math.ceil(items.length/size)-1));
- const pages=Math.ceil(items.length/size);
- for(const id of ['topPager','bottomPager']){
-   const el=$(id);
-   el.hidden=pages<2;
-   el.innerHTML='<button data-move="-1" aria-label="'+t('Sebelumnya','Previous')+'" '+(current===0?'disabled':'')+'><svg viewBox="0 0 24 24"><path d="m15 6-6 6 6 6"/></svg></button><span>'+(current+1)+' / '+pages+'</span><button data-move="1" aria-label="'+t('Berikutnya','Next')+'" '+(current+1>=pages?'disabled':'')+'><svg viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></svg></button>'
- }
- $('status').className=busy||failed.length||!items.length?'notice':'';
- $('status').textContent=busy?t('Memuat promo…','Loading offers…'):failed.length?t('Data belum diperbarui untuk ','Could not refresh ')+failed.join(', ')+t('. Ketuk ↻ untuk mencoba lagi.','. Tap ↻ to retry.'):!items.length?t('Belum ada hasil. Coba ubah filter.','No results. Try another filter.'):'';
- visible=items.slice(current*size,(current+1)*size);
- $('list').innerHTML=visible.map((g,i)=>{
- const labels=[...new Set(g.offers.flatMap(targets))];
- const platform=labels.map(p=>p==='Android'&&g.platforms==='Google Play'?'Google Play':p==='iOS'&&g.platforms==='App Store'?'App Store':p).join(' · ');
- const endDate=/^\d{4}-/.test(g.end_date)?new Date(g.end_date.slice(0,10)+'T12:00:00'):null;
- const until=endDate?'<span class="until">'+t('s.d. ','until ')+endDate.toLocaleDateString(lang==='id'?'id-ID':'en-GB',{day:'numeric',month:'short'})+'</span>':'';
- const badge=['DLC','Early Access'].includes(g.type)?' · '+esc(g.type):'';
- return '<button class="item" data-id="'+i+'">'+art(g)+'<div class="info"><h3>'+title(g)+'</h3><div class="platform">'+esc(platform)+badge+'</div>'+prices(g).replace('</div>',until+'</div>')+'</div></button>'
- }).join('')
-}
-function show(next){
- if(page==='feed'&&next!=='feed')pos=scrollY;
- page=next;freshness();['feed','settings','details'].forEach(s=>$(s).hidden=s!==page);
- $('refresh').hidden=page!=='feed';$('home').className=page==='settings'?'':'active';$('prefs').className=page==='settings'?'active':'';
- if(page==='feed'){render();const activeButton=$('stores').querySelector('.active');if(activeButton)activeButton.scrollIntoView({block:'nearest',inline:'nearest'})}
- scrollTo(0,page==='feed'?pos:0)
-}
-function detail(g){
- $('details').innerHTML='<button class="square" id="back" aria-label="'+t('Kembali','Back')+'">←</button>'+art(g)+'<h1>'+title(g)+'</h1><div class="fx">'+fxNote()+'</div>'+
- g.offers.map(o=>'<section class="offer"><h3>'+esc(o.platforms)+'</h3>'+prices(o)+'<small>'+date(o)+'</small>'+
- '<a class="buy" href="'+esc(o.open_giveaway_url)+'">'+(mobile(o)?t('Buka di ','Open in ')+esc(o.platforms):t('Klaim di browser','Claim in browser'))+' ↗</a>'+
- (mobile(o)?'<small>'+esc(o.publisher)+' · '+(o.platforms==='App Store'?'CheapCharts / Apple':'AppSales')+'</small><p>'+t('Pastikan harga di toko masih Rp0 sebelum mengunduh. Promo dapat berbeda menurut wilayah dan waktu.','Check that the store price is still zero before downloading. Offers vary by region and time.')+'</p><p>'+esc(o.description)+'</p>':
- '<small>'+t('Deskripsi dan petunjuk asli dari GamerPower','Original description and instructions from GamerPower')+'</small><p>'+esc(o.description)+'</p><h2>'+t('Cara klaim','How to claim')+'</h2><p>'+esc(o.instructions)+'</p>')+'</section>').join('');
- $('back').onclick=goBack;show('details')
-}
-function goBack(){if(page==='feed')return false;show('feed');return true}
-async function load(){
- if(busy)return;
- busy=true;render();
- try{
- const res=await fetch('/feed',{cache:'no-store'});
- if(!res.ok)throw Error();
- const data=await res.json();
- if(!Array.isArray(data.items))throw Error();
- games=data.items;failed=data.failed;stamps=data.times||stamps;localStorage.times23=JSON.stringify(stamps);if(data.fx&&data.fx.idr){fx=data.fx;localStorage.fx21=JSON.stringify(fx)}
- localStorage.groups21=JSON.stringify(games);
- }catch(e){failed=['GamerPower','Google Play','App Store']}
- busy=false;render()
-}
-$('stores').onclick=e=>{
- const b=e.target.closest('button');if(!b)return;
- store=b.dataset.store;current=0;markButtons();
- b.scrollIntoView({block:'nearest',inline:'nearest'});render()
-};
-for(const id of ['topPager','bottomPager'])$(id).onclick=e=>{
- const b=e.target.closest('button');if(!b||b.disabled)return;
- current+=Number(b.dataset.move);render();scrollTo(0,0)
-};
-$('list').onclick=e=>{const b=e.target.closest('button');if(b)detail(visible[+b.dataset.id])};
-$('sort').onchange=e=>{order=e.target.value;current=0;render()};$('query').oninput=()=>{current=0;render()};
-$('theme').onchange=e=>{localStorage.theme=theme=e.target.value;apply()};
-$('lang').onchange=e=>{localStorage.lang=lang=e.target.value;apply()};
-$('home').onclick=()=>{if(page==='feed')pos=0;show('feed')};$('prefs').onclick=()=>show('settings');$('refresh').onclick=load;
-localStorage.removeItem('playCategories');apply();show('feed');load()
-</script></body></html>
+<section id="details" hidden></section>
+<section id="settings" hidden></section>
+<section id="sub" hidden></section>
+</main>
+<nav><button id="home"><svg viewBox="0 0 24 24"><path d="M4 12h16v8H4zM3 8h18v4H3zM12 8v12M12 8C4 8 6 1 12 8c6-7 8 0 0 0"/></svg><span></span></button>
+<button id="prefs"><svg viewBox="0 0 24 24"><path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="2.6"/><circle cx="8" cy="17" r="2.6"/></svg><span></span></button></nav>
+<div id="tour" role="dialog" aria-modal="true" hidden><div id="hole"></div><div id="card"></div></div>
+<script src="/text.js"></script><script src="/app.js"></script>
+</body></html>

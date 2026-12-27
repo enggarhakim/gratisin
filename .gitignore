@@ -7,4 +7,6 @@ local.properties
 target/
 assets/Ubuntu.ttf
 assets/UFL.txt
+assets/Inter*
+assets/Cousine*
 check.sh
