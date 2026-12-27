@@ -81,7 +81,7 @@ public class Catalog extends JobService {
     /** The list gathered on GitHub, unless it cannot be read or has stopped updating. */
     private static JSONObject central(SharedPreferences p) throws Exception {
         long now=System.currentTimeMillis();
-        JSONObject feed=new JSONObject(Remote.get(Config.FEED+"?t="+now/300000));
+        JSONObject feed=new JSONObject(Remote.project(Config.FEED+"?t="+now/300000));
         long made=feed.getLong("generated");
         if(feed.getInt("v")!=1||feed.getJSONArray("items").length()==0||now-made>21600000L) throw new IOException("Feed is old");
         feed.getJSONObject("status").put("Server",new JSONObject().put("ok",true).put("tried",now).put("synced",made).put("changed",made));

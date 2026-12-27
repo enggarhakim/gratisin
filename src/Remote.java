@@ -32,6 +32,15 @@ final class Remote {
         } finally { c.disconnect(); }
     }
     static String get(String url) throws IOException { return read(connect(url)); }
+    /** Reads an address of this project, where %s is the repository name. */
+    static String project(String address) throws IOException {
+        FileNotFoundException missing = null;
+        for (String name : Config.NAMES) {
+            try { return get(String.format(address, name)); }
+            catch (FileNotFoundException e) { missing = e; }
+        }
+        throw missing;
+    }
 
     /** Where a GamerPower link leads. The destination itself is never contacted. */
     static String landing(String url) throws IOException {

@@ -29,6 +29,10 @@ font Inter.ttf inter/Inter%5Bopsz,wght%5D.ttf 29160a80ff49ddcab2c97711247e08b1fa
 font Inter-OFL.txt inter/OFL.txt 5b9321a4298cfeb6b34354164a1c3afc3db114569984c502b9b35d988fd58c57
 font Cousine.ttf cousine/Cousine-Regular.ttf 1da22250675fc4c42fcf3a9736c44bc0570516105331443b663fd5cfbd1412fe
 font Cousine-OFL.txt cousine/OFL.txt b81c4d4dc0a9f72c9155e78187316e016e2012a8102468804173dc61468b906d
+font Atkinson.ttf atkinsonhyperlegiblenext/AtkinsonHyperlegibleNext%5Bwght%5D.ttf 5a455d1cfa099b601ab70751bb9673e8fe1854dc4500c80e1a220d0d75e31745
+font Atkinson-OFL.txt atkinsonhyperlegiblenext/OFL.txt aca6a428580965d2297d1b718042dd427c2a9443ece3b0d02d758e161e0c4030
+font Jakarta.ttf plusjakartasans/PlusJakartaSans%5Bwght%5D.ttf 89b3fb38aa0d275d7a731d0d817a4f1622b316b4d7fbdedcf02ee9099ff68bc8
+font Jakarta-OFL.txt plusjakartasans/OFL.txt 995c7199cab65954f545996326755daee7b63cc6b42b06c13da1f9502ab08a99
 cp UFL.txt assets/
 rm -rf build/classes
 JAR=${JAR:-$SDK/platforms/android-34/android.jar}
