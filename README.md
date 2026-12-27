@@ -22,13 +22,15 @@ Harga yang dicoret adalah perkiraan dalam rupiah. Cek lagi harga di toko sebelum
 
 - [GamerPower](https://www.gamerpower.com/) untuk game, DLC, dan akses awal di PC, konsol, Android, dan iOS.
 - [Epic Games Store](https://store.epicgames.com/free-games) untuk game gratis mingguan dan yang segera hadir.
+- [AppSales](https://www.app-sales.net/nowfree/) untuk aplikasi dan game yang sedang gratis di Google Play.
+- [CheapCharts](https://www.cheapcharts.com/us/itunes/apps/currently-free) untuk aplikasi dan game yang sedang gratis di App Store.
 - [LootScraper](https://github.com/eikowagenknecht/lootscraper) sebagai cadangan kalau GamerPower bermasalah.
 - [ExchangeRate-API](https://www.exchangerate-api.com) untuk kurs USD ke rupiah, disimpan selama 24 jam.
 - Google Terjemahan lewat perantara, atau [MyMemory](https://mymemory.translated.net/), untuk menerjemahkan deskripsi ke bahasa Indonesia.
 
 GitHub Actions mengumpulkan semuanya tiap setengah jam lewat [tools/collect.py](tools/collect.py) dan menyimpannya di branch [data](https://github.com/enggarhakim/freegames/tree/data). Aplikasi cukup membaca hasilnya. Kalau hasil itu tidak bisa diambil atau berumur lebih dari 6 jam, aplikasi membaca GamerPower langsung. Status dan waktu sinkron tiap sumber ada di **Pengaturan**.
 
-Sumber bisa dinyalakan atau dimatikan di [tools/sources.json](tools/sources.json) tanpa merilis APK baru. AppSales (Google Play) dan CheapCharts (App Store) sudah didukung, tetapi saat ini dimatikan. Kalau sebuah sumber gagal tiga kali berturut-turut, pengembang mendapat email.
+Sumber bisa dinyalakan atau dimatikan di [tools/sources.json](tools/sources.json) tanpa merilis APK baru. Kalau sebuah sumber gagal tiga kali berturut-turut, pengembang mendapat email.
 
 ## Build lokal
 
