@@ -34,14 +34,6 @@ public class MainActivity extends Activity {
                         return new WebResourceResponse("text/plain","UTF-8",getAssets().open("UFL.txt"));
                     if(url.equals(HOME+"feed"))
                         return new WebResourceResponse("application/json","UTF-8",new ByteArrayInputStream(Catalog.load(getApplicationContext(),false).getBytes("UTF-8")));
-                    if(url.startsWith(HOME+"category/")){
-                        String pkg=url.substring((HOME+"category/").length());
-                        if(pkg.length()<=220&&pkg.matches("[A-Za-z0-9_]+(\\.[A-Za-z0-9_]+)+")){
-                            String html=Catalog.get("https://play.google.com/store/apps/details?id="+pkg+"&hl=id&gl=ID");
-                            String category=Catalog.process(6,html);
-                            if(category!=null)return new WebResourceResponse("text/plain","UTF-8",new ByteArrayInputStream(category.getBytes("UTF-8")));
-                        }
-                    }
                     String host=req.getUrl().getHost();
                     if(url.startsWith("https://www.gamerpower.com/offers/")||
                        url.startsWith("https://lh3.googleusercontent.com/")||
@@ -50,7 +42,8 @@ public class MainActivity extends Activity {
                 return new WebResourceResponse("text/plain","UTF-8",null);
             }
             @Override public boolean shouldOverrideUrlLoading(WebView v,String url) {
-                if(url.equals("https://www.exchangerate-api.com")||url.equals("mailto:enggar.hakim@gmail.com")||url.startsWith("https://www.gamerpower.com/")||
+                if(url.equals("https://github.com/enggarhakim/freegames")||
+                   url.equals("https://itunes.apple.com/")||url.equals("https://www.exchangerate-api.com")||url.equals("mailto:enggar.hakim@gmail.com")||url.startsWith("https://www.gamerpower.com/")||
                    url.startsWith("https://play.google.com/store/apps/details?")||url.startsWith("https://apps.apple.com/id/app/id")||
                    url.equals("https://www.app-sales.net/nowfree/")||url.equals("https://www.cheapcharts.com/us/itunes/apps/currently-free")) {
                     try {startActivity(new Intent(url.startsWith("mailto:")?Intent.ACTION_SENDTO:Intent.ACTION_VIEW,Uri.parse(url)));}
@@ -65,6 +58,25 @@ public class MainActivity extends Activity {
         web.loadUrl(HOME);
     }
     public class Options {
+        @JavascriptInterface public String version(){
+            try{return getPackageManager().getPackageInfo(getPackageName(),0).versionName;}
+            catch(Exception ignored){return "";}
+        }
+        @JavascriptInterface public boolean night(){
+            return (getResources().getConfiguration().uiMode & android.content.res.Configuration.UI_MODE_NIGHT_MASK)==android.content.res.Configuration.UI_MODE_NIGHT_YES;
+        }
+        @JavascriptInterface public void bars(String mode){
+            runOnUiThread(()->{
+                boolean light="light".equals(mode);
+                int bg=light?0xfff6fbf5:"amoled".equals(mode)?0xff000000:0xff101512;
+                getWindow().setStatusBarColor(bg);
+                getWindow().setNavigationBarColor(light&&android.os.Build.VERSION.SDK_INT<26?0xff18221e:bg);
+                int flags=light?android.view.View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR:0;
+                if(light&&android.os.Build.VERSION.SDK_INT>=26)flags|=android.view.View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR;
+                getWindow().getDecorView().setSystemUiVisibility(flags);
+                web.setBackgroundColor(bg);
+            });
+        }
         @JavascriptInterface public boolean enabled(){return Catalog.enabled(MainActivity.this);}
         @JavascriptInterface public void language(boolean en){Catalog.prefs(MainActivity.this).edit().putBoolean("en",en).apply();}
         @JavascriptInterface public void toggle(boolean on){
@@ -85,7 +97,7 @@ public class MainActivity extends Activity {
     }
     @Override protected void onResume(){
         super.onResume();
-        if(web!=null)web.evaluateJavascript("window.syncNotice && syncNotice(false)",null);
+        if(web!=null)web.evaluateJavascript("window.syncNotice && syncNotice(false); window.applyTheme && applyTheme()",null);
     }
     @Override public void onBackPressed() {
         web.evaluateJavascript("window.goBack && goBack()", result -> {

@@ -16,12 +16,12 @@ public class Catalog extends JobService {
     static SharedPreferences prefs(Context c) {
         return c.getSharedPreferences("promo", MODE_PRIVATE);
     }
-    static String get(String url) throws IOException {
+    private static String get(String url) throws IOException {
         HttpURLConnection c=(HttpURLConnection)new URL(url).openConnection();
         c.setConnectTimeout(9000);
         c.setReadTimeout(14000);
         c.setUseCaches(false);
-        c.setRequestProperty("User-Agent","Gratisin/2.2 Android");
+        c.setRequestProperty("User-Agent","Gratisin/2.3 Android");
         try(InputStream in=c.getInputStream()) {
             ByteArrayOutputStream out=new ByteArrayOutputStream();
             byte[] buf=new byte[16384];
@@ -86,7 +86,7 @@ public class Catalog extends JobService {
                 String text=tasks.get(i).get(Math.max(1,deadline-SystemClock.elapsedRealtime()),TimeUnit.MILLISECONDS);
                 if(text==null) throw new IOException();
                 list=new JSONArray(text);
-                p.edit().putString(key,text).apply();
+                p.edit().putString(key,text).putLong("time"+i,System.currentTimeMillis()).apply();
             }catch(Exception e){
                 failed.put(names[i]);
                 list=new JSONArray(p.getString(key,"[]"));
@@ -118,7 +118,9 @@ public class Catalog extends JobService {
         if(notify&&total>0&&enabled(ctx)){
             try{post(ctx,total);}catch(SecurityException ignored){}
         }
-        return new JSONObject().put("items",items).put("fx",fx).put("failed",failed).toString();
+        JSONObject times=new JSONObject();
+        for(int i=0;i<3;i++)times.put(names[i],p.getLong("time"+i,0));
+        return new JSONObject().put("times",times).put("items",items).put("fx",fx).put("failed",failed).toString();
     }
     static boolean allowed(Context ctx){
         if(Build.VERSION.SDK_INT>=33&&ctx.checkSelfPermission("android.permission.POST_NOTIFICATIONS")!=0)return false;
