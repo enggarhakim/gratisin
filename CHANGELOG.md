@@ -1,5 +1,11 @@
 # Riwayat perubahan
 
+## 3.5
+
+- Gratisin kini hanya menggunakan enggarhakim/gratisin untuk mengambil data promo dan memeriksa rilis.
+- Saat memperbarui dari 3.5, aplikasi memeriksa asal APK dan tag rilis. Jika checksum SHA-256 tidak tersedia atau tidak cocok, pemasangan dibatalkan.
+- Pengguna 3.3 perlu mengunduh APK secara manual dari [halaman rilis](https://github.com/enggarhakim/gratisin/releases/latest). Pengguna 3.4 bisa membuka **Pengaturan → Pembaruan aplikasi**.
+
 ## 3.4
 
 - Kategori sekarang memakai ikon tokonya, jadi lebih cepat dikenali.
