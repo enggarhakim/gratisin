@@ -22,13 +22,13 @@ let accent=disk.get('accent','mint'),font=disk.get('font','ubuntu'),size=disk.ge
 let order=disk.get('order',[]).filter(c=>NAMES[c]);
 const custom=()=>order.length>0;
 const sequence=()=>[...order,...CATEGORIES.filter(c=>!order.includes(c))];
-let games=disk.get('games',[]),fx=disk.get('fx',{}),stamps=disk.get('times',{}),health=disk.get('health',{});
+let games=disk.get('games',[]),fx=disk.get('fx',{}),stamps=disk.get('times',{}),health=disk.get('health',{}),soon=disk.get('soon',[]);
 let page='feed',from='feed',store='',sort='',current=0,pos=0,busy=false,failed=[],visible=[],loadedAt=0,shown=null;
 const t=(id,en)=>lang==='id'?id:en;
 const pick=v=>Array.isArray(v)?v[lang==='id'?0:1]:v;
 const locale=()=>lang==='id'?'id-ID':'en-GB';
 const icon=(d,box=24)=>'<svg viewBox="0 0 '+box+' '+box+'" aria-hidden="true"><path d="'+d+'"/></svg>';
-const I={back:'M15 5l-7 7 7 7',next:'M9 5l7 7-7 7',out:'M8 16 17 7M9 7h8v8',game:'M7 8h10a4 4 0 0 1 4 4l.5 4a2.4 2.4 0 0 1-4.5 1l-1-2H8l-1 2a2.4 2.4 0 0 1-4.5-1L3 12a4 4 0 0 1 4-4zM8 10.5v3M6.5 12h3M16 12h.01',phone:'M7 3h10v18H7zM11 18h2',play:'M6 4l13 8-13 8z',tag:'M4 4h8l8 8-8 8-8-8zM8 8h.01',money:'M3 7h18v11H3zM12 10v5M7 12.5h.01M17 12.5h.01'};
+const I={back:'M15 5l-7 7 7 7',next:'M9 5l7 7-7 7',out:'M8 16 17 7M9 7h8v8',game:'M7 8h10a4 4 0 0 1 4 4l.5 4a2.4 2.4 0 0 1-4.5 1l-1-2H8l-1 2a2.4 2.4 0 0 1-4.5-1L3 12a4 4 0 0 1 4-4zM8 10.5v3M6.5 12h3M16 12h.01',phone:'M7 3h10v18H7zM11 18h2',play:'M6 4l13 8-13 8z',tag:'M4 4h8l8 8-8 8-8-8zM8 8h.01',cloud:'M7 18h10a4 4 0 0 0 .5-8A6 6 0 0 0 6 9.5a4.3 4.3 0 0 0 1 8.5z',money:'M3 7h18v11H3zM12 10v5M7 12.5h.01M17 12.5h.01'};
 
 /* ---------- look ---------- */
 const systemDark=matchMedia('(prefers-color-scheme: dark)');
@@ -69,7 +69,7 @@ function price(g){const normal=dollars(g)*fx.idr;return (normal>0?'<s>≈'+rupia
 const site=g=>{try{return new URL(g.link).hostname.replace(/^www\./,'')}catch(e){return ''}};
 function place(g){
  if(mobile(g))return g.platforms;
- if(g.store)return NAMES[g.store];
+ if(g.store)return {Android:'Google Play',iOS:'App Store'}[g.store]||NAMES[g.store];
  return site(g)||t('situs lain','another site')
 }
 /** What the claim link opens, in words. */
@@ -102,7 +102,8 @@ function render(){
  const rank=sequence(),first=g=>Math.min(99,...(g.tags||[]).map(c=>rank.indexOf(c)));
  // Offers that open the store itself come first: PC and console stores, then app stores, then other websites.
  // A personal category order decides between stores.
- const direct=g=>store&&g.store===store?0:g.store?1:mobile(g)?(!store&&custom()?1:2):3;
+ const phone=g=>mobile(g)||g.store==='Android'||g.store==='iOS';
+ const direct=g=>store&&g.store===store?0:phone(g)?(!store&&custom()?1:2):g.store?1:3;
  if(!sort)items.sort((a,b)=>direct(a)-direct(b)||(!store&&custom()?first(a)-first(b):0));
  if(sort==='value')items.sort((a,b)=>dollars(b)-dollars(a));
  if(sort==='az'||sort==='za')items.sort((a,b)=>name(a).localeCompare(name(b),lang)*(sort==='az'?1:-1));
@@ -119,7 +120,9 @@ function render(){
   failed.length?t('Tidak bisa memperbarui ','Could not refresh ')+failed.join(', ')+t('. Data terakhir yang ditampilkan.','. Showing the last saved data.'):
   items.length?'':t('Tidak ada promo di sini.','No offers here.');
  visible=items.slice(current*size,(current+1)*size);
- $('list').innerHTML=visible.map((g,i)=>'<button class="item" data-id="'+i+'">'+art(g)+'<div class="info"><h3>'+esc(name(g))+'</h3><div class="where">'+esc((['DLC','Early Access'].includes(g.type)?g.type+' · ':'')+route(g))+'</div><div class="price">'+price(g)+(ends(g)?'<span>'+t('s.d. ','until ')+day(ends(g)+'T12:00',{day:'numeric',month:'short'})+'</span>':'')+'</div></div></button>').join('')
+ $('list').innerHTML=visible.map((g,i)=>'<button class="item" data-id="'+i+'">'+art(g)+'<div class="info"><h3>'+esc(name(g))+'</h3><div class="where">'+esc((['DLC','Early Access'].includes(g.type)?g.type+' · ':'')+route(g))+'</div><div class="price">'+price(g)+(ends(g)?'<span>'+t('s.d. ','until ')+day(ends(g)+'T12:00',{day:'numeric',month:'short'})+'</span>':'')+'</div></div></button>').join('');
+ const next=store==='Epic Games Store'&&!q?soon.filter(s=>new Date(s.end)>new Date()):[];
+ $('soon').innerHTML=next.length?'<h2>'+t('Segera gratis di Epic Games','Free soon on Epic Games')+'</h2>'+next.map(s=>'<div class="item">'+art({platforms:'',image:s.image})+'<div class="info"><h3>'+esc(s.title)+'</h3><div class="where">'+t('Mulai ','From ')+clock(s.start)+t(' sampai ',' to ')+clock(s.end)+'</div></div></div>').join(''):''
 }
 async function load(){
  if(busy)return;
@@ -128,10 +131,10 @@ async function load(){
   const res=await fetch('/feed',{cache:'no-store'});
   const data=JSON.parse(await res.text());
   if(!Array.isArray(data.items))throw Error();
-  games=data.items;failed=data.failed||[];stamps=data.times||stamps;health=data.status||health;if(data.fx&&data.fx.idr)fx=data.fx;
+  games=data.items;failed=data.failed||[];stamps=data.times||stamps;health=data.status||health;soon=data.upcoming||[];if(data.fx&&data.fx.idr)fx=data.fx;
   loadedAt=Date.now();
-  disk.set('games',games);disk.set('times',stamps);disk.set('health',health);disk.set('fx',fx)
- }catch(e){failed=['GamerPower','Google Play','App Store']}
+  disk.set('games',games);disk.set('times',stamps);disk.set('health',health);disk.set('soon',soon);disk.set('fx',fx)
+ }catch(e){failed=['GamerPower']}
  busy=false;render();if(page==='settings')settings()
 }
 
@@ -237,7 +240,17 @@ function settings(){
   const state=busy?['',t('Mengecek…','Checking…')]:!h.tried?['',t('Belum dicek','Not checked')]:!h.ok?['bad',t('Tidak tersambung','Not connected')]:old?['bad',t('Lama tidak berubah','No recent changes')]:['ok',t('Tersambung','Connected')];
   return '<a href="'+url+'">'+icon(d)+'<span><b>'+n+'</b><small>'+(h.synced?t('Sinkron ','Synced ')+clock(h.synced)+(note?' · '+note:''):t('Belum pernah sinkron','Never synced'))+'</small></span><em class="'+state[0]+'">'+state[1]+'</em></a>'
  };
- const many=f=>games.reduce((n,g)=>n+g.offers.filter(o=>active(o)&&f(o)).length,0)+t(' promo',' offers');
+ const many=id=>{const n=games.reduce((sum,g)=>sum+g.offers.filter(o=>o.id.startsWith(id)&&active(o)).length,0);return n?n+t(' promo',' offers'):''};
+ // Only sources that the gathered data really uses are listed, so switching one on needs no app update.
+ const sources=[
+  [I.cloud,t('Server data Gratisin','Gratisin data server'),REPO+'/tree/data','Server',''],
+  [I.game,'GamerPower','https://www.gamerpower.com/','GamerPower',many('gp-')],
+  [I.tag,'Epic Games','https://store.epicgames.com/free-games','Epic',many('epic-')||(soon.length?soon.length+t(' segera hadir',' coming soon'):'')],
+  [I.play,'AppSales','https://www.app-sales.net/nowfree/','AppSales',many('play-')],
+  [I.phone,'CheapCharts','https://www.cheapcharts.com/us/itunes/apps/currently-free','CheapCharts',many('ios-')],
+  [I.game,'LootScraper','https://github.com/eikowagenknecht/lootscraper','LootScraper',many('loot-')],
+  [I.money,t('Kurs dolar','Dollar rate'),'https://www.exchangerate-api.com','ExchangeRate',fx.idr?rupiah(fx.idr):'']
+ ].filter(x=>health[x[3]]||x[3]==='Server').map(x=>source(...x,7)).join('');
  $('settings').innerHTML='<h1>'+t('Pengaturan','Settings')+'</h1>'+
  '<h2>'+t('Tampilan','Appearance')+'</h2><div class="group">'+
  '<div class="row stack"><span>'+t('Tema','Theme')+'</span>'+seg('mode',mode,[['system',t('Sistem','System')],['light',t('Terang','Light')],['dim',t('Redup','Dim')],['oled','OLED']])+'</div>'+
@@ -255,11 +268,7 @@ function settings(){
  '<label class="row"><span>'+t('Cek otomatis','Check automatically')+'<small>'+t('Kamu dikabari begitu ada versi baru','You are told when a new version is out')+'</small></span><input id="auto" type="checkbox" role="switch"'+(auto?' checked':'')+'></label>'+
  '<button class="row" data-go="update"><span><span id="updLabel"></span><small id="updHelp"></small></span>'+icon(I.next)+'</button></div>'+
  '<h2>'+t('Sumber data','Data sources')+'</h2><div class="sources">'+
- source(I.game,'GamerPower','https://www.gamerpower.com/','GamerPower',many(o=>!mobile(o)),7)+
- source(I.play,'AppSales','https://www.app-sales.net/nowfree/','AppSales',many(o=>o.platforms==='Google Play'),7)+
- source(I.phone,'CheapCharts','https://www.cheapcharts.com/us/itunes/apps/currently-free','CheapCharts','',7)+
- source(I.tag,'Apple Lookup','https://itunes.apple.com/','Apple',many(o=>o.platforms==='App Store'),7)+
- source(I.money,t('Kurs dolar','Dollar rate'),'https://www.exchangerate-api.com','ExchangeRate',fx.idr?rupiah(fx.idr):'',7)+
+ sources+
  '<button class="row" data-go="sync"><span>'+t('Cek semua sumber sekarang','Check all sources now')+'<small>'+t('Daftar promo ikut diperbarui','This also refreshes the offers')+'</small></span>'+icon(I.next)+'</button>'+
  '</div>'+
  '<h2>'+t('Lainnya','More')+'</h2><div class="group">'+

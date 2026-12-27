@@ -1,5 +1,12 @@
 # Riwayat perubahan
 
+## 3.3
+
+- Data promo sekarang dikumpulkan otomatis di GitHub tiap setengah jam. Kalau sebuah sumber berubah, perbaikannya langsung sampai tanpa memasang versi baru.
+- Promo Epic Games diambil langsung dari tokonya, termasuk yang segera gratis.
+- Promo Android dan iOS untuk sementara diambil dari GamerPower.
+- Kalau server data tidak bisa dihubungi, aplikasi mengambil langsung dari GamerPower.
+
 ## 3.2
 
 - Pembaruan aplikasi. Gratisin mengecek versi baru di GitHub dan bisa langsung mengunduh serta memasangnya.
