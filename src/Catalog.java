@@ -21,7 +21,7 @@ public class Catalog extends JobService {
         c.setConnectTimeout(9000);
         c.setReadTimeout(14000);
         c.setUseCaches(false);
-        c.setRequestProperty("User-Agent","Gratisin/2.0 Android");
+        c.setRequestProperty("User-Agent","Gratisin/2.1 Android");
         try(InputStream in=c.getInputStream()) {
             ByteArrayOutputStream out=new ByteArrayOutputStream();
             byte[] buf=new byte[16384];
@@ -34,15 +34,41 @@ public class Catalog extends JobService {
         } finally { c.disconnect(); }
     }
     private static String fetch(int i) throws Exception {
-        if(i==0) return process(0,get("https://www.gamerpower.com/api/giveaways?platform=pc"));
+        if(i==0) return process(0,get("https://www.gamerpower.com/api/giveaways"));
         if(i==1) return process(1,get("https://www.app-sales.net/nowfree/"));
-        String ids=process(2,get("https://www.cheapcharts.com/us/itunes/apps/currently-free"));
+        String page=get("https://www.cheapcharts.com/us/itunes/apps/currently-free");
+        String ids=process(2,page);
         if(ids==null) throw new IOException();
-        return process(3,get("https://itunes.apple.com/lookup?id="+ids+"&country=id"));
+        JSONArray apps=new JSONArray(process(3,get("https://itunes.apple.com/lookup?id="+ids+"&country=id")));
+        JSONObject prices=new JSONObject(process(5,page));
+        for(int j=0;j<apps.length();j++){
+            JSONObject app=apps.getJSONObject(j);
+            String key=app.getString("id").substring(4);
+            if(prices.has(key)) app.put("worth",prices.getString(key));
+        }
+        return apps.toString();
     }
-    static final String[] names={"PC","Google Play","App Store"};
+    static final String[] names={"GamerPower","Google Play","App Store"};
+    private static JSONObject exchange(SharedPreferences p) throws Exception {
+        long now=System.currentTimeMillis();
+        String previous=p.getString("fx","{}");
+        if(now<p.getLong("retryRate",0))return new JSONObject(previous);
+        try{
+            JSONObject raw=new JSONObject(get("https://open.er-api.com/v6/latest/USD"));
+            double value=raw.getJSONObject("rates").getDouble("IDR");
+            if(value<=0||!"USD".equals(raw.getString("base_code"))) throw new IOException();
+            JSONObject fx=new JSONObject().put("idr",value).put("asOf",raw.getLong("time_last_update_unix"));
+            p.edit().putString("fx",fx.toString()).putLong("retryRate",now+86400000L).apply();
+            return fx;
+        }catch(Exception e){
+            p.edit().putLong("retryRate",now+3600000L).apply();
+            return new JSONObject(previous);
+        }
+    }
     static synchronized String load(Context ctx,boolean notify) throws Exception {
-        ExecutorService pool=Executors.newFixedThreadPool(3);
+        ExecutorService pool=Executors.newFixedThreadPool(4);
+        SharedPreferences settings=prefs(ctx);
+        Future<JSONObject> rateTask=pool.submit(()->exchange(settings));
         List<Future<String>> tasks=new ArrayList<>();
         for(int i=0;i<3;i++){
             final int index=i;
@@ -51,7 +77,7 @@ public class Catalog extends JobService {
         pool.shutdown();
         JSONArray groups=new JSONArray(), failed=new JSONArray();
         SharedPreferences p=prefs(ctx);
-        int total=0;
+        String today=new java.text.SimpleDateFormat("yyyy-MM-dd",Locale.US).format(new Date());
         long deadline=SystemClock.elapsedRealtime()+48000;
         for(int i=0;i<3;i++){
             String key="source"+i;
@@ -60,25 +86,39 @@ public class Catalog extends JobService {
                 String text=tasks.get(i).get(Math.max(1,deadline-SystemClock.elapsedRealtime()),TimeUnit.MILLISECONDS);
                 if(text==null) throw new IOException();
                 list=new JSONArray(text);
-                Set<String> before=p.getStringSet("known"+i,null);
-                Set<String> current=new HashSet<>();
-                for(int j=0;j<list.length();j++){
-                    String id=list.getJSONObject(j).getString("id");
-                    current.add(id);
-                    if(before!=null&&!before.contains(id)) total++;
-                }
-                p.edit().putString(key,text).putStringSet("known"+i,current).apply();
+                p.edit().putString(key,text).apply();
             }catch(Exception e){
                 failed.put(names[i]);
                 list=new JSONArray(p.getString(key,"[]"));
             }
-            groups.put(list);
+            JSONArray valid=new JSONArray();
+            for(int j=0;j<list.length();j++){
+                JSONObject offer=list.getJSONObject(j);
+                String end=offer.optString("end_date","");
+                if(end.matches("[0-9]{4}-[0-9]{2}-[0-9]{2}.*")&&end.substring(0,10).compareTo(today)<0)continue;
+                if(i==0&&("VR".equals(offer.optString("platforms"))||"Other".equals(offer.optString("type"))))continue;
+                valid.put(offer);
+            }
+            groups.put(valid);
         }
+        JSONObject fx;
+        try{fx=rateTask.get(2500,TimeUnit.MILLISECONDS);}
+        catch(Exception e){fx=new JSONObject(p.getString("fx","{}"));}
         pool.shutdownNow();
+        JSONArray items=new JSONArray(process(4,groups.toString()));
+        Set<String> before=p.getStringSet("products",null);
+        Set<String> current=new HashSet<>();
+        int total=0;
+        for(int j=0;j<items.length();j++){
+            String id=items.getJSONObject(j).getString("key");
+            if(current.add(id)&&before!=null&&!before.contains(id))total++;
+        }
+        if(failed.length()>0&&before!=null)current.addAll(before);
+        if(items.length()>0||failed.length()==0)p.edit().putStringSet("products",current).apply();
         if(notify&&total>0&&enabled(ctx)){
             try{post(ctx,total);}catch(SecurityException ignored){}
         }
-        return new JSONObject().put("items",new JSONArray(process(4,groups.toString()))).put("failed",failed).toString();
+        return new JSONObject().put("items",items).put("fx",fx).put("failed",failed).toString();
     }
     static boolean allowed(Context ctx){
         if(Build.VERSION.SDK_INT>=33&&ctx.checkSelfPermission("android.permission.POST_NOTIFICATIONS")!=0)return false;

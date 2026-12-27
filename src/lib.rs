@@ -56,10 +56,16 @@ fn apple(s: &str) -> Option<Value> {
     }).collect();
     Some(Value::Array(items))
 }
-fn pc(s: &str) -> Option<Value> {
+fn gamerpower(s: &str) -> Option<Value> {
     let data = json_data(s)?;
     let mut items = vec![];
+    if data["status"] == 0 {
+        return Some(json!([]));
+    }
     for g in data.as_array()? {
+        if g["status"] != "Active" || g["type"] == "Other" || g["platforms"] == "VR" {
+            continue;
+        }
         if !g["open_giveaway_url"]
             .as_str()?
             .starts_with("https://www.gamerpower.com/")
@@ -67,11 +73,61 @@ fn pc(s: &str) -> Option<Value> {
             continue;
         }
         let mut item = g.clone();
-        item["id"] = json!(format!("pc-{}", g["id"].as_u64()?));
+        item["id"] = json!(format!("gp-{}", g["id"].as_u64()?));
         items.push(item);
     }
     Some(Value::Array(items))
 }
+// The storefront and "Giveaway" suffix describe a listing, not the product.
+fn identity(g: &Value) -> Option<String> {
+    let mut t = g["title"].as_str()?.trim().to_lowercase();
+    let category = match g["type"].as_str()? {
+        "DLC" | "Loot" => "loot",
+        "Early Access" | "Beta" => "beta",
+        "Game" | "Mobile" | "App" => "product",
+        _ => "other",
+    };
+    if g["id"].as_str()?.starts_with("gp-") || g["id"].as_str()?.starts_with("pc-") {
+        loop {
+            let old = t.len();
+            for suffix in [
+                " key giveaway",
+                " giveaway",
+                " (epic games store)",
+                " (epic games)",
+                " (steam)",
+                " (itch.io)",
+                " (itchio)",
+                " (gog)",
+                " (indiegala)",
+                " (mobile)",
+                " (android)",
+                " (ios)",
+                " (drm-free)",
+                " (xbox)",
+                " (playstation)",
+                " (nintendo switch)",
+            ] {
+                if let Some(head) = t.strip_suffix(suffix) {
+                    t = head.trim_end().to_owned();
+                    break;
+                }
+            }
+            if old == t.len() {
+                break;
+            }
+        }
+    }
+    let key: String = t
+        .chars()
+        .filter(|c| c.is_alphanumeric() || *c == '+')
+        .collect();
+    Some(format!(
+        "{category}:{}",
+        if key.is_empty() { &t } else { &key }
+    ))
+}
+
 fn merge(s: &str) -> Option<Value> {
     let groups = json_data(s)?;
     let lists: Vec<_> = groups
@@ -79,15 +135,64 @@ fn merge(s: &str) -> Option<Value> {
         .iter()
         .filter_map(Value::as_array)
         .collect();
-    let mut result = vec![];
+    let mut result: Vec<Value> = vec![];
+    let mut seen = HashSet::new();
+    let mut by_title = std::collections::HashMap::<String, usize>::new();
+    let mut by_url = std::collections::HashMap::<String, usize>::new();
     for n in 0..lists.iter().map(|l| l.len()).max().unwrap_or(0) {
         for group in &lists {
-            if let Some(item) = group.get(n) {
-                result.push(item.clone())
+            let Some(item) = group.get(n) else { continue };
+            let Some(key) = identity(item) else { continue };
+            let Some(id) = item["id"].as_str() else {
+                continue;
+            };
+            let Some(url) = item["open_giveaway_url"].as_str() else {
+                continue;
+            };
+            if !seen.insert(id) {
+                continue;
+            }
+            let same_url = by_url.get(url).copied();
+            let idx = same_url
+                .or_else(|| by_title.get(&key).copied())
+                .unwrap_or_else(|| {
+                    result.push(json!({"key":key,"offers":[]}));
+                    result.len() - 1
+                });
+            by_title.insert(key, idx);
+            if same_url.is_none() {
+                by_url.insert(url.to_owned(), idx);
+                result[idx]["offers"].as_array_mut()?.push(item.clone());
             }
         }
     }
     Some(Value::Array(result))
+}
+
+// Use the previous US storefront price only when explicitly supplied.
+fn price_map(s: &str) -> Option<Value> {
+    let mut out = json!({});
+    if let Some(state) = between(s, "id=\"ng-state\"", "</script>")
+        .and_then(|v| v.split_once('>'))
+        .and_then(|p| json_data(p.1))
+    {
+        for v in state.as_object()?.values() {
+            if let Some(apps) = v.pointer("/b/results/apps").and_then(Value::as_array) {
+                for a in apps {
+                    if a["currency"] == "USD" && a["price"].as_f64() == Some(0.0) {
+                        if let (Some(id), Some(price)) =
+                            (a["idInStore"].as_str(), a["priceBefore"].as_f64())
+                        {
+                            if price > 0.0 {
+                                out[id] = json!(format!("${price:.2}"));
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+    Some(out)
 }
 pub fn process(op: i32, s: &str) -> Option<String> {
     if op == 2 {
@@ -95,7 +200,8 @@ pub fn process(op: i32, s: &str) -> Option<String> {
     }
     Some(
         match op {
-            0 => pc(s),
+            0 => gamerpower(s),
+            5 => price_map(s),
             1 => android(s),
             3 => apple(s),
             4 => merge(s),
@@ -138,8 +244,26 @@ mod tests {
         );
     }
     #[test]
-    fn balanced() {
-        assert_eq!(merge("[[1,2],[3],[4,5]]").unwrap(), json!([1, 3, 4, 2, 5]));
+    fn cross_store_offers() {
+        let a = json!({"id":"gp-1","title":"Hello! (Epic Games) Giveaway","type":"Game","open_giveaway_url":"url1"});
+        let b = json!({"id":"play-2","title":"HELLO","type":"Mobile","open_giveaway_url":"url2"});
+        let c = json!({"id":"gp-3","title":"Hello (Steam) Giveaway","type":"DLC","open_giveaway_url":"url3"});
+        let d =
+            json!({"id":"gp-4","title":"Different name","type":"Game","open_giveaway_url":"url1"});
+        let v = merge(&json!([[a, a, c, d], [b]]).to_string()).unwrap();
+        assert_eq!(v.as_array().unwrap().len(), 2);
+        assert_eq!(v[0]["offers"].as_array().unwrap().len(), 2);
+        assert_eq!(v[1]["key"], "loot:hello");
+    }
+    #[test]
+    fn keep_sequels_and_distinct_dlc() {
+        let key = |t: &str| identity(&json!({"title":t,"type":"DLC","id":"gp-1"})).unwrap();
+        assert_ne!(key("X 2 (Steam) Giveaway"), key("X (Steam) Giveaway"));
+        assert_ne!(key("X: Pack A"), key("X: Pack B"));
+    }
+    #[test]
+    fn no_fake_price() {
+        assert_eq!(price_map("missing").unwrap(), json!({}));
     }
     #[test]
     fn reject_invalid() {

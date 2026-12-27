@@ -42,7 +42,7 @@ public class MainActivity extends Activity {
                 return new WebResourceResponse("text/plain","UTF-8",null);
             }
             @Override public boolean shouldOverrideUrlLoading(WebView v,String url) {
-                if(url.equals("mailto:enggar.hakim@gmail.com")||url.startsWith("https://www.gamerpower.com/")||
+                if(url.equals("https://www.exchangerate-api.com")||url.equals("mailto:enggar.hakim@gmail.com")||url.startsWith("https://www.gamerpower.com/")||
                    url.startsWith("https://play.google.com/store/apps/details?")||url.startsWith("https://apps.apple.com/id/app/id")||
                    url.equals("https://www.app-sales.net/nowfree/")||url.equals("https://www.cheapcharts.com/us/itunes/apps/currently-free")) {
                     try {startActivity(new Intent(url.startsWith("mailto:")?Intent.ACTION_SENDTO:Intent.ACTION_VIEW,Uri.parse(url)));}
