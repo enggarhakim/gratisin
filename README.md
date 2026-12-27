@@ -1,22 +1,29 @@
 # Gratisin
 
-Gratisin mengumpulkan promo game dan aplikasi gratis di Android. Pilih platform, cek kapan promonya berakhir, lalu buka tautan untuk klaim di toko asal.
+Temukan game dan aplikasi yang sedang gratis untuk **PC, konsol, Android, dan iOS** dari satu aplikasi Android. Bandingkan penawaran dari beberapa toko, cek kapan promo berakhir, lalu pilih tempat klaim.
 
-[Unduh APK terbaru](../../releases/latest) · [Laporkan masalah](../../issues)
+**[Unduh APK terbaru](https://github.com/enggarhakim/gratisin/releases/latest)** · [Riwayat perubahan](CHANGELOG.md) · [Privasi](PRIVACY.md) · [Laporkan masalah](https://github.com/enggarhakim/gratisin/issues)
 
-## Cara pakai
+## Instalasi di Android
 
-Di halaman rilis, buka **Assets** dan pilih berkas `.apk`. Gunakan Android 6 atau lebih baru dengan Android System WebView yang sudah diperbarui. Versi 3.0 memakai kunci tanda tangan baru. Kalau masih memakai Freegames atau Gratisin 2.3 ke bawah, copot dulu aplikasi lamanya.
+Gunakan Android 6 atau lebih baru dan perbarui Android System WebView.
 
-Pilih kategori di tab **Gratis**. Angka di dalam kurung adalah jumlah promonya. Tahan satu kategori lalu geser untuk mengatur urutannya. Kalau satu judul tersedia di beberapa toko, buka detailnya untuk memilih tempat klaim.
+> **Beralih dari versi lama?** Sejak Gratisin 3.0, APK menggunakan kunci tanda tangan baru. Jika masih menggunakan Freegames atau Gratisin 2.3 ke bawah, copot aplikasi lama sebelum memasang versi terbaru.
 
-Setiap promo menyebutkan jalur klaimnya, misalnya "Langsung ke Steam" atau "Untuk Steam · lewat alienwarearena.com". Promo yang langsung ke toko tampil lebih dulu di kategori tokonya. Kode dan item dalam game yang tidak terkait toko mana pun ada di **Giveaways PC**.
+1. Buka [rilis terbaru](https://github.com/enggarhakim/gratisin/releases/latest) dan cari bagian **Assets**.
+2. Unduh berkas berakhiran `.apk` dan buka berkas tersebut untuk memasang Gratisin.
+3. Untuk pembaruan berikutnya, buka **Pengaturan** di Gratisin dan ikuti petunjuk pemasangan dari Android.
 
-Tautan dibuka di aplikasi tokonya kalau sudah terpasang. Selain itu, halaman tampil di browser dalam aplikasi. Kalau halaman login menolak browser ini, pilih **Buka di browser lain** dari menunya.
+## Cara klaim promo
 
-Gratisin mengecek versi baru di halaman rilis dan bisa memasangnya dari **Pengaturan**. Android akan meminta izin dan persetujuan sebelum memasang.
+1. **Pilih platform** di tab **Gratis**. Angka dalam kurung menunjukkan jumlah promo. Tekan lama dan geser kategori untuk mengubah urutannya.
+2. **Buka detail promo** dan cek batas waktunya. Jika satu judul tersedia di beberapa toko, pilih toko yang sesuai dengan akun Anda.
+3. **Periksa jalur klaim.** “Langsung ke Steam” membuka toko Steam. “Untuk Steam · lewat alienwarearena.com” berarti Anda perlu mengambil penawaran di situs tersebut terlebih dahulu.
+4. **Cek harga akhir dan wilayah promo** sebelum mengonfirmasi transaksi. Harga yang dicoret di Gratisin merupakan perkiraan dalam rupiah.
 
-Harga yang dicoret adalah perkiraan dalam rupiah. Cek lagi harga di toko sebelum mengonfirmasi transaksi, terutama untuk promo yang berlaku di wilayah tertentu.
+Promo langsung muncul lebih dulu di kategori tokonya. Untuk mencari kode dan item dalam game yang tidak terkait dengan toko tertentu, buka **Giveaways PC**.
+
+Gratisin membuka tautan di aplikasi toko jika tersedia. Jika halaman masuk tidak berfungsi di browser dalam aplikasi, pilih **Buka di browser lain** dari menu.
 
 ## Dari mana datanya?
 
@@ -46,4 +53,9 @@ Laporan dari aplikasi masuk otomatis ke email pengembang kalau perantaranya suda
 
 Hasilnya `gratisin.apk`. Skrip membuat kunci uji lokal di `build/test.jks`. APK hasil build sendiri memakai tanda tangan berbeda dari APK di halaman rilis.
 
-Proyek ini terinspirasi dari [get_games](https://github.com/mzsdev1/get_games). Lihat [riwayat perubahan](CHANGELOG.md), [kebijakan privasi](PRIVACY.md), [lisensi proyek asal](LICENSE), dan [lisensi font Ubuntu](UFL.txt). Font Inter, Atkinson Hyperlegible Next, Plus Jakarta Sans, dan Cousine memakai SIL Open Font License 1.1. Ikon toko berasal dari [Simple Icons](https://simpleicons.org) (CC0) dan [Font Awesome Free](https://fontawesome.com/license/free) (CC BY 4.0, ikon Xbox). Logo toko adalah merek dagang pemiliknya masing-masing.
+## Lisensi dan atribusi
+
+Gratisin terinspirasi dari [get_games](https://github.com/mzsdev1/get_games). [Lisensi proyek asal](LICENSE) mensyaratkan izin tertulis dari pemegang hak untuk penggunaan komersial. Salinan perangkat lunak atau bagian substansialnya harus menyertakan pemberitahuan hak cipta dan izin yang tercantum di sana.
+
+- **Font** — Ubuntu menggunakan [Ubuntu Font Licence](UFL.txt). Inter, Atkinson Hyperlegible Next, Plus Jakarta Sans, dan Cousine menggunakan SIL Open Font License 1.1.
+- **Ikon** — [Simple Icons](https://simpleicons.org) (CC0) dan [Font Awesome Free](https://fontawesome.com/license/free) (ikon Xbox, CC BY 4.0). Merek dagang tetap milik masing-masing pemiliknya.
