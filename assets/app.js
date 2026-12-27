@@ -57,7 +57,7 @@ function apply(){
 const day=(v,o)=>new Date(v).toLocaleDateString(locale(),o||{day:'numeric',month:'short',year:'numeric'});
 function clock(ms){return new Date(ms).toLocaleString(locale(),{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit',hour12:false})}
 const rupiah=v=>'Rp'+Math.round(v).toLocaleString('id-ID');
-const name=g=>g.title.replace(/\s*(\((Epic Games( Store)?|Steam|GOG|Itch\.?io|IndieGala|Mobile)\) )?((Steam )?Key )?Giveaway$/i,'');
+const name=g=>g.title.replace(/\s*(\((Epic Games( Store)?|Steam|GOG|Itch\.?io|IndieGala|Mobile)\) )?((Steam|Key|DLC) )*Giveaway$/i,'');
 const mobile=g=>['Google Play','App Store'].includes(g.platforms);
 const ends=g=>/^20\d\d-\d\d-\d\d/.test(g.end_date)?g.end_date.slice(0,10):'';
 function active(g){

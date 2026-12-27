@@ -55,6 +55,8 @@ def report():
     crash = adb('logcat', '-d', '-b', 'crash')
     print('--- CRASH\n' + crash)
     print('--- WEB\n' + '\n'.join(re.findall(r'.*chromium.*CONSOLE.*', adb('logcat', '-d'))))
+    system = adb('logcat', '-d', '-b', 'events,system,main')
+    print('--- SISTEM\n' + '\n'.join([l[:300] for l in system.splitlines() if re.search(r'am_(kill|proc_died|crash|anr|low)|lowmemorykiller|RenderProcess|WebViewUpdate|' + APP, l)][-80:]))
     return APP in crash
 
 try:
