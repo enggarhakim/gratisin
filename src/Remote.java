@@ -77,6 +77,7 @@ final class Remote {
         try {
             result = relay(new JSONObject().put("action", "translate").put("text", text)).getString("text");
         } catch (Exception e) {
+            android.util.Log.w("Gratisin", "Relay unavailable: " + e);
             StringBuilder out = new StringBuilder();
             for (String part : split(text)) out.append(part.trim().isEmpty() ? part : myMemory(part, from));
             result = out.toString();

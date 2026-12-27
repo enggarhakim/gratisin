@@ -85,6 +85,9 @@ try:
     time.sleep(12)
     shot('4-detail')
     print('--- DETAIL\n' + '\n'.join(texts()))
+    if 'Diterjemahkan otomatis' not in ' '.join(texts()) or 'Relay unavailable' in adb('logcat', '-d'):
+        sys.exit('Terjemahan lewat perantara gagal')
+    print('--- PERANTARA berfungsi')
     tap(r'^Buka di Steam')
     time.sleep(12)
     shot('5-browser')
