@@ -91,7 +91,13 @@ public class MainActivity extends Activity {
         }
         @JavascriptInterface public void language(boolean en) { Catalog.prefs(MainActivity.this).edit().putBoolean("en", en).apply(); }
         @JavascriptInterface public void buzz() { runOnUiThread(() -> web.performHapticFeedback(HapticFeedbackConstants.LONG_PRESS)); }
-        @JavascriptInterface public void open(String url) { runOnUiThread(() -> Links.open(MainActivity.this, url)); }
+        /** Opens the email app with a filled-in message. */
+        @JavascriptInterface public void mail(String to, String subject, String body) {
+            Uri uri = Uri.parse("mailto:" + Uri.encode(to, "@") + "?subject=" + Uri.encode(subject) + "&body=" + Uri.encode(body));
+            runOnUiThread(() -> {
+                if (!Links.start(MainActivity.this, new Intent(Intent.ACTION_SENDTO, uri))) web.evaluateJavascript("noMail()", null);
+            });
+        }
         @JavascriptInterface public void share(String text) {
             runOnUiThread(() -> startActivity(Intent.createChooser(new Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, text), null)));
         }

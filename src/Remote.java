@@ -61,9 +61,10 @@ final class Remote {
         return reply;
     }
 
-    /** Address of the new GitHub issue. */
+    /** Emails the report to the developer. */
     static String report(String json) throws Exception {
-        return relay(new JSONObject(json).put("action", "report")).getString("url");
+        relay(new JSONObject(json).put("action", "report"));
+        return "ok";
     }
 
     /** Indonesian text, or an exception so the page keeps the original. */

@@ -10,7 +10,7 @@ Di halaman rilis, buka **Assets** dan pilih berkas `.apk`. Gunakan Android 6 ata
 
 Pilih kategori di tab **Gratis**. Angka di dalam kurung adalah jumlah promonya. Tahan satu kategori lalu geser untuk mengatur urutannya. Kalau satu judul tersedia di beberapa toko, buka detailnya untuk memilih tempat klaim.
 
-Steam, Epic Games, GOG, dan itch.io hanya berisi promo yang langsung membuka toko tersebut. Promo yang harus diklaim lewat situs lain, misalnya pembagian kunci Steam, ada di kategori **Giveaway**.
+Setiap promo menyebutkan jalur klaimnya, misalnya "Langsung ke Steam" atau "Untuk Steam · lewat alienwarearena.com". Promo yang langsung ke toko tampil lebih dulu di kategori tokonya. Kode dan item dalam game yang tidak terkait toko mana pun ada di **Bonus game**.
 
 Tautan dibuka di aplikasi tokonya kalau sudah terpasang. Selain itu, halaman tampil di browser dalam aplikasi. Kalau halaman login menolak browser ini, pilih **Buka di browser lain** dari menunya.
 
@@ -36,8 +36,8 @@ cargo test --locked --lib
 bash build.sh
 ```
 
-Laporan dari aplikasi terkirim otomatis kalau perantaranya sudah dipasang. Ikuti [panduan perantara](relay/README.md). Tanpa itu, aplikasi membuka formulir issue GitHub yang sudah terisi.
+Laporan dari aplikasi masuk otomatis ke email pengembang kalau perantaranya sudah dipasang. Ikuti [panduan perantara](relay/README.md). Tanpa itu, laporan disiapkan di aplikasi email pengguna.
 
 Hasilnya `gratisin.apk`. Skrip membuat kunci uji lokal di `build/test.jks`. APK hasil build sendiri memakai tanda tangan berbeda dari APK di halaman rilis.
 
-Proyek ini berawal dari [get_games](https://github.com/mzsdev1/get_games). Lihat [riwayat perubahan](CHANGELOG.md), [kebijakan privasi](PRIVACY.md), [lisensi proyek asal](LICENSE), dan [lisensi font Ubuntu](UFL.txt). Font Inter dan Cousine memakai SIL Open Font License 1.1.
+Proyek ini terinspirasi dari [get_games](https://github.com/mzsdev1/get_games). Lihat [riwayat perubahan](CHANGELOG.md), [kebijakan privasi](PRIVACY.md), [lisensi proyek asal](LICENSE), dan [lisensi font Ubuntu](UFL.txt). Font Inter dan Cousine memakai SIL Open Font License 1.1.

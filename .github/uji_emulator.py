@@ -95,7 +95,7 @@ try:
     tap(r'^Pengaturan$')
     shot('6-pengaturan')
     scroll()
-    tap(r'^Kirim notifikasi tes')
+    tap(r'^Coba notifikasi')
     time.sleep(3)
     shot('7-notifikasi')
     print('--- NOTIFIKASI', 'Notifikasi berfungsi' in adb('shell', 'dumpsys', 'notification', '--noredact'))

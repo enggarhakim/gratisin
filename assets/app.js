@@ -7,7 +7,7 @@ const disk={
  set(k,v){try{localStorage.setItem('g3.'+k,JSON.stringify(v))}catch(e){}}
 };
 const REPO='https://github.com/enggarhakim/freegames';
-const NAMES={Steam:'Steam','Epic Games Store':'Epic Games',GOG:'GOG','Itch.io':'itch.io',Giveaway:'Giveaway',Android:'Android',iOS:'iOS',Xbox:'Xbox',PlayStation:'PlayStation',Nintendo:'Nintendo','DRM-Free':'DRM-Free'};
+const NAMES={Steam:'Steam','Epic Games Store':'Epic Games',GOG:'GOG','Itch.io':'itch.io',Android:'Android',iOS:'iOS',Xbox:'Xbox',PlayStation:'PlayStation',Nintendo:'Nintendo','DRM-Free':'DRM-Free',Bonus:['Bonus game','In-game bonus']};
 const CATEGORIES=Object.keys(NAMES);
 // name: [on dark, on light]
 const ACCENTS={mint:['#91d8b6','#116b4e'],lime:['#b9dd62','#4c6600'],cyan:['#68d0e2','#006475'],blue:['#93bdfc','#1d58ad'],violet:['#c4acfb','#6440b0'],pink:['#f29ac3','#a3306a'],orange:['#fbab74','#944400'],amber:['#efc452','#735400']};
@@ -70,13 +70,13 @@ const site=g=>{try{return new URL(g.link).hostname.replace(/^www\./,'')}catch(e)
 function place(g){
  if(mobile(g))return g.platforms;
  if(g.store)return NAMES[g.store];
- return site(g)||t('situs giveaway','giveaway site')
+ return site(g)||t('situs lain','another site')
 }
 /** What the claim link opens, in words. */
 function route(g){
  if(mobile(g)||g.store)return t('Langsung ke ','Opens ')+place(g);
  const key=g.platforms.split(',').map(p=>p.trim()).find(p=>/^(steam|epic games store|gog|itch\.?io)$/i.test(p));
- return (key?t('Untuk ','For ')+key.replace(' Store','')+' · ':'')+t('lewat ','via ')+place(g)
+ return key?t('Untuk ','For ')+key.replace(' Store','')+' · '+t('lewat ','via ')+place(g):t('Lewat ','Via ')+place(g)
 }
 function art(g){
  const url=String(g.image||g.thumbnail||'');
@@ -88,19 +88,21 @@ function live(){return games.map(g=>g.offers.filter(active)).filter(o=>o.length)
 function chips(groups){
  const count={};
  for(const offers of groups)for(const c of new Set(offers.flatMap(o=>o.tags||[])))count[c]=(count[c]||0)+1;
- $('stores').innerHTML=[['',t('Semua','All'),groups.length],...sequence().map(c=>[c,NAMES[c],count[c]||0])].map(([c,n,k])=>
+ $('stores').innerHTML=[['',t('Semua','All'),groups.length],...sequence().map(c=>[c,pick(NAMES[c]),count[c]||0])].map(([c,n,k])=>
   '<button data-store="'+c+'" class="'+(c===store?'active':k?'':'empty')+'" aria-pressed="'+(c===store)+'">'+n+' <i>('+k+')</i></button>').join('')
 }
 function render(){
  const q=$('query').value.trim().toLowerCase(),groups=live(),items=[];
  if(!drag)chips(groups);
  for(const offers of groups){
-  const hit=offers.filter(o=>!store||(o.tags||[]).includes(store));
+  const hit=offers.filter(o=>!store||(o.tags||[]).includes(store)).sort((a,b)=>(b.store===store)-(a.store===store));
   if(!hit.length||!offers.some(o=>o.title.toLowerCase().includes(q)))continue;
   items.push({...hit[0],offers:[hit[0],...offers.filter(o=>o!==hit[0])]})
  }
  const rank=sequence(),first=g=>Math.min(99,...(g.tags||[]).map(c=>rank.indexOf(c)));
  if(!sort&&!store&&custom())items.sort((a,b)=>first(a)-first(b));
+ // Inside a store, offers that open it directly come first.
+ if(!sort&&store)items.sort((a,b)=>(b.store===store)-(a.store===store));
  if(sort==='value')items.sort((a,b)=>dollars(b)-dollars(a));
  if(sort==='az'||sort==='za')items.sort((a,b)=>name(a).localeCompare(name(b),lang)*(sort==='az'?1:-1));
  if(sort==='end')items.sort((a,b)=>(ends(a)||'9').localeCompare(ends(b)||'9'));
@@ -197,7 +199,7 @@ function detail(g){
  $('details').innerHTML=top_('')+art(g)+'<h1>'+esc(name(g))+'</h1>'+g.offers.map((o,i)=>{
   const meta=[o.type==='Mobile'?'':o.type,o.publisher,ends(o)?t('sampai ','until ')+day(ends(o)+'T12:00'):t('tanpa tanggal akhir','no end date')].filter(Boolean).map(esc).join(' · ');
   return '<section class="offer"><div class="price">'+price(o)+'</div><div class="small">'+meta+'</div>'+
-  '<a class="main" href="'+esc(o.link||o.open_giveaway_url)+'">'+(mobile(o)||o.store?t('Buka di ','Open in ')+esc(place(o)):t('Buka laman giveaway','Open giveaway page'))+icon(I.out)+'</a>'+
+  '<a class="main" href="'+esc(o.link||o.open_giveaway_url)+'">'+(mobile(o)||o.store?t('Buka di ','Open in ')+esc(place(o)):t('Buka halaman klaim','Open claim page'))+icon(I.out)+'</a>'+
   '<div class="small">'+esc(route(o))+(mobile(o)?t('. Pastikan harganya masih gratis sebelum memasang.','. Check that it is still free before installing.'):'')+'</div>'+
   (o.description?'<h3>'+t('Deskripsi','Description')+'</h3><p class="text" data-text="'+i+'.description">'+plain(o.description)+'</p>':'')+
   (o.instructions?'<h3>'+t('Cara klaim','How to claim')+'</h3><p class="text" data-text="'+i+'.instructions">'+plain(o.instructions)+'</p>':'')+
@@ -233,16 +235,16 @@ function settings(){
  const at=k=>stamps[k]?clock(stamps[k]):t('Belum dimuat','Not loaded');
  $('settings').innerHTML='<h1>'+t('Pengaturan','Settings')+'</h1>'+
  '<h2>'+t('Tampilan','Appearance')+'</h2><div class="group">'+
- '<div class="row stack"><span>'+t('Mode','Mode')+'</span>'+seg('mode',mode,[['system','System'],['light','Light'],['dim','Dim'],['oled','OLED']])+'</div>'+
- '<div class="row stack"><span>'+t('Aksen','Accent')+'</span><div class="colors" data-key="accent">'+Object.keys(ACCENTS).map(k=>'<button data-value="'+k+'" aria-label="'+k+'" aria-pressed="'+(k===accent)+'" class="'+(k===accent?'active':'')+'" style="--c:'+ACCENTS[k][document.body.className==='light'?1:0]+'"></button>').join('')+'</div></div>'+
- '<label class="row"><span>Font<small>'+t('Inter mirip San Francisco, Cousine mirip Courier New','Inter resembles San Francisco, Cousine resembles Courier New')+'</small></span><select data-key="font"><option value="inter">Inter</option><option value="ubuntu">Ubuntu</option><option value="cousine">Cousine</option></select></label>'+
+ '<div class="row stack"><span>'+t('Tema','Theme')+'</span>'+seg('mode',mode,[['system',t('Sistem','System')],['light',t('Terang','Light')],['dim',t('Redup','Dim')],['oled','OLED']])+'</div>'+
+ '<div class="row stack"><span>'+t('Warna aksen','Accent color')+'</span><div class="colors" data-key="accent">'+Object.keys(ACCENTS).map(k=>'<button data-value="'+k+'" aria-label="'+k+'" aria-pressed="'+(k===accent)+'" class="'+(k===accent?'active':'')+'" style="--c:'+ACCENTS[k][document.body.className==='light'?1:0]+'"></button>').join('')+'</div></div>'+
+ '<label class="row"><span>'+t('Jenis huruf','Font')+'</span><select data-key="font"><option value="inter">Inter</option><option value="ubuntu">Ubuntu</option><option value="cousine">Cousine</option></select></label>'+
  '<label class="row"><span>'+t('Bahasa','Language')+'</span><select data-key="lang"><option value="id">Indonesia</option><option value="en">English</option></select></label></div>'+
  '<h2>'+t('Daftar promo','Offer list')+'</h2><div class="group">'+
  '<div class="row"><span>'+t('Promo per halaman','Offers per page')+'</span>'+seg('size',size,SIZES.map(n=>[n,n]))+'</div>'+
- '<div class="row"><span>'+t('Urutan kategori','Category order')+'<small>'+t('Tahan lalu geser kategori di tab Gratis','Hold and drag categories in the Free tab')+'</small></span>'+(custom()?'<button class="link" data-go="reset">'+t('Atur ulang','Reset')+'</button>':'')+'</div></div>'+
+ '<div class="row"><span>'+t('Urutan kategori','Category order')+'<small>'+t('Tahan lalu geser kategorinya di halaman Gratis','Hold and drag categories on the Free page')+'</small></span>'+(custom()?'<button class="link" data-go="reset">'+t('Kembalikan','Reset')+'</button>':'')+'</div></div>'+
  '<h2>'+t('Notifikasi','Notifications')+'</h2><div class="group">'+
  '<label class="row"><span>'+t('Promo baru','New offers')+'<small id="noticeHelp"></small></span><input id="notify" type="checkbox" role="switch"></label>'+
- '<button class="row" data-go="test"><span>'+t('Kirim notifikasi tes','Send a test notification')+'<small id="testHelp">'+t('Untuk memastikan notifikasi muncul','To check that notifications appear')+'</small></span>'+icon(I.next)+'</button>'+
+ '<button class="row" data-go="test"><span>'+t('Coba notifikasi','Try a notification')+'<small id="testHelp">'+t('Pastikan notifikasinya muncul di ponselmu','Make sure notifications show up on your phone')+'</small></span>'+icon(I.next)+'</button>'+
  '<button class="row" data-go="battery"><span>'+t('Penghemat baterai','Battery optimization')+'<small id="batteryHelp"></small></span>'+icon(I.next)+'</button></div>'+
  '<h2>'+t('Sumber data','Data sources')+'</h2><div class="sources">'+
  source(I.game,'GamerPower','https://www.gamerpower.com/',at('GamerPower'))+
@@ -252,7 +254,7 @@ function settings(){
  source(I.money,t('Kurs dolar','Dollar rate'),'https://www.exchangerate-api.com',fx.idr?rupiah(fx.idr):t('Belum dimuat','Not loaded'))+
  '</div>'+
  '<h2>'+t('Lainnya','More')+'</h2><div class="group">'+
- go('report',t('Lapor masalah atau saran','Report a problem or suggestion'))+go('share',t('Bagikan Gratisin','Share Gratisin'))+go('news',t('Yang baru','What’s new'),app?t('Versi ','Version ')+esc(app.version()):'')+go('tour',t('Petunjuk','Guide'))+go('privacy',t('Kebijakan privasi','Privacy policy'))+go('about',t('Tentang','About'))+'</div>';
+ go('report',t('Lapor masalah atau beri saran','Report a problem or suggestion'))+go('share',t('Bagikan Gratisin','Share Gratisin'))+go('news',t('Yang baru','What’s new'),app?t('Versi ','Version ')+esc(app.version()):'')+go('tour',t('Panduan singkat','Quick guide'))+go('privacy',t('Kebijakan privasi','Privacy policy'))+go('about',t('Tentang Gratisin','About Gratisin'))+'</div>';
  for(const el of $('settings').querySelectorAll('select'))el.value=({font,lang})[el.dataset.key];
  syncNotice(false)
 }
@@ -284,10 +286,10 @@ function syncNotice(asked){
  if(!$('notify'))return;
  const on=!!app&&app.enabled();
  $('notify').checked=on;
- $('noticeHelp').textContent=asked&&!on?t('Izinkan notifikasi Gratisin di pengaturan Android','Allow Gratisin notifications in Android settings'):t('Diperiksa sekitar 6 jam sekali','Checked about every 6 hours');
- $('batteryHelp').textContent=app&&app.unrestricted()?t('Sudah dikecualikan','Already exempt'):t('Kecualikan supaya notifikasi tidak tertahan','Exempt the app so notifications are not held back')
+ $('noticeHelp').textContent=asked&&!on?t('Izinkan dulu notifikasi Gratisin di pengaturan Android','Allow Gratisin notifications in Android settings first'):t('Dicek sekitar 6 jam sekali','Checked about every 6 hours');
+ $('batteryHelp').textContent=app&&app.unrestricted()?t('Sudah dimatikan untuk Gratisin','Already off for Gratisin'):t('Matikan untuk Gratisin supaya notifikasi tidak telat','Turn it off for Gratisin so notifications arrive on time')
 }
-function testResult(ok){if($('testHelp'))$('testHelp').textContent=ok?t('Terkirim. Lihat panel notifikasi','Sent. Check the notification panel'):t('Diblokir. Izinkan notifikasi Gratisin di pengaturan Android','Blocked. Allow Gratisin notifications in Android settings')}
+function testResult(ok){if($('testHelp'))$('testHelp').textContent=ok?t('Sudah dikirim. Coba lihat panel notifikasi','Sent. Check the notification panel'):t('Masih diblokir. Izinkan dulu di pengaturan Android','Still blocked. Allow it in Android settings first')}
 
 function sub(id){
  from=page==='feed'?'feed':'settings';
@@ -295,7 +297,7 @@ function sub(id){
  $('sub').innerHTML=({
   news:()=>top_(t('Yang baru','What’s new'))+RELEASES.map(([v,l])=>'<h3>'+t('Versi ','Version ')+v+'</h3><ul>'+l.map(x=>'<li>'+pick(x)+'</li>').join('')+'</ul>').join(''),
   privacy:()=>top_(t('Kebijakan privasi','Privacy policy'))+'<div class="small">'+t('Berlaku sejak 27 Desember 2026','Effective 27 December 2026')+'</div>'+PRIVACY.map(([h,p])=>'<h3>'+pick(h)+'</h3><p class="text">'+pick(p)+'</p>').join(''),
-  about:()=>top_(t('Tentang','About'))+'<p>'+t('Gratisin mengumpulkan promo game dan aplikasi gratis untuk Android. Kodenya terbuka dan dibuat oleh Enggar Hakim.','Gratisin collects free game and app offers for Android. It is open source and made by Enggar Hakim.')+'</p><h2>'+t('Proyek','Project')+'</h2><div class="group">'+link('GitHub',REPO,app?t('Versi ','Version ')+app.version():'enggarhakim/freegames')+'</div>'+ABOUT.map(([h,l])=>'<h2>'+pick(h)+'</h2><div class="group">'+l.map(x=>link(...x)).join('')+'</div>').join(''),
+  about:()=>top_(t('Tentang Gratisin','About Gratisin'))+'<p>'+t('Gratisin mengumpulkan promo game dan aplikasi gratis untuk Android. Aplikasi ini dibuat oleh Enggar Hakim dan kodenya terbuka untuk siapa saja.','Gratisin collects free game and app offers for Android. It is open source and made by Enggar Hakim.')+'</p><h2>'+t('Proyek','Project')+'</h2><div class="group">'+link('GitHub',REPO,app?t('Versi ','Version ')+app.version():'enggarhakim/freegames')+'</div>'+ABOUT.map(([h,l])=>'<h2>'+pick(h)+'</h2><div class="group">'+l.map(x=>link(...x)).join('')+'</div>').join(''),
   report:reportForm
  })[id]();
  show('sub')
@@ -307,39 +309,47 @@ $('sub').addEventListener('click',async e=>{
 });
 
 /* ---------- reports ---------- */
-let kind='bug',draft=disk.get('draft',{title:'',text:''});
+const MAIL='enggar.hakim@gmail.com';
+const KINDS={bug:['Masalah','Problem'],idea:['Saran','Suggestion'],request:['Permintaan','Request']};
+const blank=()=>({title:'',text:'',email:''});
+let kind='bug',draft={...blank(),...disk.get('draft',{})};
+const say=v=>{if($('sent'))$('sent').textContent=v};
 function reportForm(){
- return top_(t('Lapor masalah atau saran','Report a problem or suggestion'))+seg('kind',kind,[['bug',t('Masalah','Problem')],['idea',t('Saran','Feedback')],['request',t('Permintaan','Request')]])+
+ return top_(t('Lapor masalah atau beri saran','Report a problem or suggestion'))+seg('kind',kind,Object.keys(KINDS).map(k=>[k,pick(KINDS[k])]))+
  '<label class="field">'+t('Judul','Title')+'<input id="rTitle" maxlength="100" value="'+esc(draft.title)+'"></label>'+
  '<label class="field">'+t('Ceritakan detailnya','Tell us the details')+'<textarea id="rText" maxlength="4000">'+esc(draft.text)+'</textarea></label>'+
- '<button class="main" id="send">'+t('Kirim','Send')+'</button><p id="sent" class="small" role="status">'+t('Laporan tampil untuk umum di GitHub, bersama versi aplikasi dan model ponsel. Jangan tulis data pribadi.','Reports are public on GitHub, along with the app version and phone model. Leave out personal data.')+'</p>'
+ '<label class="field">'+t('Email kamu (boleh dikosongkan)','Your email (optional)')+'<input id="rEmail" type="email" inputmode="email" autocomplete="email" maxlength="120" value="'+esc(draft.email)+'"></label>'+
+ '<button class="main" id="send">'+t('Kirim','Send')+'</button><p id="sent" class="small" role="status">'+t('Laporan dikirim ke email pengembang bersama versi aplikasi dan model ponsel. Isi emailmu kalau ingin dibalas.','Reports go to the developer’s email with the app version and phone model. Add your email if you want a reply.')+'</p>'
 }
-$('sub').addEventListener('input',()=>{draft={title:$('rTitle').value,text:$('rText').value};disk.set('draft',draft)});
+$('sub').addEventListener('input',()=>{draft={title:$('rTitle').value,text:$('rText').value,email:$('rEmail').value};disk.set('draft',draft)});
 $('sub').addEventListener('click',e=>{
  const k=e.target.closest('[data-key=kind] button');
  if(k){kind=k.dataset.value;for(const b of k.parentElement.children){b.classList.toggle('active',b===k);b.setAttribute('aria-pressed',b===k)}}
  if(e.target.closest('#send'))send()
 });
 async function send(){
- const title=draft.title.trim(),text=draft.text.trim(),say=v=>{if($('sent'))$('sent').textContent=v};
- if(title.length<5||text.length<10){say(t('Judul minimal 5 huruf dan detail minimal 10 huruf.','The title needs at least 5 characters and the details at least 10.'));return}
+ const title=draft.title.trim(),text=draft.text.trim(),email=draft.email.trim();
+ if(title.length<5||text.length<10){say(t('Judulnya minimal 5 huruf dan detailnya minimal 10 huruf, ya.','The title needs at least 5 characters and the details at least 10.'));return}
+ if(email&&!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){say(t('Alamat emailnya sepertinya belum benar.','That email address does not look right.'));return}
  $('send').disabled=true;say(t('Mengirim…','Sending…'));
  const version=app?app.version():'',device=app?app.device():'';
- let url='';
+ let ok=false;
  try{
-  const res=await fetch('/report?q='+encodeURIComponent(JSON.stringify({type:kind,title,text,version,device})),{cache:'no-store'});
-  if(res.ok)url=(await res.text()).trim()
+  const res=await fetch('/report?q='+encodeURIComponent(JSON.stringify({type:kind,title,text,email,version,device})),{cache:'no-store'});
+  ok=res.ok&&(await res.text()).trim()==='ok'
  }catch(e){}
- if(url.startsWith(REPO+'/issues/')){
-  draft={title:'',text:''};disk.set('draft',draft);
-  if($('rTitle')){$('rTitle').value=$('rText').value='';$('sent').innerHTML=t('Terkirim. Terima kasih. ','Sent. Thank you. ')+'<a class="link" href="'+esc(url)+'">'+t('Lihat laporan','See the report')+'</a>'}
+ if(ok){
+  draft=blank();disk.set('draft',draft);
+  if($('rTitle'))$('rTitle').value=$('rText').value=$('rEmail').value='';
+  say(t('Sudah terkirim. Terima kasih, ya!','Sent. Thank you!'))
  }else{
-  say(t('Belum bisa dikirim otomatis. Lanjutkan di formulir GitHub yang sudah terisi.','Could not send it automatically. Continue in the filled-in GitHub form.'));
-  const label={bug:['Masalah','Problem'],idea:['Saran','Feedback'],request:['Permintaan','Request']}[kind];
-  if(app)app.open(REPO+'/issues/new?title='+encodeURIComponent('['+pick(label)+'] '+title)+'&body='+encodeURIComponent(text.slice(0,3000)+'\n\n---\nGratisin '+version+' · '+device))
+  say(t('Belum bisa terkirim otomatis. Lanjutkan lewat aplikasi email, isinya sudah disiapkan.','Could not send it automatically. Continue in your email app, the message is ready.'));
+  if(app)app.mail(MAIL,'[Gratisin] '+pick(KINDS[kind])+': '+title,text.slice(0,3000)+'\n\n---\nGratisin '+version+' · '+device)
  }
  if($('send'))$('send').disabled=false
 }
+/** Called by Android when no email app is installed. */
+function noMail(){say(t('Belum bisa terkirim. Cek internetmu, lalu coba lagi. Tulisanmu tetap tersimpan.','Could not send it. Check your connection and try again. Your text is saved.'))}
 
 /* ---------- guide ---------- */
 let step=0;
