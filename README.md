@@ -1,5 +1,7 @@
 # Gratisin
 
+[![Build APK](https://github.com/enggarhakim/gratisin/actions/workflows/apk.yml/badge.svg)](https://github.com/enggarhakim/gratisin/actions/workflows/apk.yml) [![Data promo](https://github.com/enggarhakim/gratisin/actions/workflows/data.yml/badge.svg)](https://github.com/enggarhakim/gratisin/actions/workflows/data.yml)
+
 Temukan game dan aplikasi yang sedang gratis untuk **PC, konsol, Android, dan iOS** dari satu aplikasi Android. Bandingkan penawaran dari beberapa toko, cek kapan promo berakhir, lalu pilih tempat klaim.
 
 **[Unduh APK terbaru](https://github.com/enggarhakim/gratisin/releases/latest)** · [Riwayat perubahan](CHANGELOG.md) · [Privasi](PRIVACY.md) · [Laporkan masalah](https://github.com/enggarhakim/gratisin/issues)
@@ -8,11 +10,15 @@ Temukan game dan aplikasi yang sedang gratis untuk **PC, konsol, Android, dan iO
 
 Gunakan Android 6 atau lebih baru dan perbarui Android System WebView.
 
-> **Beralih dari versi lama?** Sejak Gratisin 3.0, APK menggunakan kunci tanda tangan baru. Jika masih menggunakan Freegames atau Gratisin 2.3 ke bawah, copot aplikasi lama sebelum memasang versi terbaru.
+> **Pengguna 3.3** — Versi ini masih mencari pembaruan di alamat lama. Unduh APK dari [rilis resmi Gratisin](https://github.com/enggarhakim/gratisin/releases/latest) dan pasang langsung di atas versi 3.3 jika berasal dari rilis resmi yang sama. Pengguna 3.4 dapat memperbarui lewat **Pengaturan**.
+>
+> **Versi 2.3 dan sebelumnya** — Sejak Gratisin 3.0, APK menggunakan kunci tanda tangan baru. Jika masih menggunakan Freegames atau Gratisin 2.3 ke bawah, copot aplikasi lama sebelum memasang versi terbaru.
 
 1. Buka [rilis terbaru](https://github.com/enggarhakim/gratisin/releases/latest) dan cari bagian **Assets**.
 2. Unduh berkas berakhiran `.apk` dan buka berkas tersebut untuk memasang Gratisin.
 3. Untuk pembaruan berikutnya, buka **Pengaturan** di Gratisin dan ikuti petunjuk pemasangan dari Android.
+
+Mulai versi 3.5, Gratisin memeriksa alamat dan tag rilis sebelum mengunduh pembaruan. Aplikasi hanya meneruskan berkas ke pemasang Android jika nilai SHA-256 cocok dengan yang tercantum pada aset rilis GitHub. Jika pemeriksaan gagal, coba lagi setelah aset rilis tersedia lengkap.
 
 ## Cara klaim promo
 
@@ -35,7 +41,7 @@ Gratisin membuka tautan di aplikasi toko jika tersedia. Jika halaman masuk tidak
 - [ExchangeRate-API](https://www.exchangerate-api.com) untuk kurs USD ke rupiah, disimpan selama 24 jam.
 - Google Terjemahan lewat perantara, atau [MyMemory](https://mymemory.translated.net/), untuk menerjemahkan deskripsi ke bahasa Indonesia.
 
-GitHub Actions mengumpulkan semuanya tiap setengah jam lewat [tools/collect.py](tools/collect.py) dan menyimpannya di branch [data](../../tree/data). Aplikasi cukup membaca hasilnya. Kalau hasil itu tidak bisa diambil atau berumur lebih dari 6 jam, aplikasi membaca GamerPower langsung. Status dan waktu sinkron tiap sumber ada di **Pengaturan**.
+[GitHub Actions](https://github.com/enggarhakim/gratisin/actions/workflows/data.yml) dijadwalkan mengumpulkan data pada menit ke-13 dan ke-43 setiap jam lewat [tools/collect.py](tools/collect.py) dan menyimpannya di branch [data](../../tree/data). Aplikasi cukup membaca hasilnya. Kalau hasil itu tidak bisa diambil atau berumur lebih dari 6 jam, aplikasi membaca GamerPower langsung. Status dan waktu sinkron tiap sumber ada di **Pengaturan**.
 
 Sumber bisa dinyalakan atau dimatikan di [tools/sources.json](tools/sources.json) tanpa merilis APK baru. Kalau sebuah sumber gagal tiga kali berturut-turut, pengembang mendapat email.
 
