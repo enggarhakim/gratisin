@@ -44,8 +44,9 @@ public class Catalog extends JobService {
         return items.toString();
     }
     /** Remembers how the last contact with a source went. content is null when it failed. */
-    private static synchronized void mark(SharedPreferences p,String source,String content){
-        try{
+    private static void mark(SharedPreferences p,String source,String content){
+        // Not the class lock: load() holds that while it waits for the workers that call this.
+        synchronized(STATUS){try{
             JSONObject all=new JSONObject(p.getString("status","{}"));
             JSONObject s=all.optJSONObject(source);
             if(s==null) s=new JSONObject();
@@ -56,7 +57,7 @@ public class Catalog extends JobService {
                 s.put("synced",now).put("hash",content.hashCode());
             }
             p.edit().putString("status",all.put(source,s).toString()).apply();
-        }catch(JSONException ignored){}
+        }catch(JSONException ignored){}}
     }
     private static String fetch(int i,SharedPreferences p) throws Exception {
         if(i==0) return resolve(p,process(0,Remote.get("https://www.gamerpower.com/api/giveaways")));
@@ -81,6 +82,7 @@ public class Catalog extends JobService {
         }
         return apps.toString();
     }
+    private static final Object STATUS=new Object();
     static final String[] names={"GamerPower","Google Play","App Store"};
     private static JSONObject exchange(SharedPreferences p) throws Exception {
         long now=System.currentTimeMillis();

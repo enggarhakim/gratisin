@@ -107,11 +107,13 @@ try:
     print('--- BATERAI', activity())
     adb('shell', 'input', 'keyevent', 'BACK')
     scroll()
-    wait(r'^Sudah versi terbaru')
+    wait(r'Sudah versi terbaru')
     scroll()
     wait(r'^Tersambung$')
     shot('9-sumber')
     print('--- SUMBER\n' + '\n'.join(texts()))
+    if 'Belum dicek' in texts():
+        sys.exit('Ada sumber yang tidak pernah dicek')
     if len(sys.argv) > 2:
         # Versi buatan yang lebih tua harus menemukan rilis terbaru dan sampai ke layar pemasangan Android.
         adb('uninstall', APP)
