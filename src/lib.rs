@@ -5,11 +5,44 @@ use std::collections::HashSet;
 fn between<'a>(s: &'a str, start: &str, end: &str) -> Option<&'a str> {
     Some(s.split_once(start)?.1.split_once(end)?.0.trim())
 }
+fn entity(name: &str) -> Option<char> {
+    match name {
+        "quot" => Some('"'),
+        "apos" => Some('\''),
+        "amp" => Some('&'),
+        "lt" => Some('<'),
+        "gt" => Some('>'),
+        "nbsp" => Some(' '),
+        _ => {
+            let number = name.strip_prefix('#')?;
+            let code = match number.strip_prefix(['x', 'X']) {
+                Some(hex) => u32::from_str_radix(hex, 16),
+                None => number.parse(),
+            };
+            char::from_u32(code.ok()?).filter(|c| !c.is_control())
+        }
+    }
+}
+// Decode in one pass so "&amp;#39;" stays the literal text "&#39;".
 fn decode(s: &str) -> String {
-    s.replace("&quot;", "\"")
-        .replace("&#39;", "'")
-        .replace("&#x27;", "'")
-        .replace("&amp;", "&")
+    let mut out = String::with_capacity(s.len());
+    let mut rest = s;
+    while let Some(at) = rest.find('&') {
+        out.push_str(&rest[..at]);
+        rest = &rest[at + 1..];
+        match rest
+            .split_once(';')
+            .and_then(|(name, tail)| Some((entity(name)?, tail)))
+        {
+            Some((c, tail)) => {
+                out.push(c);
+                rest = tail;
+            }
+            None => out.push('&'),
+        }
+    }
+    out.push_str(rest);
+    out
 }
 fn json_data(s: &str) -> Option<Value> {
     serde_json::from_str(s).ok()
@@ -56,27 +89,41 @@ fn apple(s: &str) -> Option<Value> {
     }).collect();
     Some(Value::Array(items))
 }
+// None marks a row missing a field the UI needs.
+fn giveaway(g: &Value) -> Option<Value> {
+    let id = g["id"].as_u64()?;
+    g["title"].as_str()?;
+    g["type"].as_str()?;
+    g["platforms"].as_str()?;
+    g["open_giveaway_url"].as_str()?;
+    let mut item = g.clone();
+    item["id"] = json!(format!("gp-{id}"));
+    Some(item)
+}
 fn gamerpower(s: &str) -> Option<Value> {
     let data = json_data(s)?;
-    let mut items = vec![];
     if data["status"] == 0 {
         return Some(json!([]));
     }
+    let mut items = vec![];
+    let mut malformed = false;
     for g in data.as_array()? {
         if g["status"] != "Active" || g["type"] == "Other" || g["platforms"] == "VR" {
             continue;
         }
-        if !g["open_giveaway_url"]
+        let Some(item) = giveaway(g) else {
+            malformed = true;
+            continue;
+        };
+        if item["open_giveaway_url"]
             .as_str()?
             .starts_with("https://www.gamerpower.com/")
         {
-            continue;
+            items.push(item);
         }
-        let mut item = g.clone();
-        item["id"] = json!(format!("gp-{}", g["id"].as_u64()?));
-        items.push(item);
     }
-    Some(Value::Array(items))
+    // Only unreadable rows: report a failure so the saved list is kept.
+    (!items.is_empty() || !malformed).then_some(Value::Array(items))
 }
 // The storefront and "Giveaway" suffix describe a listing, not the product.
 fn identity(g: &Value) -> Option<String> {
@@ -275,5 +322,31 @@ mod tests {
     fn reject_invalid() {
         assert!(android("<html>unavailable</html>").is_none());
         assert!(apple("{}").is_none());
+    }
+    #[test]
+    fn skip_malformed_giveaways() {
+        let good = json!({"id":1,"title":"A","type":"Game","platforms":"PC","status":"Active","open_giveaway_url":"https://www.gamerpower.com/open/a"});
+        let mut rows = vec![good.clone()];
+        for field in ["id", "title", "type", "platforms", "open_giveaway_url"] {
+            let mut bad = good.clone();
+            bad[field] = Value::Null;
+            rows.push(bad);
+        }
+        let v = gamerpower(&json!(rows).to_string()).unwrap();
+        assert_eq!(v.as_array().unwrap().len(), 1);
+        assert_eq!(v[0]["id"], "gp-1");
+        // Nothing readable means the format changed: keep the saved data instead.
+        assert!(gamerpower(&json!(rows[1..]).to_string()).is_none());
+        // Valid but filtered rows are a genuine empty result.
+        let mut expired = good;
+        expired["status"] = json!("Expired");
+        assert_eq!(gamerpower(&json!([expired]).to_string()).unwrap(), json!([]));
+    }
+    #[test]
+    fn html_entities() {
+        assert_eq!(decode("Tom&#039;s &amp; &quot;Co&quot;"), "Tom's & \"Co\"");
+        assert_eq!(decode("A&#8217;B &#x2019; &lt;3 &apos;"), "A\u{2019}B \u{2019} <3 '");
+        assert_eq!(decode("&amp;#039;"), "&#039;");
+        assert_eq!(decode("R&D &bogus; &#xZZ; &#0; caf\u{e9} &"), "R&D &bogus; &#xZZ; &#0; caf\u{e9} &");
     }
 }
