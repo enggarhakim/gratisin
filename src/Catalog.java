@@ -16,12 +16,12 @@ public class Catalog extends JobService {
     static SharedPreferences prefs(Context c) {
         return c.getSharedPreferences("promo", MODE_PRIVATE);
     }
-    private static String get(String url) throws IOException {
+    static String get(String url) throws IOException {
         HttpURLConnection c=(HttpURLConnection)new URL(url).openConnection();
         c.setConnectTimeout(9000);
         c.setReadTimeout(14000);
         c.setUseCaches(false);
-        c.setRequestProperty("User-Agent","Gratisin/2.1 Android");
+        c.setRequestProperty("User-Agent","Gratisin/2.2 Android");
         try(InputStream in=c.getInputStream()) {
             ByteArrayOutputStream out=new ByteArrayOutputStream();
             byte[] buf=new byte[16384];

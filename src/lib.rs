@@ -50,7 +50,7 @@ fn apple(s: &str) -> Option<Value> {
         if a["price"].as_f64()? != 0.0 || a["currency"]!="IDR" {return None}
         let id=a["trackId"].as_u64()?;
         Some(json!({"id":format!("ios-{id}"),"title":a["trackName"].as_str()?,"image":a["artworkUrl100"],
-        "platforms":"App Store","type":if a["primaryGenreName"]=="Games"{"Game"}else{"App"},
+        "platforms":"App Store","type":if a["primaryGenreName"]=="Games"||a["primaryGenreId"]==6014{"Game"}else{"App"},
         "publisher":a["artistName"],"description":a["description"].as_str().unwrap_or("").chars().take(800).collect::<String>(),
         "open_giveaway_url":format!("https://apps.apple.com/id/app/id{id}")}))
     }).collect();
@@ -194,7 +194,31 @@ fn price_map(s: &str) -> Option<Value> {
     }
     Some(out)
 }
+fn play_category(html: &str) -> Option<String> {
+    for script in html.split("application/ld+json").skip(1) {
+        let Some(block) = between(script, ">", "</script>").and_then(json_data) else {
+            continue;
+        };
+        let Some(category) = block["applicationCategory"].as_str() else {
+            continue;
+        };
+        if category == "GAME" || category.starts_with("GAME_") || category == "GameApplication" {
+            return Some("Game".into());
+        }
+        if !category.is_empty()
+            && category
+                .bytes()
+                .all(|b| b.is_ascii_uppercase() || b == b'_')
+        {
+            return Some("App".into());
+        }
+    }
+    None
+}
 pub fn process(op: i32, s: &str) -> Option<String> {
+    if op == 6 {
+        return play_category(s);
+    }
     if op == 2 {
         return candidate_ids(s);
     }
@@ -231,6 +255,19 @@ pub extern "system" fn Java_id_freegames_app_Catalog_process(
 #[cfg(test)]
 mod tests {
     use super::*;
+    #[test]
+    fn mobile_categories() {
+        for (category, expected) in [("GAME_PUZZLE", "Game"), ("PRODUCTIVITY", "App")] {
+            let html = format!(
+                r#"<script type="application/ld+json">{{"applicationCategory":"{category}"}}</script>"#
+            );
+            assert_eq!(play_category(&html).as_deref(), Some(expected));
+        }
+        assert!(play_category("unavailable").is_none());
+        let rows=apple(r#"{"results":[{"trackId":1,"trackName":"a","currency":"IDR","price":0,"primaryGenreId":6014},{"trackId":2,"trackName":"b","currency":"IDR","price":0,"primaryGenreName":"Utilities"}]}"#).unwrap();
+        assert_eq!(rows[0]["type"], "Game");
+        assert_eq!(rows[1]["type"], "App");
+    }
     #[test]
     fn only_id_free() {
         let rows=apple(r#"{"results":[{"trackId":1,"trackName":"a","currency":"IDR","price":0},{"trackId":2,"trackName":"b","currency":"IDR","price":500},{"trackId":3,"trackName":"c","currency":"USD","price":0}]}"#).unwrap();

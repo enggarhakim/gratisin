@@ -34,6 +34,14 @@ public class MainActivity extends Activity {
                         return new WebResourceResponse("text/plain","UTF-8",getAssets().open("UFL.txt"));
                     if(url.equals(HOME+"feed"))
                         return new WebResourceResponse("application/json","UTF-8",new ByteArrayInputStream(Catalog.load(getApplicationContext(),false).getBytes("UTF-8")));
+                    if(url.startsWith(HOME+"category/")){
+                        String pkg=url.substring((HOME+"category/").length());
+                        if(pkg.length()<=220&&pkg.matches("[A-Za-z0-9_]+(\\.[A-Za-z0-9_]+)+")){
+                            String html=Catalog.get("https://play.google.com/store/apps/details?id="+pkg+"&hl=id&gl=ID");
+                            String category=Catalog.process(6,html);
+                            if(category!=null)return new WebResourceResponse("text/plain","UTF-8",new ByteArrayInputStream(category.getBytes("UTF-8")));
+                        }
+                    }
                     String host=req.getUrl().getHost();
                     if(url.startsWith("https://www.gamerpower.com/offers/")||
                        url.startsWith("https://lh3.googleusercontent.com/")||
