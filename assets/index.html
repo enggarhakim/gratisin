@@ -67,14 +67,21 @@ select{min-height:42px}.sorts{display:flex;gap:8px;align-items:center;margin:0 0
 #contact{color:var(--green);overflow-wrap:anywhere}#license{color:var(--green);padding:12px}
 nav{padding:12px 0}nav svg{width:66px;height:32px}nav button{font-size:13px}
 footer a{display:inline-block;margin:5px}pre{white-space:pre-wrap;overflow-wrap:anywhere;font-size:12px}
+.prices{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:8px}
+.prices s{color:var(--muted);font-size:13px}.prices strong{font-size:15px;color:var(--green)}
+.prices em{font-size:11px;font-style:normal;background:var(--pill);color:var(--green);padding:3px 7px;border-radius:7px}
+.fx{font-size:12px;color:var(--muted);margin:0 0 14px;line-height:1.5}.fx a{color:var(--green);text-decoration:underline}
+#stores{width:100%;max-width:100%;padding:11px 14px;border-radius:14px;font-size:15px}
+.offer+.offer{border-top:1px solid var(--line);margin-top:20px;padding-top:20px}.offer h3{color:var(--green)}
+.item .platform{line-height:1.35}.bar{margin:16px 0 12px}.item h3{overflow-wrap:anywhere}
 </style></head><body>
 <main><header><div class="brand"><svg viewBox="0 0 96 96" style="stroke:none;fill:currentColor"><path d="M76 43H47V55H62A16 16 0 1 1 56 34L66 24A30 30 0 1 0 76 43M73 10L76 19 85 22 76 25 73 34 70 25 61 22 70 19Z"/></svg>Gratisin</div>
 <button id="refresh" class="square"><svg viewBox="0 0 24 24"><path d="M20 10a8 8 0 1 0-1 7M20 4v6h-6"/></svg></button></header>
 <section id="feed">
 <label class="search"><svg viewBox="0 0 24 24"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg><input type="search" id="query"></label>
-<div class="tabs" id="stores"></div>
+<select id="stores" aria-label="Platform"></select>
 <div class="bar"><h2>Giveaways <small id="count"></small></h2></div><div class="sorts"><select id="kind"></select><select id="sort"></select></div>
-<div id="status" role="status"></div><div id="list"></div>
+<div class="fx" id="fx"></div><div id="status" role="status"></div><div id="list"></div>
 <footer><span id="source"></span> <a href="https://www.gamerpower.com/">GamerPower ↗</a> <a href="https://www.app-sales.net/nowfree/">AppSales ↗</a> <a href="https://www.cheapcharts.com/us/itunes/apps/currently-free">CheapCharts ↗</a></footer>
 </section>
 <section class="detail" id="details" hidden></section>
@@ -83,13 +90,14 @@ footer a{display:inline-block;margin:5px}pre{white-space:pre-wrap;overflow-wrap:
 <label class="row"><b id="langLabel"></b><select id="lang"><option value="id">Indonesia</option><option value="en">English</option></select></label>
 <label class="row"><span><b id="nLabel"></b><br><small id="nHelp"></small></span><input id="notify" type="checkbox" role="switch"></label>
 <div class="row"><div><b id="cLabel"></b><br><a id="contact" href="mailto:enggar.hakim@gmail.com">enggar.hakim@gmail.com ↗</a></div></div></div>
-<footer>Gratisin 2.0 · <button id="license">Ubuntu Font Licence</button></footer><pre hidden id="terms"></pre></section></main>
+<footer>Gratisin 2.1 · <button id="license">Ubuntu Font Licence</button></footer><pre hidden id="terms"></pre></section></main>
 <nav><button id="home"><svg viewBox="0 0 24 24"><path d="M3 12h18v9H3zM2 8h20v4H2zM12 8v13M12 8C1 8 6-4 12 8c6-12 11 0 0 0"/></svg>Giveaways</button>
 <button id="prefs"><svg viewBox="0 0 24 24"><path d="m10 2 4 0 1 3 3-.5 2 3-1 3 3 1v3l-3 1 1 3-3 2-3-1-1 3h-3l-1-3-3 1-2-3 1-3-3-1v-3l3-1-1-3 3-2 2 1z"/><circle cx="12" cy="12" r="3.4"/></svg><span></span></button></nav>
 <script>
 const $=id=>document.getElementById(id),esc=v=>String(v||'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 let lang=localStorage.lang||'id', theme=localStorage.theme||'dark', store='',kind='',order='',page='feed',pos=0,busy=false,failed=[];
-let games=JSON.parse(localStorage.catalog||'[]');
+let games=JSON.parse(localStorage.groups21||'[]');
+let fx=JSON.parse(localStorage.fx21||'{}'),visible=[];
 const t=(id,en)=>lang==='id'?id:en;
 function apply(){
  document.body.className=theme;document.documentElement.lang=lang;
@@ -101,7 +109,7 @@ function apply(){
  $('refresh').ariaLabel=t('Muat ulang','Refresh');$('kind').ariaLabel=t('Jenis giveaway','Giveaway type');
  $('kind').innerHTML=['','Game','Mobile','DLC','Early Access','Other'].map((k,i)=>'<option value="'+k+'">'+[t('Semua jenis','All types'),'Game',t('Aplikasi & game HP','Mobile apps & games'),'DLC','Early Access',t('Lainnya','Other')][i]+'</option>').join('');
  $('sort').ariaLabel=t('Urutkan','Sort');
- $('sort').innerHTML=['','az','za','end'].map((k,i)=>'<option value="'+k+'">'+[t('Urutkan · Semua','Sort · All'),'A – Z','Z – A',t('Segera berakhir','Ending soon')][i]+'</option>').join('');
+ $('sort').innerHTML=['','az','za','end','value'].map((k,i)=>'<option value="'+k+'">'+[t('Urutkan · Semua','Sort · All'),'A – Z','Z – A',t('Segera berakhir','Ending soon'),t('Harga tertinggi','Highest value')][i]+'</option>').join('');
  $('sort').value=order;
  $('nLabel').textContent=t('Notifikasi promo','Offer notifications');
  $('cLabel').textContent=t('Kontak email','Contact email');
@@ -109,9 +117,43 @@ function apply(){
  syncNotice(false);
  $('kind').value=kind;$('source').textContent=t('Data dari','Data from');filters();render()
 }
+const stores=['','PC','Steam','Epic Games Store','Itch.io','GOG','Xbox','PlayStation','Nintendo','Android','iOS','DRM-Free'];
+function platformName(p){
+ return ({'Epic Games Store':'Epic Games','Android':'Android / Google Play','iOS':'iOS / App Store','Nintendo':'Nintendo Switch','Itch.io':'itch.io'})[p]||p||t('Semua platform','All platforms')
+}
+function targets(g){
+ return [...new Set(g.platforms.split(',').map(v=>{
+ const p=v.trim().toLowerCase();
+ if(p.startsWith('xbox'))return 'Xbox';
+ if(p.startsWith('playstation')||/^ps[45]/.test(p))return 'PlayStation';
+ if(p.includes('nintendo')||p==='switch')return 'Nintendo';
+ if(p==='google play')return 'Android';
+ if(p==='app store')return 'iOS';
+ if(p==='itchio')return 'Itch.io';
+ return stores.find(s=>s.toLowerCase()===p)||v.trim()
+ }))]
+}
 function filters(){
- const scroll=$('stores').scrollLeft;
- $('stores').innerHTML=['','Google Play','App Store','PC','Steam','Epic Games Store','GOG','Itch.io','DRM-Free'].map(s=>'<button class="'+(s===store?'active':'')+'" data-store="'+s+'">'+(s.replace('Epic Games Store','Epic Games')||t('Semua','All'))+'</button>').join('');$('stores').scrollLeft=scroll
+ $('stores').innerHTML=stores.map(p=>'<option value="'+p+'">'+platformName(p)+'</option>').join('');
+ $('stores').value=store
+}
+function rupiah(value){return 'Rp'+Math.round(value).toLocaleString('id-ID')}
+function dollars(g){
+ const value=String(g.worth||'').trim().match(/^\$([0-9]+(?:\.[0-9]+)?)$/);
+ return value?Number(value[1]):0
+}
+function prices(g){
+ const normal=dollars(g)*fx.idr;
+ return '<div class="prices">'+(normal>0?'<s>≈ '+rupiah(normal)+'</s>':'')+'<strong>Rp0</strong>'+(normal>0?'<em>−100%</em>':'')+'</div>'
+}
+function fxNote(){
+ return (fx.idr?t('Estimasi harga normal','Estimated regular price')+' · US$1 ≈ '+rupiah(fx.idr)+' · '+new Date(fx.asOf*1000).toLocaleDateString(lang==='id'?'id-ID':'en-GB',{day:'numeric',month:'short',year:'numeric'}):t('Kurs belum tersedia','Exchange rate unavailable'))+
+ '<br><a href="https://www.exchangerate-api.com">Rates By Exchange Rate API</a>'
+}
+function active(g){
+ const d=new Date();
+ const today=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+ return !/^\d{4}-\d{2}-\d{2}/.test(g.end_date)||g.end_date.slice(0,10)>=today
 }
 function syncNotice(requested){
  const on=window.Android&&Android.enabled();
@@ -132,17 +174,31 @@ function date(g){
  const d=new Date(String(g.end_date).split(' ')[0]+'T12:00:00');
  return isNaN(d)?t('Tanpa tanggal akhir','No end date') : t('Hingga ','Until ')+d.toLocaleDateString(lang==='id'?'id-ID':'en-GB',{day:'numeric',month:'short',year:'numeric'})
 }
-const title=g=>esc(g.title.replace(/\s*(\((Epic Games|Steam|GOG|Itch.io)\) )?Giveaway$/i,''));
+const title=g=>esc(g.title.replace(/\s*(\((Epic Games( Store)?|Steam|GOG|Itch\.?io|IndieGala|Mobile)\) )?(Key )?Giveaway$/i,''));
 function render(){
  const q=$('query').value.trim().toLowerCase();
- const items=games.filter(g=>(!kind||(kind==='Mobile'?mobile(g):g.type===kind))&&g.platforms.includes(store)&&g.title.toLowerCase().includes(q));
+ $('fx').innerHTML=fxNote();
+ const items=[];
+ for(const group of games){
+   const offers=group.offers.filter(active);
+   const matches=offers.filter(g=>(!kind||(kind==='Mobile'?mobile(g)||targets(g).some(p=>p==='Android'||p==='iOS'):g.type===kind))&&(!store||targets(g).includes(store)));
+   if(!matches.length||!offers.some(o=>o.title.toLowerCase().includes(q)))continue;
+   const first=matches[0];
+   items.push({...first,offers:[first,...offers.filter(o=>o!==first)]})
+ }
+ if(order==='value')items.sort((a,b)=>dollars(b)-dollars(a));
  if(order==='az'||order==='za')items.sort((a,b)=>a.title.localeCompare(b.title,lang)*(order==='az'?1:-1));
  const end=g=>/^202[0-9]-|^20[3-9][0-9]-/.test(g.end_date)?g.end_date:'9999';
  if(order==='end')items.sort((a,b)=>end(a).localeCompare(end(b)));
  $('count').textContent='('+items.length+')';
  $('status').className=busy||failed.length||!items.length?'notice':'';
  $('status').textContent=busy?t('Memuat promo…','Loading offers…'):failed.length?t('Data belum diperbarui untuk ','Could not refresh ')+failed.join(', ')+t('. Ketuk ↻ untuk mencoba lagi.','. Tap ↻ to retry.'):!items.length?t('Belum ada hasil. Coba ubah filter.','No results. Try another filter.'):'';
- $('list').innerHTML=items.map((g,i)=>'<button class="item '+(i||mobile(g)?'':'hero')+'" data-id="'+esc(g.id)+'">'+art(g)+'<div class="info"><div class="platform">'+esc(g.platforms.replace(/^PC, /,''))+'</div><h3>'+title(g)+'</h3><div class="row sub">'+date(g)+(i||mobile(g)?'':'<span class="pill">'+t('Gratis','Free')+'</span>')+'</div></div></button>').join('')
+ visible=items;
+ $('list').innerHTML=items.map((g,i)=>{
+ const labels=[...new Set(g.offers.flatMap(targets))];
+ const platform=labels.map(p=>p==='Android'&&g.platforms==='Google Play'?'Google Play':p==='iOS'&&g.platforms==='App Store'?'App Store':p).join(' · ');
+ return '<button class="item '+(i||mobile(g)?'':'hero')+'" data-id="'+i+'">'+art(g)+'<div class="info"><div class="platform">'+esc(platform)+' · '+esc(g.type==='Mobile'?t('Aplikasi / Game','App / Game'):g.type)+'</div><h3>'+title(g)+'</h3>'+prices(g)+'<div class="sub">'+date(g)+'</div></div></button>'
+ }).join('')
 }
 function show(next){
  if(page==='feed'&&next!=='feed')pos=scrollY;
@@ -151,10 +207,11 @@ function show(next){
  scrollTo(0,page==='feed'?pos:0)
 }
 function detail(g){
- $('details').innerHTML='<button class="square" id="back" aria-label="'+t('Kembali','Back')+'">←</button>'+art(g)+'<div class="platform">'+esc(g.platforms)+'</div><h1>'+title(g)+'</h1><p>'+date(g)+(mobile(g)?'':' · '+t('Gratis','Free'))+(g.worth&&g.worth!=='N/A'?' <s>'+esc(g.worth)+'</s>':'')+'</p>'+
- '<a class="buy" href="'+esc(g.open_giveaway_url)+'">'+(mobile(g)?t('Buka di ','Open in ')+esc(g.platforms):t('Klaim di browser','Claim in browser'))+' ↗</a>'+
- (mobile(g)?'<small>'+esc(g.publisher)+' · '+(g.platforms==='App Store'?'CheapCharts / Apple':'AppSales')+'</small><p>'+t('Pastikan harga di toko masih Rp0 sebelum mengunduh. Promo dapat berbeda menurut wilayah dan waktu.','Check that the store price is still zero before downloading. Offers vary by region and time.')+'</p><p>'+esc(g.description)+'</p>':
- '<small>'+t('Deskripsi dan petunjuk asli dari GamerPower','Original description and instructions from GamerPower')+'</small><p>'+esc(g.description)+'</p><h2>'+t('Cara klaim','How to claim')+'</h2><p>'+esc(g.instructions)+'</p>');
+ $('details').innerHTML='<button class="square" id="back" aria-label="'+t('Kembali','Back')+'">←</button>'+art(g)+'<h1>'+title(g)+'</h1><div class="fx">'+fxNote()+'</div>'+
+ g.offers.map(o=>'<section class="offer"><h3>'+esc(o.platforms)+'</h3>'+prices(o)+'<small>'+date(o)+'</small>'+
+ '<a class="buy" href="'+esc(o.open_giveaway_url)+'">'+(mobile(o)?t('Buka di ','Open in ')+esc(o.platforms):t('Klaim di browser','Claim in browser'))+' ↗</a>'+
+ (mobile(o)?'<small>'+esc(o.publisher)+' · '+(o.platforms==='App Store'?'CheapCharts / Apple':'AppSales')+'</small><p>'+t('Pastikan harga di toko masih Rp0 sebelum mengunduh. Promo dapat berbeda menurut wilayah dan waktu.','Check that the store price is still zero before downloading. Offers vary by region and time.')+'</p><p>'+esc(o.description)+'</p>':
+ '<small>'+t('Deskripsi dan petunjuk asli dari GamerPower','Original description and instructions from GamerPower')+'</small><p>'+esc(o.description)+'</p><h2>'+t('Cara klaim','How to claim')+'</h2><p>'+esc(o.instructions)+'</p>')+'</section>').join('');
  $('back').onclick=goBack;show('details')
 }
 function goBack(){if(page==='feed')return false;show('feed');return true}
@@ -166,13 +223,13 @@ async function load(){
  if(!res.ok)throw Error();
  const data=await res.json();
  if(!Array.isArray(data.items))throw Error();
- games=data.items;failed=data.failed;
- localStorage.catalog=JSON.stringify(games);
- }catch(e){failed=['PC','Google Play','App Store']}
+ games=data.items;failed=data.failed;if(data.fx&&data.fx.idr){fx=data.fx;localStorage.fx21=JSON.stringify(fx)}
+ localStorage.groups21=JSON.stringify(games);
+ }catch(e){failed=['GamerPower','Google Play','App Store']}
  busy=false;render()
 }
-$('stores').onclick=e=>{if(e.target.tagName==='BUTTON'){store=e.target.dataset.store;filters();render()}};
-$('list').onclick=e=>{const b=e.target.closest('button');if(b)detail(games.find(g=>g.id===b.dataset.id))};
+$('stores').onchange=e=>{store=e.target.value;render()};
+$('list').onclick=e=>{const b=e.target.closest('button');if(b)detail(visible[+b.dataset.id])};
 $('sort').onchange=e=>{order=e.target.value;render()};$('kind').onchange=e=>{kind=e.target.value;render()};$('query').oninput=render;
 $('theme').onchange=e=>{localStorage.theme=theme=e.target.value;apply()};
 $('lang').onchange=e=>{localStorage.lang=lang=e.target.value;apply()};
