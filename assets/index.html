@@ -5,6 +5,8 @@
 <style>
 @font-face{font-family:Ubuntu;src:url('/Ubuntu.ttf') format('truetype');font-display:swap}
 @font-face{font-family:Inter;src:url('/Inter.ttf') format('truetype');font-weight:100 900;font-display:swap}
+@font-face{font-family:Atkinson;src:url('/Atkinson.ttf') format('truetype');font-weight:200 800;font-display:swap}
+@font-face{font-family:Jakarta;src:url('/Jakarta.ttf') format('truetype');font-weight:200 800;font-display:swap}
 @font-face{font-family:Cousine;src:url('/Cousine.ttf') format('truetype');font-display:swap}
 /* 14.4px is 90% of the size used up to 2.3 */
 html{font-size:14.4px}
@@ -13,6 +15,8 @@ body{--bg:#17191c;--card:#202327;--line:#34383d;--ink:#e8e9eb;--muted:#a3a8ae;--
 body.light{--bg:#faf9f7;--card:#f0eeea;--line:#d9d5ce;--ink:#1d1c1a;--muted:#625f59;--good:#24834a;--bad:#c23a26;color-scheme:light}
 body.oled{--bg:#000000;--card:#0e0e0f;--line:#2b2b2d;--ink:#f2f2f2;--muted:#a6a6a8}
 body[data-font=inter]{font-family:Inter,sans-serif}
+body[data-font=atkinson]{font-family:Atkinson,sans-serif}
+body[data-font=jakarta]{font-family:Jakarta,sans-serif}
 body[data-font=cousine]{font-family:Cousine,monospace}
 button,input,select,textarea,a{font:inherit;color:inherit;border:0;background:none;text-decoration:none;margin:0}
 button,select,a{cursor:pointer}
@@ -37,13 +41,15 @@ header time{display:block;font-size:.76rem;color:var(--muted)}
 .search input{width:100%;height:40px;color:var(--ink);outline:none}
 
 #stores{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0;user-select:none;-webkit-user-select:none}
-#stores button{font-size:.84rem;line-height:1;padding:9px 9px;border:1px solid var(--line);border-radius:6px;white-space:nowrap;-webkit-touch-callout:none}
-#stores i{font-style:normal;color:var(--muted);font-variant-numeric:tabular-nums}
+#stores button{display:inline-flex;align-items:center;gap:5px;font-size:.84rem;line-height:1;padding:9px 9px;border:1px solid var(--line);border-radius:6px;white-space:nowrap;-webkit-touch-callout:none}
+#stores svg,.ghost svg{width:15px;height:15px}
+svg.logo{fill:currentColor;stroke:none}
+#stores i,.ghost i{font-style:normal;color:var(--muted);font-variant-numeric:tabular-nums}
 #stores .empty{color:var(--muted)}
 #stores .active{background:var(--accent);border-color:var(--accent);color:var(--on)}
 #stores .active i{color:inherit}
 #stores .gap{opacity:.3}
-.ghost{position:fixed;z-index:9;pointer-events:none;background:var(--card)!important;color:var(--ink)!important;border:1px solid var(--accent)!important;box-shadow:0 4px 12px #0006;font-size:.84rem;line-height:1;padding:9px;border-radius:6px}
+.ghost{display:inline-flex;align-items:center;gap:5px;position:fixed;z-index:9;pointer-events:none;background:var(--card)!important;color:var(--ink)!important;border:1px solid var(--accent)!important;box-shadow:0 4px 12px #0006;font-size:.84rem;line-height:1;padding:9px;border-radius:6px}
 
 .bar{display:flex;align-items:center;justify-content:space-between;min-height:38px;border-bottom:1px solid var(--line)}
 .bar select{font-size:.86rem;height:36px;max-width:60%;color:var(--ink);background:var(--bg)}
@@ -83,8 +89,11 @@ header time{display:block;font-size:.76rem;color:var(--muted)}
 .seg .active{background:var(--accent);color:var(--on)}
 #sub .seg button{flex:1}
 .stack{flex-wrap:wrap}
+.fonts{display:flex;flex-wrap:wrap;gap:6px;width:100%}
+.fonts button{display:flex;align-items:center;padding:8px 11px;min-height:38px;line-height:1.2;border:1px solid var(--line);border-radius:7px}
+.fonts .active{background:var(--accent);border-color:var(--accent);color:var(--on)}
 .colors{display:flex;gap:4px;width:100%;justify-content:space-between}
-.colors button{width:36px;height:36px;border-radius:50%;padding:0;border:2px solid transparent;display:grid;place-items:center}
+.colors button{flex:0 1 36px;min-width:0;aspect-ratio:1;border-radius:50%;padding:0;border:2px solid transparent;display:grid;place-items:center}
 .colors button:before{content:'';width:22px;height:22px;border-radius:50%;background:var(--c)}
 .colors .active{border-color:var(--ink)}
 input[type=checkbox]{appearance:none;-webkit-appearance:none;flex:none;width:44px;height:26px;border-radius:13px;background:var(--line);padding:3px}
@@ -101,6 +110,16 @@ input[type=checkbox]:checked:before{transform:translateX(18px);background:var(--
 #update{display:block;width:100%;text-align:left;padding:9px 10px;margin-bottom:10px;border:1px solid var(--accent);border-radius:8px;font-size:.9rem;color:var(--accent)}
 .sources b,.sources small{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .sources b{font-size:.88rem;font-weight:500}.sources small{font-size:.74rem;color:var(--muted);white-space:normal}
+
+#settings h1{margin-bottom:10px}
+.topic{justify-content:flex-start}.topic span{flex:1}.topic>svg:first-child{stroke-width:2;color:var(--accent)}
+#sheet{inset:0;margin:auto;width:calc(100% - 32px);max-width:440px;max-height:82vh;padding:0;border:1px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink);overflow:hidden}
+#sheet[open]{display:flex;flex-direction:column}
+#sheet::backdrop{background:#000000a6}
+#sheet header{margin:0;padding:6px 6px 6px 16px;border-bottom:1px solid var(--line);flex:none}
+#sheet h2{margin:0;font-size:1.05rem}
+#sheetBody{overflow-y:auto;overscroll-behavior:contain;padding:0 16px}
+#sheetBody>*{border-top:0}#sheetBody>*>:last-child{border-bottom:0}
 
 #sub .text{margin-bottom:12px}
 #sub h3{font-size:1rem;margin:18px 0 4px}
@@ -140,8 +159,9 @@ nav .active{color:var(--accent)}
 <section id="settings" hidden></section>
 <section id="sub" hidden></section>
 </main>
+<dialog id="sheet" aria-labelledby="sheetTitle"><header><h2 id="sheetTitle"></h2><button class="icon" id="sheetClose"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></header><div id="sheetBody"></div></dialog>
 <nav><button id="home"><svg viewBox="0 0 24 24"><path d="M4 12h16v8H4zM3 8h18v4H3zM12 8v12M12 8C4 8 6 1 12 8c6-7 8 0 0 0"/></svg><span></span></button>
 <button id="prefs"><svg viewBox="0 0 24 24"><path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="2.6"/><circle cx="8" cy="17" r="2.6"/></svg><span></span></button></nav>
 <div id="tour" role="dialog" aria-modal="true" hidden><div id="hole"></div><div id="card"></div></div>
-<script src="/text.js"></script><script src="/app.js"></script>
+<script src="/text.js"></script><script src="/icons.js"></script><script src="/app.js"></script>
 </body></html>

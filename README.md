@@ -2,7 +2,7 @@
 
 Gratisin mengumpulkan promo game dan aplikasi gratis di Android. Pilih platform, cek kapan promonya berakhir, lalu buka tautan untuk klaim di toko asal.
 
-[Unduh APK terbaru](https://github.com/enggarhakim/freegames/releases/latest) · [Laporkan masalah](https://github.com/enggarhakim/freegames/issues)
+[Unduh APK terbaru](../../releases/latest) · [Laporkan masalah](../../issues)
 
 ## Cara pakai
 
@@ -28,7 +28,7 @@ Harga yang dicoret adalah perkiraan dalam rupiah. Cek lagi harga di toko sebelum
 - [ExchangeRate-API](https://www.exchangerate-api.com) untuk kurs USD ke rupiah, disimpan selama 24 jam.
 - Google Terjemahan lewat perantara, atau [MyMemory](https://mymemory.translated.net/), untuk menerjemahkan deskripsi ke bahasa Indonesia.
 
-GitHub Actions mengumpulkan semuanya tiap setengah jam lewat [tools/collect.py](tools/collect.py) dan menyimpannya di branch [data](https://github.com/enggarhakim/freegames/tree/data). Aplikasi cukup membaca hasilnya. Kalau hasil itu tidak bisa diambil atau berumur lebih dari 6 jam, aplikasi membaca GamerPower langsung. Status dan waktu sinkron tiap sumber ada di **Pengaturan**.
+GitHub Actions mengumpulkan semuanya tiap setengah jam lewat [tools/collect.py](tools/collect.py) dan menyimpannya di branch [data](../../tree/data). Aplikasi cukup membaca hasilnya. Kalau hasil itu tidak bisa diambil atau berumur lebih dari 6 jam, aplikasi membaca GamerPower langsung. Status dan waktu sinkron tiap sumber ada di **Pengaturan**.
 
 Sumber bisa dinyalakan atau dimatikan di [tools/sources.json](tools/sources.json) tanpa merilis APK baru. Kalau sebuah sumber gagal tiga kali berturut-turut, pengembang mendapat email.
 
@@ -46,4 +46,4 @@ Laporan dari aplikasi masuk otomatis ke email pengembang kalau perantaranya suda
 
 Hasilnya `gratisin.apk`. Skrip membuat kunci uji lokal di `build/test.jks`. APK hasil build sendiri memakai tanda tangan berbeda dari APK di halaman rilis.
 
-Proyek ini terinspirasi dari [get_games](https://github.com/mzsdev1/get_games). Lihat [riwayat perubahan](CHANGELOG.md), [kebijakan privasi](PRIVACY.md), [lisensi proyek asal](LICENSE), dan [lisensi font Ubuntu](UFL.txt). Font Inter dan Cousine memakai SIL Open Font License 1.1.
+Proyek ini terinspirasi dari [get_games](https://github.com/mzsdev1/get_games). Lihat [riwayat perubahan](CHANGELOG.md), [kebijakan privasi](PRIVACY.md), [lisensi proyek asal](LICENSE), dan [lisensi font Ubuntu](UFL.txt). Font Inter, Atkinson Hyperlegible Next, Plus Jakarta Sans, dan Cousine memakai SIL Open Font License 1.1. Ikon toko berasal dari [Simple Icons](https://simpleicons.org) (CC0) dan [Font Awesome Free](https://fontawesome.com/license/free) (CC BY 4.0, ikon Xbox). Logo toko adalah merek dagang pemiliknya masing-masing.

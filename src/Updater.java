@@ -12,7 +12,11 @@ import java.security.MessageDigest;
 
 /** Finds new releases on GitHub and hands the APK to Android's installer, which asks the person to confirm. */
 public final class Updater extends BroadcastReceiver {
-    private static final String FILES = Config.REPO + "/releases/download/";
+    private static boolean ours(String url) {
+        for (String name : Config.NAMES)
+            if (url.startsWith(String.format(Config.REPO, name) + "/releases/download/")) return true;
+        return false;
+    }
     static WeakReference<MainActivity> screen = new WeakReference<>(null);
 
     static String installed(Context c) {
@@ -35,14 +39,18 @@ public final class Updater extends BroadcastReceiver {
     }
 
     static JSONObject check(Context c) throws Exception {
-        JSONObject release = new JSONObject(Remote.get("https://api.github.com/repos/enggarhakim/freegames/releases/latest"));
+        JSONObject release = new JSONObject(Remote.project(Config.RELEASE));
         String version = release.getString("tag_name").replaceFirst("^v", "").replaceFirst("^(\\d+\\.\\d+)\\.0$", "$1");
         JSONObject out = new JSONObject().put("version", version).put("newer", false);
+        for (String name : Config.NAMES) {
+            String repo = String.format(Config.REPO, name);
+            if (release.optString("html_url").startsWith(repo + "/")) out.put("repo", repo);
+        }
         JSONArray assets = release.getJSONArray("assets");
         for (int i = 0; i < assets.length(); i++) {
             JSONObject file = assets.getJSONObject(i);
             String url = file.getString("browser_download_url");
-            if (url.startsWith(FILES) && url.endsWith(".apk"))
+            if (ours(url) && url.endsWith(".apk"))
                 return out.put("url", url).put("digest", file.optString("digest")).put("newer", later(version, installed(c)));
         }
         return out;
@@ -67,7 +75,7 @@ public final class Updater extends BroadcastReceiver {
             PackageInstaller installer = c.getPackageManager().getPackageInstaller();
             int id = -1;
             try {
-                if (!url.startsWith(FILES)) throw new IOException("Unexpected address");
+                if (!ours(url)) throw new IOException("Unexpected address");
                 PackageInstaller.SessionParams params = new PackageInstaller.SessionParams(PackageInstaller.SessionParams.MODE_FULL_INSTALL);
                 params.setAppPackageName(c.getPackageName());
                 id = installer.createSession(params);

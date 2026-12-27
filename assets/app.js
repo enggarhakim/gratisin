@@ -6,11 +6,14 @@ const disk={
  // A full or blocked storage must not break the app.
  set(k,v){try{localStorage.setItem('g3.'+k,JSON.stringify(v))}catch(e){}}
 };
-const REPO='https://github.com/enggarhakim/freegames';
+const REPO='https://github.com/enggarhakim/gratisin';
+// GitHub reports the current address with each update check.
+const repo=()=>update&&update.repo||REPO;
 const NAMES={Steam:'Steam','Epic Games Store':'Epic Games',GOG:'GOG','Itch.io':'itch.io',Bonus:'Giveaways PC',Android:'Android',iOS:'iOS',Xbox:'Xbox',PlayStation:'PlayStation',Nintendo:'Nintendo','DRM-Free':'DRM-Free'};
 const CATEGORIES=Object.keys(NAMES);
 // name: [on dark, on light]
 const ACCENTS={mint:['#91d8b6','#116b4e'],lime:['#b9dd62','#4c6600'],cyan:['#68d0e2','#006475'],blue:['#93bdfc','#1d58ad'],violet:['#c4acfb','#6440b0'],pink:['#f29ac3','#a3306a'],orange:['#fbab74','#944400'],amber:['#efc452','#735400']};
+const FONTS={ubuntu:['Ubuntu','Ubuntu'],inter:['Inter','Inter'],atkinson:['Atkinson Hyperlegible','Atkinson'],jakarta:['Plus Jakarta Sans','Jakarta'],cousine:['Cousine','Cousine']};
 const SIZES=[15,30,50];
 
 // Values saved by 2.x were plain strings.
@@ -28,7 +31,11 @@ const t=(id,en)=>lang==='id'?id:en;
 const pick=v=>Array.isArray(v)?v[lang==='id'?0:1]:v;
 const locale=()=>lang==='id'?'id-ID':'en-GB';
 const icon=(d,box=24)=>'<svg viewBox="0 0 '+box+' '+box+'" aria-hidden="true"><path d="'+d+'"/></svg>';
-const I={back:'M15 5l-7 7 7 7',next:'M9 5l7 7-7 7',out:'M8 16 17 7M9 7h8v8',game:'M7 8h10a4 4 0 0 1 4 4l.5 4a2.4 2.4 0 0 1-4.5 1l-1-2H8l-1 2a2.4 2.4 0 0 1-4.5-1L3 12a4 4 0 0 1 4-4zM8 10.5v3M6.5 12h3M16 12h.01',phone:'M7 3h10v18H7zM11 18h2',play:'M6 4l13 8-13 8z',tag:'M4 4h8l8 8-8 8-8-8zM8 8h.01',cloud:'M7 18h10a4 4 0 0 0 .5-8A6 6 0 0 0 6 9.5a4.3 4.3 0 0 0 1 8.5z',money:'M3 7h18v11H3zM12 10v5M7 12.5h.01M17 12.5h.01'};
+const I={back:'M15 5l-7 7 7 7',next:'M9 5l7 7-7 7',out:'M8 16 17 7M9 7h8v8',game:'M7 8h10a4 4 0 0 1 4 4l.5 4a2.4 2.4 0 0 1-4.5 1l-1-2H8l-1 2a2.4 2.4 0 0 1-4.5-1L3 12a4 4 0 0 1 4-4zM8 10.5v3M6.5 12h3M16 12h.01',phone:'M7 3h10v18H7zM11 18h2',play:'M6 4l13 8-13 8z',tag:'M4 4h8l8 8-8 8-8-8zM8 8h.01',cloud:'M7 18h10a4 4 0 0 0 .5-8A6 6 0 0 0 6 9.5a4.3 4.3 0 0 0 1 8.5z',money:'M3 7h18v11H3zM12 10v5M7 12.5h.01M17 12.5h.01',
+ all:'M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z',gift:'M4 12h16v8H4zM3 8h18v4H3zM12 8v12M12 8C4 8 6 1 12 8c6-7 8 0 0 0',unlock:'M5 11h14v10H5zM8 11V7a4 4 0 0 1 7.7-1.5M12 15v2',console:'M7 6h10v12H7zM7 6H5a3 3 0 0 0-3 3v6a3 3 0 0 0 3 3h2M17 6h2a3 3 0 0 1 3 3v6a3 3 0 0 1-3 3h-2M4.5 10h.01M19.5 14h.01',
+ look:'M12 3a9 9 0 1 0 0 18zM12 3a9 9 0 0 1 0 18',list:'M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01',bell:'M6 16V11a6 6 0 0 1 12 0v5l2 2H4zM10 21h4',down:'M12 4v11M7 10.5l5 5 5-5M5 20h14',more:'M5 12h.01M12 12h.01M19 12h.01'};
+const MARKS={'':I.all,Bonus:I.gift,'DRM-Free':I.unlock,Nintendo:I.console};
+const logo=c=>LOGOS[c]?icon(LOGOS[c][1],LOGOS[c][0]).replace('<svg','<svg class="logo"'):icon(MARKS[c]);
 
 /* ---------- look ---------- */
 const systemDark=matchMedia('(prefers-color-scheme: dark)');
@@ -89,7 +96,7 @@ function chips(groups){
  const count={};
  for(const offers of groups)for(const c of new Set(offers.flatMap(o=>o.tags||[])))count[c]=(count[c]||0)+1;
  $('stores').innerHTML=[['',t('Semua','All'),groups.length],...sequence().map(c=>[c,NAMES[c],count[c]||0])].map(([c,n,k])=>
-  '<button data-store="'+c+'" class="'+(c===store?'active':k?'':'empty')+'" aria-pressed="'+(c===store)+'">'+n+' <i>('+k+')</i></button>').join('')
+  '<button data-store="'+c+'" class="'+(c===store?'active':k?'':'empty')+'" aria-pressed="'+(c===store)+'">'+logo(c)+'<span>'+n+' <i>('+k+')</i></span></button>').join('')
 }
 function render(){
  const q=$('query').value.trim().toLowerCase(),groups=live(),items=[];
@@ -147,7 +154,7 @@ $('stores').addEventListener('pointerdown',e=>{
  press={x:e.clientX,y:e.clientY};
  hold=setTimeout(()=>{
   const r=b.getBoundingClientRect(),ghost=document.createElement('div');
-  ghost.className='ghost';ghost.textContent=b.textContent;document.body.append(ghost);
+  ghost.className='ghost';ghost.innerHTML=b.innerHTML;document.body.append(ghost);
   drag={b,ghost,dx:press.x-r.left,dy:press.y-r.top};b.classList.add('gap');move(press.x,press.y);
   if(app)app.buzz()
  },380)
@@ -183,6 +190,7 @@ $('stores').onclick=e=>{
 function show(next){
  if(page==='feed'&&next!=='feed')pos=scrollY;
  page=next;
+ if(page!=='settings'&&$('sheet').open)$('sheet').close();
  for(const s of ['feed','details','settings','sub'])$(s).hidden=s!==page;
  const inSettings=page==='settings'||page==='sub';
  $('home').className=inSettings?'':'active';$('prefs').className=inSettings?'active':'';
@@ -191,6 +199,7 @@ function show(next){
 }
 function goBack(){
  if(!$('tour').hidden){endTour();return true}
+ if($('sheet').open){closeSheet();return true}
  if(page==='feed')return false;
  show(page==='sub'&&from==='settings'?'settings':'feed');return true
 }
@@ -234,7 +243,27 @@ async function translateAll(g){
 
 const seg=(key,value,options)=>'<div class="seg" data-key="'+key+'">'+options.map(([v,n])=>'<button data-value="'+v+'" aria-pressed="'+(v===value)+'" class="'+(v===value?'active':'')+'">'+n+'</button>').join('')+'</div>';
 const go=(id,label,note='')=>'<button class="row" data-go="'+id+'"><span>'+label+(note?'<small>'+note+'</small>':'')+'</span>'+icon(I.next)+'</button>';
+const TOPICS=[['look',I.look,'Tampilan','Appearance'],['list',I.list,'Daftar promo','Offer list'],['notice',I.bell,'Notifikasi','Notifications'],['update',I.down,'Pembaruan aplikasi','App updates'],['sources',I.cloud,'Sumber data','Data sources'],['more',I.more,'Lainnya','More']];
+let topic='';
+/** The page lists titles only; each one opens its options in a popup. */
 function settings(){
+ $('settings').innerHTML='<h1>'+t('Pengaturan','Settings')+'</h1><div class="group">'+TOPICS.map(([k,d,id,en])=>'<button class="row topic" data-topic="'+k+'" aria-haspopup="dialog">'+icon(d)+'<span>'+t(id,en)+'</span>'+icon(I.next)+'</button>').join('')+'</div>';
+ if(!topic)return;
+ const [,,id,en]=TOPICS.find(x=>x[0]===topic);
+ $('sheetTitle').textContent=t(id,en);$('sheetClose').ariaLabel=t('Tutup','Close');
+ $('sheetBody').innerHTML=options();
+ for(const el of $('sheetBody').querySelectorAll('select'))el.value=lang;
+ if(!$('sheet').open){$('sheet').showModal();$('sheetBody').scrollTop=0}
+ syncNotice(false);showUpdate()
+}
+function closeSheet(){$('sheet').close()}
+$('sheet').addEventListener('close',()=>{
+ // Pages opened from a popup keep the topic, so going back reopens it.
+ if(page!=='settings'||$('sheet').open)return;
+ const b=$('settings').querySelector('[data-topic="'+topic+'"]');topic='';if(b)b.focus({preventScroll:true})
+});
+$('settings').onclick=e=>{const b=e.target.closest('[data-topic]');if(b){topic=b.dataset.topic;settings()}};
+function options(){
  const source=(d,n,url,key,note,stale)=>{
   const h=health[key]||{},old=h.ok&&Date.now()-h.changed>stale*864e5;
   const state=busy?['',t('Mengecek…','Checking…')]:!h.tried?['',t('Belum dicek','Not checked')]:!h.ok?['bad',t('Tidak tersambung','Not connected')]:old?['bad',t('Lama tidak berubah','No recent changes')]:['ok',t('Tersambung','Connected')];
@@ -243,7 +272,7 @@ function settings(){
  const many=id=>{const n=games.reduce((sum,g)=>sum+g.offers.filter(o=>o.id.startsWith(id)&&active(o)).length,0);return n?n+t(' promo',' offers'):''};
  // Only sources that the gathered data really uses are listed, so switching one on needs no app update.
  const sources=[
-  [I.cloud,t('Server data Gratisin','Gratisin data server'),REPO+'/tree/data','Server',''],
+  [I.cloud,t('Server data Gratisin','Gratisin data server'),repo()+'/tree/data','Server',''],
   [I.game,'GamerPower','https://www.gamerpower.com/','GamerPower',many('gp-')],
   [I.tag,'Epic Games','https://store.epicgames.com/free-games','Epic',many('epic-')||(soon.length?soon.length+t(' segera hadir',' coming soon'):'')],
   [I.play,'AppSales','https://www.app-sales.net/nowfree/','AppSales',many('play-')],
@@ -251,44 +280,44 @@ function settings(){
   [I.game,'LootScraper','https://github.com/eikowagenknecht/lootscraper','LootScraper',many('loot-')],
   [I.money,t('Kurs dolar','Dollar rate'),'https://www.exchangerate-api.com','ExchangeRate',fx.idr?rupiah(fx.idr):'']
  ].filter(x=>health[x[3]]||x[3]==='Server').map(x=>source(...x,7)).join('');
- $('settings').innerHTML='<h1>'+t('Pengaturan','Settings')+'</h1>'+
- '<h2>'+t('Tampilan','Appearance')+'</h2><div class="group">'+
+ return {
+  look:()=>'<div>'+
  '<div class="row stack"><span>'+t('Tema','Theme')+'</span>'+seg('mode',mode,[['system',t('Sistem','System')],['light',t('Terang','Light')],['dim',t('Redup','Dim')],['oled','OLED']])+'</div>'+
  '<div class="row stack"><span>'+t('Warna aksen','Accent color')+'</span><div class="colors" data-key="accent">'+Object.keys(ACCENTS).map(k=>'<button data-value="'+k+'" aria-label="'+k+'" aria-pressed="'+(k===accent)+'" class="'+(k===accent?'active':'')+'" style="--c:'+ACCENTS[k][document.body.className==='light'?1:0]+'"></button>').join('')+'</div></div>'+
- '<label class="row"><span>'+t('Jenis huruf','Font')+'</span><select data-key="font"><option value="inter">Inter</option><option value="ubuntu">Ubuntu</option><option value="cousine">Cousine</option></select></label>'+
- '<label class="row"><span>'+t('Bahasa','Language')+'</span><select data-key="lang"><option value="id">Indonesia</option><option value="en">English</option></select></label></div>'+
- '<h2>'+t('Daftar promo','Offer list')+'</h2><div class="group">'+
+ '<div class="row stack"><span>'+t('Jenis huruf','Font')+'</span><div class="fonts" data-key="font">'+Object.keys(FONTS).map(k=>'<button data-value="'+k+'" aria-pressed="'+(k===font)+'" class="'+(k===font?'active':'')+'" style="font-family:'+FONTS[k][1]+'">'+FONTS[k][0]+'</button>').join('')+'</div></div>'+
+ '<label class="row"><span>'+t('Bahasa','Language')+'</span><select data-key="lang"><option value="id">Indonesia</option><option value="en">English</option></select></label></div>',
+  list:()=>'<div>'+
  '<div class="row"><span>'+t('Promo per halaman','Offers per page')+'</span>'+seg('size',size,SIZES.map(n=>[n,n]))+'</div>'+
- '<div class="row"><span>'+t('Urutan kategori','Category order')+'<small>'+t('Tahan lalu geser kategorinya di halaman Gratis','Hold and drag categories on the Free page')+'</small></span>'+(custom()?'<button class="link" data-go="reset">'+t('Kembalikan','Reset')+'</button>':'')+'</div></div>'+
- '<h2>'+t('Notifikasi','Notifications')+'</h2><div class="group">'+
+ '<div class="row"><span>'+t('Urutan kategori','Category order')+'<small>'+t('Tahan lalu geser kategorinya di halaman Gratis','Hold and drag categories on the Free page')+'</small></span>'+(custom()?'<button class="link" data-go="reset">'+t('Kembalikan','Reset')+'</button>':'')+'</div></div>',
+  notice:()=>'<div>'+
  '<label class="row"><span>'+t('Promo baru','New offers')+'<small id="noticeHelp"></small></span><input id="notify" type="checkbox" role="switch"></label>'+
  '<button class="row" data-go="test"><span>'+t('Coba notifikasi','Try a notification')+'<small id="testHelp">'+t('Pastikan notifikasinya muncul di ponselmu','Make sure notifications show up on your phone')+'</small></span>'+icon(I.next)+'</button>'+
- '<button class="row" data-go="battery"><span>'+t('Penghemat baterai','Battery optimization')+'<small id="batteryHelp"></small></span>'+icon(I.next)+'</button></div>'+
- '<h2>'+t('Pembaruan aplikasi','App updates')+'</h2><div class="group">'+
+ '<button class="row" data-go="battery"><span>'+t('Penghemat baterai','Battery optimization')+'<small id="batteryHelp"></small></span>'+icon(I.next)+'</button></div>',
+  update:()=>'<div>'+
  '<label class="row"><span>'+t('Cek otomatis','Check automatically')+'<small>'+t('Kamu dikabari begitu ada versi baru','You are told when a new version is out')+'</small></span><input id="auto" type="checkbox" role="switch"'+(auto?' checked':'')+'></label>'+
- '<button class="row" data-go="update"><span><span id="updLabel"></span><small id="updHelp"></small></span>'+icon(I.next)+'</button></div>'+
- '<h2>'+t('Sumber data','Data sources')+'</h2><div class="sources">'+
+ '<button class="row" data-go="update"><span><span id="updLabel"></span><small id="updHelp"></small></span>'+icon(I.next)+'</button></div>',
+  sources:()=>'<div class="sources">'+
  sources+
  '<button class="row" data-go="sync"><span>'+t('Cek semua sumber sekarang','Check all sources now')+'<small>'+t('Daftar promo ikut diperbarui','This also refreshes the offers')+'</small></span>'+icon(I.next)+'</button>'+
- '</div>'+
- '<h2>'+t('Lainnya','More')+'</h2><div class="group">'+
- go('report',t('Lapor masalah atau beri saran','Report a problem or suggestion'))+go('share',t('Bagikan Gratisin','Share Gratisin'))+go('news',t('Yang baru','What’s new'),app?t('Versi ','Version ')+esc(app.version()):'')+go('tour',t('Panduan singkat','Quick guide'))+go('privacy',t('Kebijakan privasi','Privacy policy'))+go('about',t('Tentang Gratisin','About Gratisin'))+'</div>';
- for(const el of $('settings').querySelectorAll('select'))el.value=({font,lang})[el.dataset.key];
- syncNotice(false);showUpdate()
+ '</div>',
+  more:()=>'<div>'+
+ go('report',t('Lapor masalah atau beri saran','Report a problem or suggestion'))+go('share',t('Bagikan Gratisin','Share Gratisin'))+go('news',t('Yang baru','What’s new'),app?t('Versi ','Version ')+esc(app.version()):'')+go('tour',t('Panduan singkat','Quick guide'))+go('privacy',t('Kebijakan privasi','Privacy policy'))+go('about',t('Tentang Gratisin','About Gratisin'))+'</div>'
+ }[topic]()
 }
-$('settings').onchange=e=>{
+$('sheet').onchange=e=>{
  const k=e.target.dataset.key;
- if(k==='font'){font=e.target.value;disk.set('font',font);apply()}
  if(k==='lang'){lang=e.target.value;disk.set('lang',lang);apply()}
  if(e.target.id==='auto'){auto=e.target.checked;disk.set('auto',auto);if(app)app.autoUpdate(auto);showUpdate()}
  if(e.target.id==='notify'){if(app)app.toggle(e.target.checked);else syncNotice(true)}
 };
-$('settings').onclick=e=>{
+$('sheet').onclick=e=>{
+ if(e.target===$('sheet')||e.target.closest('#sheetClose')){closeSheet();return}
  const v=e.target.closest('[data-value]'),g=e.target.closest('[data-go]');
  if(v){
   const k=v.parentElement.dataset.key,value=v.dataset.value;
   if(k==='mode')disk.set('mode',mode=value);
   if(k==='accent')disk.set('accent',accent=value);
+  if(k==='font')disk.set('font',font=value);
   if(k==='size'){disk.set('size',size=Number(value));current=0}
   apply()
  }
@@ -297,7 +326,7 @@ $('settings').onclick=e=>{
  if(id==='reset'){order=[];disk.set('order',order);apply()}
  else if(id==='test'){if(app)app.test()}
  else if(id==='battery'){if(app)app.battery()}
- else if(id==='share'){if(app)app.share(t('Gratisin mengumpulkan game dan aplikasi yang sedang gratis. Unduh di ','Gratisin collects games and apps that are free right now. Get it at ')+REPO+'/releases/latest')}
+ else if(id==='share'){if(app)app.share(t('Gratisin mengumpulkan game dan aplikasi yang sedang gratis. Unduh di ','Gratisin collects games and apps that are free right now. Get it at ')+repo()+'/releases/latest')}
  else if(id==='update')goUpdate();
  else if(id==='sync')load();
  else if(id==='tour')startTour();
@@ -341,7 +370,7 @@ function goUpdate(){
 }
 /** Called by Android while an update downloads and installs. */
 function updateState(next,n){state=next;percent=n;showUpdate()}
-$('update').onclick=()=>{show('settings');$('updLabel').scrollIntoView({block:'center'});goUpdate()};
+$('update').onclick=()=>{topic='update';show('settings');goUpdate()};
 function autoCheck(){if(auto&&(!update||update.from!==(app?app.version():'')||Date.now()-update.at>108e5))checkUpdate()}
 
 function syncNotice(asked){
@@ -359,7 +388,7 @@ function sub(id){
  $('sub').innerHTML=({
   news:()=>top_(t('Yang baru','What’s new'))+RELEASES.map(([v,l])=>'<h3>'+t('Versi ','Version ')+v+'</h3><ul>'+l.map(x=>'<li>'+pick(x)+'</li>').join('')+'</ul>').join(''),
   privacy:()=>top_(t('Kebijakan privasi','Privacy policy'))+'<div class="small">'+t('Berlaku sejak 27 Desember 2026','Effective 27 December 2026')+'</div>'+PRIVACY.map(([h,p])=>'<h3>'+pick(h)+'</h3><p class="text">'+pick(p)+'</p>').join(''),
-  about:()=>top_(t('Tentang Gratisin','About Gratisin'))+'<p>'+t('Gratisin mengumpulkan promo game dan aplikasi gratis untuk Android. Aplikasi ini dibuat oleh Enggar Hakim dan kodenya terbuka untuk siapa saja.','Gratisin collects free game and app offers for Android. It is open source and made by Enggar Hakim.')+'</p><h2>'+t('Proyek','Project')+'</h2><div class="group">'+link('GitHub',REPO,app?t('Versi ','Version ')+app.version():'enggarhakim/freegames')+'</div>'+ABOUT.map(([h,l])=>'<h2>'+pick(h)+'</h2><div class="group">'+l.map(x=>link(...x)).join('')+'</div>').join(''),
+  about:()=>top_(t('Tentang Gratisin','About Gratisin'))+'<p>'+t('Gratisin mengumpulkan promo game dan aplikasi gratis untuk Android. Aplikasi ini dibuat oleh Enggar Hakim dan kodenya terbuka untuk siapa saja.','Gratisin collects free game and app offers for Android. It is open source and made by Enggar Hakim.')+'</p><h2>'+t('Proyek','Project')+'</h2><div class="group">'+link('GitHub',repo(),app?t('Versi ','Version ')+app.version():'enggarhakim/gratisin')+'</div>'+ABOUT.map(([h,l])=>'<h2>'+pick(h)+'</h2><div class="group">'+l.map(x=>link(...x)).join('')+'</div>').join(''),
   report:reportForm
  })[id]();
  show('sub')
@@ -438,7 +467,7 @@ $('list').onclick=e=>{const b=e.target.closest('button');if(b)detail(visible[+b.
 $('sort').onchange=e=>{sort=e.target.value;current=0;render()};
 $('query').oninput=()=>{current=0;render()};
 $('home').onclick=()=>{if(page==='feed')pos=0;show('feed')};
-$('prefs').onclick=()=>show('settings');
+$('prefs').onclick=()=>{topic='';show('settings')};
 $('refresh').onclick=load;
 /** Called by Android each time the app comes back to the front. */
 function resumed(){applyTheme();syncNotice(false);refreshOld();autoCheck()}

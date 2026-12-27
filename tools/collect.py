@@ -150,7 +150,8 @@ def alert(name, error):
         return
     body = {'action': 'report', 'type': 'bug', 'title': f'Sumber {name} bermasalah',
         'text': f'Pengumpul data gagal mengambil {name} tiga kali berturut-turut.\nPenyebab: {error}\n\n'
-                'Aplikasi masih menampilkan data terakhir. Catatan lengkapnya ada di https://github.com/enggarhakim/freegames/actions',
+                'Aplikasi masih menampilkan data terakhir. Catatan lengkapnya ada di https://github.com/'
+                + os.environ.get('GITHUB_REPOSITORY', 'enggarhakim/gratisin') + '/actions',
         'version': 'pengumpul data', 'device': 'GitHub Actions'}
     try:
         with urllib.request.urlopen(request(relay, json.dumps(body).encode()), timeout=30) as r:

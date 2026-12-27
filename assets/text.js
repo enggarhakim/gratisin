@@ -1,5 +1,10 @@
 // Longer texts. Each pair is [Indonesia, English].
 const RELEASES=[
+ ['3.4',[
+  ['Kategori sekarang memakai ikon tokonya, jadi lebih cepat dikenali.','Categories now show their store icon, so they are quicker to spot.'],
+  ['Dua font baru yang enak dibaca: Atkinson Hyperlegible dan Plus Jakarta Sans. Totalnya jadi lima.','Two new easy-to-read fonts: Atkinson Hyperlegible and Plus Jakarta Sans, five in total.'],
+  ['Pengaturan lebih ringkas. Isinya hanya judul, dan pilihannya muncul setelah judulnya diketuk.','Shorter Settings. The page lists titles only, and tapping one opens its options.'],
+  ['Alamat proyek di GitHub pindah dari freegames ke gratisin.','The GitHub project moved from freegames to gratisin.']]],
  ['3.3',[
   ['Data promo sekarang dikumpulkan otomatis di GitHub tiap setengah jam. Kalau sebuah sumber berubah, perbaikannya langsung sampai tanpa memasang versi baru.','Offers are now gathered automatically on GitHub every half hour. When a source changes, the fix arrives without a new version.'],
   ['Promo Epic Games diambil langsung dari tokonya, termasuk yang segera gratis.','Epic Games offers come straight from the store, including the ones that are free soon.'],
@@ -65,7 +70,12 @@ const ABOUT=[
  [['Font','Fonts'],[
   ['Ubuntu','/UFL.txt','Ubuntu Font Licence 1.0'],
   ['Inter','/Inter-OFL.txt','SIL Open Font License 1.1'],
+  ['Atkinson Hyperlegible Next','/Atkinson-OFL.txt','SIL Open Font License 1.1'],
+  ['Plus Jakarta Sans','/Jakarta-OFL.txt','SIL Open Font License 1.1'],
   ['Cousine','/Cousine-OFL.txt','SIL Open Font License 1.1']]],
+ [['Ikon toko','Store icons'],[
+  ['Simple Icons','https://simpleicons.org','CC0 1.0'],
+  ['Font Awesome Free','https://fontawesome.com/license/free','Xbox · CC BY 4.0']]],
  [['Pustaka','Libraries'],[
   ['serde_json','https://github.com/serde-rs/json','MIT / Apache 2.0'],
   ['jni-rs','https://github.com/jni-rs/jni-rs','MIT / Apache 2.0']]]

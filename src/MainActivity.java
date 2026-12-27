@@ -13,6 +13,7 @@ import java.io.*;
 import java.util.*;
 
 public class MainActivity extends Activity {
+    /** Saved settings belong to this address, so it keeps the old project name. */
     private static final String HOME = "https://freegames.invalid/";
     private static final String NOTIFY = "android.permission.POST_NOTIFICATIONS";
     /** Path in the page, then type and asset name. */
@@ -21,8 +22,9 @@ public class MainActivity extends Activity {
         FILES.put("", new String[]{"text/html", "index.html"});
         FILES.put("app.js", new String[]{"text/javascript", "app.js"});
         FILES.put("text.js", new String[]{"text/javascript", "text.js"});
-        for (String f : new String[]{"Ubuntu.ttf", "Inter.ttf", "Cousine.ttf"}) FILES.put(f, new String[]{"font/ttf", f});
-        for (String f : new String[]{"UFL.txt", "Inter-OFL.txt", "Cousine-OFL.txt"}) FILES.put(f, new String[]{"text/plain", f});
+        FILES.put("icons.js", new String[]{"text/javascript", "icons.js"});
+        for (String f : new String[]{"Ubuntu.ttf", "Inter.ttf", "Atkinson.ttf", "Jakarta.ttf", "Cousine.ttf"}) FILES.put(f, new String[]{"font/ttf", f});
+        for (String f : new String[]{"UFL.txt", "Inter-OFL.txt", "Atkinson-OFL.txt", "Jakarta-OFL.txt", "Cousine-OFL.txt"}) FILES.put(f, new String[]{"text/plain", f});
     }
     private WebView web;
 

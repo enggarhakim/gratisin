@@ -1,5 +1,12 @@
 # Riwayat perubahan
 
+## 3.4
+
+- Kategori sekarang memakai ikon tokonya, jadi lebih cepat dikenali.
+- Dua font baru yang enak dibaca: Atkinson Hyperlegible dan Plus Jakarta Sans. Totalnya jadi lima.
+- Pengaturan lebih ringkas. Isinya hanya judul, dan pilihannya muncul setelah judulnya diketuk.
+- Alamat proyek di GitHub pindah dari freegames ke gratisin.
+
 ## 3.3
 
 - Data promo sekarang dikumpulkan otomatis di GitHub tiap setengah jam. Kalau sebuah sumber berubah, perbaikannya langsung sampai tanpa memasang versi baru.
