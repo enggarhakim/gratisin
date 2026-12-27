@@ -1,7 +1,7 @@
 {
   "GamerPower": true,
   "Epic": true,
-  "AppSales": false,
-  "CheapCharts": false,
+  "AppSales": true,
+  "CheapCharts": true,
   "LootScraper": "backup"
 }
