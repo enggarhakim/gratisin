@@ -61,9 +61,10 @@ final class Remote {
         return reply;
     }
 
-    /** Address of the new GitHub issue. */
+    /** Emails the report to the developer. */
     static String report(String json) throws Exception {
-        return relay(new JSONObject(json).put("action", "report")).getString("url");
+        relay(new JSONObject(json).put("action", "report"));
+        return "ok";
     }
 
     /** Indonesian text, or an exception so the page keeps the original. */
@@ -76,6 +77,7 @@ final class Remote {
         try {
             result = relay(new JSONObject().put("action", "translate").put("text", text)).getString("text");
         } catch (Exception e) {
+            android.util.Log.w("Gratisin", "Relay unavailable: " + e);
             StringBuilder out = new StringBuilder();
             for (String part : split(text)) out.append(part.trim().isEmpty() ? part : myMemory(part, from));
             result = out.toString();

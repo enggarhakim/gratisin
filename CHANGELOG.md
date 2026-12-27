@@ -1,5 +1,12 @@
 # Riwayat perubahan
 
+## 3.1
+
+- Kategori Giveaway dihapus. Promonya masuk ke Steam, Epic Games, dan toko lain yang sesuai, lengkap dengan keterangan jalur klaimnya.
+- Kategori baru Bonus game untuk kode dan item dalam game.
+- Laporan dan saran dikirim lewat email, tidak perlu akun GitHub.
+- Bahasa di Pengaturan lebih santai dan judul bagiannya lebih jelas.
+
 ## 3.0
 
 - Browser di dalam aplikasi. Tautan toko tetap dibuka di aplikasinya kalau sudah terpasang.

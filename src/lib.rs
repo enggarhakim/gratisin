@@ -145,19 +145,18 @@ fn store_of(url: &str) -> Option<&'static str> {
     })
     .map(|(_, name)| name)
 }
-/// Categories shown in the app. A PC store counts only when the claim link
-/// really opens it; keys handed out by other websites go to "Giveaway".
+/// Categories shown in the app. Codes for games that belong to no store or
+/// console go to "Bonus".
 fn tags(g: &Value) -> Vec<&'static str> {
     let direct = g["link"].as_str().and_then(store_of);
     let mut out: Vec<&'static str> = direct.into_iter().collect();
-    let mut elsewhere = false;
     for name in g["platforms"].as_str().unwrap_or("").split(',') {
         let p = name.trim().to_lowercase();
         let tag = match p.as_str() {
-            "steam" | "epic games store" | "gog" | "itch.io" | "itchio" => {
-                elsewhere |= direct.is_none();
-                continue;
-            }
+            "steam" => "Steam",
+            "epic games store" => "Epic Games Store",
+            "gog" => "GOG",
+            "itch.io" | "itchio" => "Itch.io",
             "android" | "google play" => "Android",
             "ios" | "app store" => "iOS",
             "drm-free" => "DRM-Free",
@@ -170,8 +169,8 @@ fn tags(g: &Value) -> Vec<&'static str> {
             out.push(tag);
         }
     }
-    if elsewhere || out.is_empty() {
-        out.push("Giveaway");
+    if out.is_empty() {
+        out.push("Bonus");
     }
     out
 }
@@ -405,16 +404,17 @@ mod tests {
         assert_eq!(decode("R&D &bogus; &#xZZ; &#0; caf\u{e9} &"), "R&D &bogus; &#xZZ; &#0; caf\u{e9} &");
     }
     #[test]
-    fn store_only_when_link_opens_it() {
+    fn categories_follow_the_listed_platforms() {
         let tag = |platforms: &str, link: &str| tags(&json!({"platforms":platforms,"link":link}));
         assert_eq!(tag("PC, Steam", "https://store.steampowered.com/app/1/"), ["Steam"]);
-        assert_eq!(tag("PC, Steam", "https://www.alienwarearena.com/x"), ["Giveaway"]);
+        assert_eq!(tag("PC, Steam", "https://www.alienwarearena.com/x"), ["Steam"]);
         assert_eq!(tag("PC, Epic Games Store", "https://store.epicgames.com/p/x"), ["Epic Games Store"]);
         assert_eq!(tag("PC, Itch.io, DRM-Free", "https://dev.itch.io/x"), ["Itch.io", "DRM-Free"]);
         assert_eq!(tag("PC, DRM-Free", "https://indiegala.com/x"), ["DRM-Free"]);
-        assert_eq!(tag("PC, Steam, Playstation 5, Playstation 4", "https://x.com/"), ["PlayStation", "Giveaway"]);
-        assert_eq!(tag("PC", "https://x.com/"), ["Giveaway"]);
-        assert_eq!(tags(&json!({"platforms":"PC, Steam"})), ["Giveaway"]);
+        assert_eq!(tag("PC, Steam, Playstation 5, Playstation 4", "https://x.com/"), ["Steam", "PlayStation"]);
+        assert_eq!(tag("PC", "https://x.com/"), ["Bonus"]);
+        assert_eq!(tag("PC", "https://www.gog.com/x"), ["GOG"]);
+        assert_eq!(tags(&json!({"platforms":"PC, Steam"})), ["Steam"]);
         assert_eq!(tags(&json!({"platforms":"Google Play"})), ["Android"]);
     }
     #[test]
