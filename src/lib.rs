@@ -125,6 +125,56 @@ fn gamerpower(s: &str) -> Option<Value> {
     // Only unreadable rows: report a failure so the saved list is kept.
     (!items.is_empty() || !malformed).then_some(Value::Array(items))
 }
+/// Name of the store a link opens, or None for any other website.
+fn store_of(url: &str) -> Option<&'static str> {
+    let host = url
+        .strip_prefix("https://")?
+        .split(['/', '?', '#'])
+        .next()?
+        .to_lowercase();
+    [
+        ("steampowered.com", "Steam"),
+        ("epicgames.com", "Epic Games Store"),
+        ("gog.com", "GOG"),
+        ("itch.io", "Itch.io"),
+    ]
+    .into_iter()
+    .find(|(domain, _)| {
+        host.strip_suffix(domain)
+            .is_some_and(|head| head.is_empty() || head.ends_with('.'))
+    })
+    .map(|(_, name)| name)
+}
+/// Categories shown in the app. A PC store counts only when the claim link
+/// really opens it; keys handed out by other websites go to "Giveaway".
+fn tags(g: &Value) -> Vec<&'static str> {
+    let direct = g["link"].as_str().and_then(store_of);
+    let mut out: Vec<&'static str> = direct.into_iter().collect();
+    let mut elsewhere = false;
+    for name in g["platforms"].as_str().unwrap_or("").split(',') {
+        let p = name.trim().to_lowercase();
+        let tag = match p.as_str() {
+            "steam" | "epic games store" | "gog" | "itch.io" | "itchio" => {
+                elsewhere |= direct.is_none();
+                continue;
+            }
+            "android" | "google play" => "Android",
+            "ios" | "app store" => "iOS",
+            "drm-free" => "DRM-Free",
+            _ if p.starts_with("xbox") => "Xbox",
+            _ if p.starts_with("playstation") => "PlayStation",
+            _ if p.starts_with("nintendo") => "Nintendo",
+            _ => continue,
+        };
+        if !out.contains(&tag) {
+            out.push(tag);
+        }
+    }
+    if elsewhere || out.is_empty() {
+        out.push("Giveaway");
+    }
+    out
+}
 // The storefront and "Giveaway" suffix describe a listing, not the product.
 fn identity(g: &Value) -> Option<String> {
     let mut t = g["title"].as_str()?.trim().to_lowercase();
@@ -209,7 +259,10 @@ fn merge(s: &str) -> Option<Value> {
             by_title.insert(key, idx);
             if same_url.is_none() {
                 by_url.insert(url.to_owned(), idx);
-                result[idx]["offers"].as_array_mut()?.push(item.clone());
+                let mut offer = item.clone();
+                offer["tags"] = json!(tags(item));
+                offer["store"] = json!(item["link"].as_str().and_then(store_of));
+                result[idx]["offers"].as_array_mut()?.push(offer);
             }
         }
     }
@@ -242,8 +295,10 @@ fn price_map(s: &str) -> Option<Value> {
     Some(out)
 }
 pub fn process(op: i32, s: &str) -> Option<String> {
-    if op == 2 {
-        return candidate_ids(s);
+    match op {
+        2 => return candidate_ids(s),
+        6 => return Some(decode(s)),
+        _ => {}
     }
     Some(
         match op {
@@ -348,5 +403,25 @@ mod tests {
         assert_eq!(decode("A&#8217;B &#x2019; &lt;3 &apos;"), "A\u{2019}B \u{2019} <3 '");
         assert_eq!(decode("&amp;#039;"), "&#039;");
         assert_eq!(decode("R&D &bogus; &#xZZ; &#0; caf\u{e9} &"), "R&D &bogus; &#xZZ; &#0; caf\u{e9} &");
+    }
+    #[test]
+    fn store_only_when_link_opens_it() {
+        let tag = |platforms: &str, link: &str| tags(&json!({"platforms":platforms,"link":link}));
+        assert_eq!(tag("PC, Steam", "https://store.steampowered.com/app/1/"), ["Steam"]);
+        assert_eq!(tag("PC, Steam", "https://www.alienwarearena.com/x"), ["Giveaway"]);
+        assert_eq!(tag("PC, Epic Games Store", "https://store.epicgames.com/p/x"), ["Epic Games Store"]);
+        assert_eq!(tag("PC, Itch.io, DRM-Free", "https://dev.itch.io/x"), ["Itch.io", "DRM-Free"]);
+        assert_eq!(tag("PC, DRM-Free", "https://indiegala.com/x"), ["DRM-Free"]);
+        assert_eq!(tag("PC, Steam, Playstation 5, Playstation 4", "https://x.com/"), ["PlayStation", "Giveaway"]);
+        assert_eq!(tag("PC", "https://x.com/"), ["Giveaway"]);
+        assert_eq!(tags(&json!({"platforms":"PC, Steam"})), ["Giveaway"]);
+        assert_eq!(tags(&json!({"platforms":"Google Play"})), ["Android"]);
+    }
+    #[test]
+    fn lookalike_hosts_are_not_stores() {
+        assert_eq!(store_of("https://fakesteampowered.com/"), None);
+        assert_eq!(store_of("https://steampowered.com.evil.net/"), None);
+        assert_eq!(store_of("https://x.net/?u=https://store.steampowered.com/"), None);
+        assert_eq!(store_of("http://store.steampowered.com/"), None);
     }
 }

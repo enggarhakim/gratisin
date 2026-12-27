@@ -16,10 +16,19 @@ for abi in arm64-v8a armeabi-v7a x86_64; do
  RUSTFLAGS="-C link-arg=-Wl,-z,max-page-size=16384" cargo build --locked --release --target "$triple"
  cp "target/$triple/release/libgratisin.so" "build/lib/$abi/"
 done
+FONTS=https://raw.githubusercontent.com/google/fonts/d50d12f162efc7bde4ce60f64b03949c56c9f317/ofl
+font() { # name in assets, path in google/fonts, SHA-256
+ if [ ! -s "assets/$1" ]; then curl -fsSL "$FONTS/$2" -o "assets/$1"; fi
+ echo "$3  assets/$1" | sha256sum -c -
+}
 if [ ! -s assets/Ubuntu.ttf ]; then
  curl -fsSL https://raw.githubusercontent.com/google/fonts/main/ufl/ubuntu/Ubuntu-Regular.ttf -o assets/Ubuntu.ttf
 fi
 echo '3128df86a31805618436d0ae5651ba4285d0c9de0a39057d025f64ee33bceb64  assets/Ubuntu.ttf' | sha256sum -c -
+font Inter.ttf inter/Inter%5Bopsz,wght%5D.ttf 29160a80ff49ddcab2c97711247e08b1fab27a484a329ce8b813d820dc559031
+font Inter-OFL.txt inter/OFL.txt 5b9321a4298cfeb6b34354164a1c3afc3db114569984c502b9b35d988fd58c57
+font Cousine.ttf cousine/Cousine-Regular.ttf 1da22250675fc4c42fcf3a9736c44bc0570516105331443b663fd5cfbd1412fe
+font Cousine-OFL.txt cousine/OFL.txt b81c4d4dc0a9f72c9155e78187316e016e2012a8102468804173dc61468b906d
 cp UFL.txt assets/
 rm -rf build/classes
 JAR=${JAR:-$SDK/platforms/android-34/android.jar}

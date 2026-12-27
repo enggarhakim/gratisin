@@ -8,7 +8,11 @@ Gratisin mengumpulkan promo game dan aplikasi gratis di Android. Pilih platform,
 
 Di halaman rilis, buka **Assets** dan pilih berkas `.apk`. Gunakan Android 6 atau lebih baru dengan Android System WebView yang sudah diperbarui. Kalau masih memakai Freegames, APK Gratisin bisa langsung dipasang sebagai pembaruan.
 
-Geser deretan platform di tab **Gratis**. Setiap halaman berisi paling banyak 15 promo. Kalau satu judul tersedia di beberapa toko, buka detailnya untuk memilih tempat klaim. Ketuk tombol muat ulang untuk mengambil daftar terbaru.
+Pilih kategori di tab **Gratis**. Angka di dalam kurung adalah jumlah promonya. Tahan satu kategori lalu geser untuk mengatur urutannya. Kalau satu judul tersedia di beberapa toko, buka detailnya untuk memilih tempat klaim.
+
+Steam, Epic Games, GOG, dan itch.io hanya berisi promo yang langsung membuka toko tersebut. Promo yang harus diklaim lewat situs lain, misalnya pembagian kunci Steam, ada di kategori **Giveaway**.
+
+Tautan dibuka di aplikasi tokonya kalau sudah terpasang. Selain itu, halaman tampil di browser dalam aplikasi. Kalau halaman login menolak browser ini, pilih **Buka di browser lain** dari menunya.
 
 Harga yang dicoret adalah perkiraan dalam rupiah. Cek lagi harga di toko sebelum mengonfirmasi transaksi, terutama untuk promo yang berlaku di wilayah tertentu.
 
@@ -18,6 +22,7 @@ Harga yang dicoret adalah perkiraan dalam rupiah. Cek lagi harga di toko sebelum
 - [AppSales](https://www.app-sales.net/nowfree/) untuk promo Google Play.
 - [CheapCharts](https://www.cheapcharts.com/us/itunes/apps/currently-free) untuk menemukan promo iOS. Gratisin memeriksa harga di App Store Indonesia lewat Apple Lookup.
 - [ExchangeRate-API](https://www.exchangerate-api.com) untuk kurs USD ke rupiah, disimpan selama 24 jam.
+- Google Terjemahan lewat perantara, atau [MyMemory](https://mymemory.translated.net/), untuk menerjemahkan deskripsi ke bahasa Indonesia.
 
 Kalau satu sumber gagal dimuat, Gratisin menampilkan data terakhir yang tersimpan. Waktu pembaruan tiap sumber ada di **Pengaturan**. Daftar promo bisa berubah tanpa perlu memasang APK baru. Perubahan format situs sumber kadang memerlukan perbaikan kode.
 
@@ -31,6 +36,8 @@ cargo test --locked --lib
 bash build.sh
 ```
 
+Laporan dari aplikasi terkirim otomatis kalau perantaranya sudah dipasang. Ikuti [panduan perantara](relay/README.md). Tanpa itu, aplikasi membuka formulir issue GitHub yang sudah terisi.
+
 Hasilnya `gratisin.apk`. Skrip membuat kunci uji lokal di `build/test.jks`. APK hasil build sendiri memakai tanda tangan berbeda dari APK di halaman rilis.
 
-Proyek ini berawal dari [get_games](https://github.com/mzsdev1/get_games). Lihat [lisensi proyek asal](LICENSE) dan [lisensi font Ubuntu](UFL.txt).
+Proyek ini berawal dari [get_games](https://github.com/mzsdev1/get_games). Lihat [riwayat perubahan](CHANGELOG.md), [kebijakan privasi](PRIVACY.md), [lisensi proyek asal](LICENSE), dan [lisensi font Ubuntu](UFL.txt). Font Inter dan Cousine memakai SIL Open Font License 1.1.

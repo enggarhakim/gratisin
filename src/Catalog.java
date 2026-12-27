@@ -16,30 +16,40 @@ public class Catalog extends JobService {
     static SharedPreferences prefs(Context c) {
         return c.getSharedPreferences("promo", MODE_PRIVATE);
     }
-    private static String get(String url) throws IOException {
-        HttpURLConnection c=(HttpURLConnection)new URL(url).openConnection();
-        c.setConnectTimeout(9000);
-        c.setReadTimeout(14000);
-        c.setUseCaches(false);
-        c.setRequestProperty("User-Agent","Gratisin/2.3 Android");
-        try(InputStream in=c.getInputStream()) {
-            ByteArrayOutputStream out=new ByteArrayOutputStream();
-            byte[] buf=new byte[16384];
-            int n;
-            while((n=in.read(buf))>0) {
-                out.write(buf,0,n);
-                if(out.size()>8000000) throw new IOException("Response too large");
-            }
-            return out.toString("UTF-8");
-        } finally { c.disconnect(); }
+    /** Adds the page each GamerPower link opens. Known answers are kept, so later refreshes only check new offers. */
+    private static String resolve(SharedPreferences p,String text) throws Exception {
+        if(text==null) throw new IOException();
+        JSONArray items=new JSONArray(text);
+        JSONObject known=new JSONObject(p.getString("links","{}")),kept=new JSONObject();
+        ExecutorService pool=Executors.newFixedThreadPool(8);
+        Map<String,Future<String>> pending=new HashMap<>();
+        for(int i=0;i<items.length();i++){
+            String url=items.getJSONObject(i).getString("open_giveaway_url");
+            if(known.has(url)) kept.put(url,known.getString(url));
+            else if(!pending.containsKey(url)) pending.put(url,pool.submit(()->Remote.landing(url)));
+        }
+        pool.shutdown();
+        long deadline=SystemClock.elapsedRealtime()+25000;
+        for(Map.Entry<String,Future<String>> e:pending.entrySet()){
+            try{kept.put(e.getKey(),e.getValue().get(Math.max(1,deadline-SystemClock.elapsedRealtime()),TimeUnit.MILLISECONDS));}
+            catch(ExecutionException|TimeoutException ignored){}
+        }
+        pool.shutdownNow();
+        p.edit().putString("links",kept.toString()).apply();
+        for(int i=0;i<items.length();i++){
+            JSONObject item=items.getJSONObject(i);
+            String link=kept.optString(item.getString("open_giveaway_url"));
+            if(!link.isEmpty()) item.put("link",link);
+        }
+        return items.toString();
     }
-    private static String fetch(int i) throws Exception {
-        if(i==0) return process(0,get("https://www.gamerpower.com/api/giveaways"));
-        if(i==1) return process(1,get("https://www.app-sales.net/nowfree/"));
-        String page=get("https://www.cheapcharts.com/us/itunes/apps/currently-free");
+    private static String fetch(int i,SharedPreferences p) throws Exception {
+        if(i==0) return resolve(p,process(0,Remote.get("https://www.gamerpower.com/api/giveaways")));
+        if(i==1) return process(1,Remote.get("https://www.app-sales.net/nowfree/"));
+        String page=Remote.get("https://www.cheapcharts.com/us/itunes/apps/currently-free");
         String ids=process(2,page);
         if(ids==null) throw new IOException();
-        JSONArray apps=new JSONArray(process(3,get("https://itunes.apple.com/lookup?id="+ids+"&country=id")));
+        JSONArray apps=new JSONArray(process(3,Remote.get("https://itunes.apple.com/lookup?id="+ids+"&country=id")));
         JSONObject prices=new JSONObject(process(5,page));
         for(int j=0;j<apps.length();j++){
             JSONObject app=apps.getJSONObject(j);
@@ -54,7 +64,7 @@ public class Catalog extends JobService {
         String previous=p.getString("fx","{}");
         if(now<p.getLong("retryRate",0))return new JSONObject(previous);
         try{
-            JSONObject raw=new JSONObject(get("https://open.er-api.com/v6/latest/USD"));
+            JSONObject raw=new JSONObject(Remote.get("https://open.er-api.com/v6/latest/USD"));
             double value=raw.getJSONObject("rates").getDouble("IDR");
             if(value<=0||!"USD".equals(raw.getString("base_code"))) throw new IOException();
             JSONObject fx=new JSONObject().put("idr",value).put("asOf",raw.getLong("time_last_update_unix"));
@@ -72,7 +82,7 @@ public class Catalog extends JobService {
         List<Future<String>> tasks=new ArrayList<>();
         for(int i=0;i<3;i++){
             final int index=i;
-            tasks.add(pool.submit(()->fetch(index)));
+            tasks.add(pool.submit(()->fetch(index,settings)));
         }
         pool.shutdown();
         JSONArray groups=new JSONArray(), failed=new JSONArray();
@@ -116,7 +126,7 @@ public class Catalog extends JobService {
         if(failed.length()>0&&before!=null)current.addAll(before);
         if(items.length()>0||failed.length()==0)p.edit().putStringSet("products",current).apply();
         if(notify&&total>0&&enabled(ctx)){
-            try{post(ctx,total);}catch(SecurityException ignored){}
+            post(ctx,42,total+(prefs(ctx).getBoolean("en",false)?" new offers to explore":" promo gratis baru"));
         }
         JSONObject times=new JSONObject();
         for(int i=0;i<3;i++)times.put(names[i],p.getLong("time"+i,0));
@@ -139,17 +149,23 @@ public class Catalog extends JobService {
         }else{scheduler.cancel(42);on=false;}
         prefs(ctx).edit().putBoolean("on",on).apply();
     }
-    private static void post(Context ctx,int n){
+    /** Shows a sample notification and says whether Android accepted it. */
+    static boolean test(Context ctx){
+        return allowed(ctx)&&post(ctx,43,prefs(ctx).getBoolean("en",false)?"Notifications work on this phone.":"Notifikasi berfungsi di ponsel ini.");
+    }
+    private static boolean post(Context ctx,int id,String text){
         NotificationManager nm=(NotificationManager)ctx.getSystemService(NOTIFICATION_SERVICE);
-        boolean en=prefs(ctx).getBoolean("en",false);
         Notification.Builder b;
         if(Build.VERSION.SDK_INT>=26){
-            nm.createNotificationChannel(new NotificationChannel("offers",en?"New offers":"Promo baru",NotificationManager.IMPORTANCE_DEFAULT));
+            nm.createNotificationChannel(new NotificationChannel("offers",prefs(ctx).getBoolean("en",false)?"New offers":"Promo baru",NotificationManager.IMPORTANCE_DEFAULT));
             b=new Notification.Builder(ctx,"offers");
         }else b=new Notification.Builder(ctx);
-        nm.notify(42,b.setSmallIcon(ctx.getResources().getIdentifier("notice","drawable",ctx.getPackageName()))
-            .setContentTitle("Gratisin").setContentText(n+(en?" new offers to explore":" promo gratis baru"))
-            .setAutoCancel(true).setContentIntent(PendingIntent.getActivity(ctx,0,new Intent(ctx,MainActivity.class),PendingIntent.FLAG_IMMUTABLE)).build());
+        try{
+            nm.notify(id,b.setSmallIcon(ctx.getResources().getIdentifier("notice","drawable",ctx.getPackageName()))
+                .setContentTitle("Gratisin").setContentText(text).setAutoCancel(true)
+                .setContentIntent(PendingIntent.getActivity(ctx,0,new Intent(ctx,MainActivity.class),PendingIntent.FLAG_IMMUTABLE)).build());
+            return true;
+        }catch(SecurityException e){return false;}
     }
     private volatile JobParameters active;
     @Override public boolean onStartJob(JobParameters params){

@@ -1,107 +1,137 @@
 package id.freegames.app;
 
 import android.app.Activity;
-import android.os.Bundle;
 import android.content.Intent;
+import android.content.SharedPreferences;
+import android.graphics.Color;
 import android.net.Uri;
+import android.os.*;
+import android.provider.Settings;
+import android.view.HapticFeedbackConstants;
 import android.webkit.*;
-import android.widget.Toast;
 import java.io.*;
-
+import java.util.*;
 
 public class MainActivity extends Activity {
-    private WebView web;
     private static final String HOME = "https://freegames.invalid/";
+    private static final String NOTIFY = "android.permission.POST_NOTIFICATIONS";
+    /** Path in the page, then type and asset name. */
+    private static final Map<String, String[]> FILES = new HashMap<>();
+    static {
+        FILES.put("", new String[]{"text/html", "index.html"});
+        FILES.put("app.js", new String[]{"text/javascript", "app.js"});
+        FILES.put("text.js", new String[]{"text/javascript", "text.js"});
+        for (String f : new String[]{"Ubuntu.ttf", "Inter.ttf", "Cousine.ttf"}) FILES.put(f, new String[]{"font/ttf", f});
+        for (String f : new String[]{"UFL.txt", "Inter-OFL.txt", "Cousine-OFL.txt"}) FILES.put(f, new String[]{"text/plain", f});
+    }
+    private WebView web;
+
     @Override public void onCreate(Bundle state) {
         super.onCreate(state);
+        int bg = Catalog.prefs(this).getInt("bg", 0xff17191c);
+        Theme.bars(this, bg);
         web = new WebView(this);
-        web.setBackgroundColor(0xff101416);
+        web.setBackgroundColor(bg);
         WebSettings prefs = web.getSettings();
         prefs.setJavaScriptEnabled(true);
         prefs.setDomStorageEnabled(true);
         prefs.setAllowFileAccess(false);
         prefs.setAllowContentAccess(false);
-        web.addJavascriptInterface(new Options(),"Android");
+        web.addJavascriptInterface(new Bridge(), "Android");
         web.setWebViewClient(new WebViewClient() {
             @Override public WebResourceResponse shouldInterceptRequest(WebView view, WebResourceRequest req) {
-                String url = req.getUrl().toString();
+                Uri uri = req.getUrl();
+                String url = uri.toString();
                 try {
-                    if (url.equals(HOME))
-                        return new WebResourceResponse("text/html","UTF-8",getAssets().open("index.html"));
-                    if(url.equals(HOME+"ubuntu.ttf"))
-                        return new WebResourceResponse("font/ttf",null,getAssets().open("Ubuntu.ttf"));
-                    if(url.equals(HOME+"license"))
-                        return new WebResourceResponse("text/plain","UTF-8",getAssets().open("UFL.txt"));
-                    if(url.equals(HOME+"feed"))
-                        return new WebResourceResponse("application/json","UTF-8",new ByteArrayInputStream(Catalog.load(getApplicationContext(),false).getBytes("UTF-8")));
-                    String host=req.getUrl().getHost();
-                    if(url.startsWith("https://www.gamerpower.com/offers/")||
-                       url.startsWith("https://lh3.googleusercontent.com/")||
-                       ("https".equals(req.getUrl().getScheme())&&host!=null&&host.endsWith(".mzstatic.com"))) return null;
-                } catch(Exception ignored) {}
-                return new WebResourceResponse("text/plain","UTF-8",null);
+                    if (url.startsWith(HOME)) return local(uri);
+                    String host = uri.getHost();
+                    if (url.startsWith("https://www.gamerpower.com/offers/") ||
+                        url.startsWith("https://lh3.googleusercontent.com/") ||
+                        ("https".equals(uri.getScheme()) && host != null && host.endsWith(".mzstatic.com"))) return null;
+                } catch (Exception ignored) {}
+                return new WebResourceResponse("text/plain", "UTF-8", null);
             }
-            @Override public boolean shouldOverrideUrlLoading(WebView v,String url) {
-                if(url.equals("https://github.com/enggarhakim/freegames")||
-                   url.equals("https://itunes.apple.com/")||url.equals("https://www.exchangerate-api.com")||url.equals("mailto:enggar.hakim@gmail.com")||url.startsWith("https://www.gamerpower.com/")||
-                   url.startsWith("https://play.google.com/store/apps/details?")||url.startsWith("https://apps.apple.com/id/app/id")||
-                   url.equals("https://www.app-sales.net/nowfree/")||url.equals("https://www.cheapcharts.com/us/itunes/apps/currently-free")) {
-                    try {startActivity(new Intent(url.startsWith("mailto:")?Intent.ACTION_SENDTO:Intent.ACTION_VIEW,Uri.parse(url)));}
-                    catch(android.content.ActivityNotFoundException e) {
-                        Toast.makeText(MainActivity.this,"Aplikasi tidak tersedia",Toast.LENGTH_SHORT).show();
-                    }
-                }
+            @Override public boolean shouldOverrideUrlLoading(WebView v, String url) {
+                Links.open(MainActivity.this, url);
                 return true;
             }
         });
         setContentView(web);
         web.loadUrl(HOME);
     }
-    public class Options {
-        @JavascriptInterface public String version(){
-            try{return getPackageManager().getPackageInfo(getPackageName(),0).versionName;}
-            catch(Exception ignored){return "";}
+
+    /** Runs on a WebView worker thread, so network calls are fine here. */
+    private WebResourceResponse local(Uri uri) throws Exception {
+        String path = uri.getPath() == null ? "" : uri.getPath().substring(1);
+        String[] file = FILES.get(path);
+        if (file != null) return new WebResourceResponse(file[0], file[0].startsWith("font") ? null : "UTF-8", getAssets().open(file[1]));
+        String body;
+        if (path.equals("feed")) body = Catalog.load(getApplicationContext(), false);
+        else if (path.equals("translate")) body = Remote.translate(getApplicationContext(), uri.getQueryParameter("q"), "en".equals(uri.getQueryParameter("from")) ? "en" : "Autodetect");
+        else if (path.equals("report")) body = Remote.report(uri.getQueryParameter("q"));
+        else throw new FileNotFoundException(path);
+        return new WebResourceResponse("text/plain", "UTF-8", new ByteArrayInputStream(body.getBytes("UTF-8")));
+    }
+
+    public class Bridge {
+        @JavascriptInterface public String version() {
+            try { return getPackageManager().getPackageInfo(getPackageName(), 0).versionName; }
+            catch (Exception ignored) { return ""; }
         }
-        @JavascriptInterface public boolean night(){
-            return (getResources().getConfiguration().uiMode & android.content.res.Configuration.UI_MODE_NIGHT_MASK)==android.content.res.Configuration.UI_MODE_NIGHT_YES;
+        @JavascriptInterface public String device() {
+            return "Android " + Build.VERSION.RELEASE + " · " + Build.MANUFACTURER + " " + Build.MODEL;
         }
-        @JavascriptInterface public void bars(String mode){
-            runOnUiThread(()->{
-                boolean light="light".equals(mode);
-                int bg=light?0xfff6fbf5:"amoled".equals(mode)?0xff000000:0xff101512;
-                getWindow().setStatusBarColor(bg);
-                getWindow().setNavigationBarColor(light&&android.os.Build.VERSION.SDK_INT<26?0xff18221e:bg);
-                int flags=light?android.view.View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR:0;
-                if(light&&android.os.Build.VERSION.SDK_INT>=26)flags|=android.view.View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR;
-                getWindow().getDecorView().setSystemUiVisibility(flags);
-                web.setBackgroundColor(bg);
+        @JavascriptInterface public boolean night() {
+            return (getResources().getConfiguration().uiMode & android.content.res.Configuration.UI_MODE_NIGHT_MASK) == android.content.res.Configuration.UI_MODE_NIGHT_YES;
+        }
+        @JavascriptInterface public void colors(String bg, String accent) {
+            int back = Color.parseColor(bg);
+            Catalog.prefs(MainActivity.this).edit().putInt("bg", back).putInt("accent", Color.parseColor(accent)).apply();
+            runOnUiThread(() -> { Theme.bars(MainActivity.this, back); web.setBackgroundColor(back); });
+        }
+        @JavascriptInterface public void language(boolean en) { Catalog.prefs(MainActivity.this).edit().putBoolean("en", en).apply(); }
+        @JavascriptInterface public void buzz() { runOnUiThread(() -> web.performHapticFeedback(HapticFeedbackConstants.LONG_PRESS)); }
+        @JavascriptInterface public void open(String url) { runOnUiThread(() -> Links.open(MainActivity.this, url)); }
+        @JavascriptInterface public void share(String text) {
+            runOnUiThread(() -> startActivity(Intent.createChooser(new Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, text), null)));
+        }
+        @JavascriptInterface public boolean enabled() { return Catalog.enabled(MainActivity.this); }
+        @JavascriptInterface public void toggle(boolean on) { runOnUiThread(() -> { if (!on || granted(55)) update(on); }); }
+        @JavascriptInterface public void test() { runOnUiThread(() -> { if (granted(56)) tested(); }); }
+        /** True when Android already leaves Gratisin out of battery optimisation. */
+        @JavascriptInterface public boolean unrestricted() {
+            return ((PowerManager) getSystemService(POWER_SERVICE)).isIgnoringBatteryOptimizations(getPackageName());
+        }
+        @JavascriptInterface public void battery() {
+            runOnUiThread(() -> {
+                Uri me = Uri.parse("package:" + getPackageName());
+                if (unrestricted() || !Links.start(MainActivity.this, new Intent(Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS, me)))
+                    Links.start(MainActivity.this, new Intent(Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS));
             });
         }
-        @JavascriptInterface public boolean enabled(){return Catalog.enabled(MainActivity.this);}
-        @JavascriptInterface public void language(boolean en){Catalog.prefs(MainActivity.this).edit().putBoolean("en",en).apply();}
-        @JavascriptInterface public void toggle(boolean on){
-            runOnUiThread(()->{
-                if(on&&android.os.Build.VERSION.SDK_INT>=33&&checkSelfPermission("android.permission.POST_NOTIFICATIONS")!=0){
-                    requestPermissions(new String[]{"android.permission.POST_NOTIFICATIONS"},55);
-                }else update(on);
-            });
-        }
     }
-    private void update(boolean on){
-        Catalog.toggle(this,on);
-        web.evaluateJavascript("syncNotice("+on+")",null);
+    private boolean granted(int code) {
+        if (Build.VERSION.SDK_INT < 33 || checkSelfPermission(NOTIFY) == 0) return true;
+        requestPermissions(new String[]{NOTIFY}, code);
+        return false;
     }
-    @Override public void onRequestPermissionsResult(int code,String[] permissions,int[] results){
-        super.onRequestPermissionsResult(code,permissions,results);
-        if(code==55) update(true);
+    private void update(boolean on) {
+        Catalog.toggle(this, on);
+        web.evaluateJavascript("syncNotice(" + on + ")", null);
     }
-    @Override protected void onResume(){
+    private void tested() { web.evaluateJavascript("testResult(" + Catalog.test(this) + ")", null); }
+    @Override public void onRequestPermissionsResult(int code, String[] permissions, int[] results) {
+        super.onRequestPermissionsResult(code, permissions, results);
+        if (code == 55) update(true);
+        if (code == 56) tested();
+    }
+    @Override protected void onResume() {
         super.onResume();
-        if(web!=null)web.evaluateJavascript("window.syncNotice && syncNotice(false); window.applyTheme && applyTheme()",null);
+        if (web != null) web.evaluateJavascript("window.resumed && resumed()", null);
     }
     @Override public void onBackPressed() {
         web.evaluateJavascript("window.goBack && goBack()", result -> {
-            if(!"true".equals(result)) finish();
+            if (!"true".equals(result)) finish();
         });
     }
 }
