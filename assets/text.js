@@ -1,5 +1,10 @@
 // Longer texts. Each pair is [Indonesia, English].
 const RELEASES=[
+ ['3.3',[
+  ['Data promo sekarang dikumpulkan otomatis di GitHub tiap setengah jam. Kalau sebuah sumber berubah, perbaikannya langsung sampai tanpa memasang versi baru.','Offers are now gathered automatically on GitHub every half hour. When a source changes, the fix arrives without a new version.'],
+  ['Promo Epic Games diambil langsung dari tokonya, termasuk yang segera gratis.','Epic Games offers come straight from the store, including the ones that are free soon.'],
+  ['Promo Android dan iOS untuk sementara diambil dari GamerPower.','For now, Android and iOS offers come from GamerPower.'],
+  ['Kalau server data tidak bisa dihubungi, aplikasi mengambil langsung dari GamerPower.','If the data server is unreachable, the app reads GamerPower directly.']]],
  ['3.2',[
   ['Pembaruan aplikasi. Gratisin mengecek versi baru di GitHub dan bisa langsung mengunduh serta memasangnya.','App updates. Gratisin checks GitHub for new versions and can download and install them.'],
   ['Status tiap sumber data di Pengaturan: tersambung atau tidak, dan kapan terakhir sinkron.','Status of each data source in Settings: whether it is connected and when it last synced.'],
@@ -42,7 +47,7 @@ const RELEASES=[
 const PRIVACY=[
  [['Ringkasnya','In short'],['Gratisin tidak meminta akun, tidak memasang iklan, dan tidak memakai pelacak atau analitik.','Gratisin has no accounts, no ads, and no trackers or analytics.']],
  [['Data di ponsel','Data on your phone'],['Pengaturan, daftar promo terakhir, hasil terjemahan, dan cookie dari browser internal disimpan di ponsel. Semuanya terhapus kalau kamu menghapus data aplikasi lewat pengaturan Android atau mencopot aplikasi.','Settings, the last offer list, translations, and cookies from the built-in browser stay on your phone. Clearing the app data in Android settings or uninstalling removes them.']],
- [['Layanan yang dihubungi','Services contacted'],['Untuk memuat promo, aplikasi menghubungi GamerPower, AppSales, CheapCharts, Apple, dan ExchangeRate-API. Gambar dimuat dari GamerPower, Google, dan Apple. Pembaruan aplikasi dicek dan diunduh dari GitHub. Seperti situs web pada umumnya, layanan itu dapat melihat alamat IP kamu.','To load offers, the app contacts GamerPower, AppSales, CheapCharts, Apple, and ExchangeRate-API. Images come from GamerPower, Google, and Apple. App updates are checked and downloaded from GitHub. Like any website, these services can see your IP address.']],
+ [['Layanan yang dihubungi','Services contacted'],['Daftar promo dan pembaruan aplikasi diunduh dari GitHub. Kalau GitHub tidak bisa dihubungi, aplikasi membaca GamerPower dan ExchangeRate-API langsung. Gambar dimuat dari GamerPower, Epic Games, Google, dan Apple. Seperti situs web pada umumnya, layanan itu dapat melihat alamat IP kamu.','The offer list and app updates are downloaded from GitHub. If GitHub is unreachable, the app reads GamerPower and ExchangeRate-API directly. Images come from GamerPower, Epic Games, Google, and Apple. Like any website, these services can see your IP address.']],
  [['Terjemahan','Translation'],['Kalau bahasa aplikasi Indonesia, teks deskripsi promo yang kamu buka dikirim ke Google lewat Google Apps Script milik pengembang, atau ke MyMemory. Yang dikirim hanya teks promo.','When the app is in Indonesian, the text of offers you open is sent to Google through the developer’s Google Apps Script, or to MyMemory. Only the offer text is sent.']],
  [['Laporan masalah','Problem reports'],['Isi formulir, versi aplikasi, versi Android, model ponsel, dan alamat email yang kamu isi dikirim ke email pengembang lewat Google Apps Script. Kalau cara itu gagal, laporan disiapkan di aplikasi email kamu. Data ini hanya dipakai untuk menangani laporan. Jangan menulis kata sandi.','The form text, app version, Android version, phone model, and any email address you enter are sent to the developer’s email through Google Apps Script. If that fails, the report is prepared in your own email app. This data is used only to handle the report. Leave out passwords.']],
  [['Browser internal','Built-in browser'],['Halaman toko dan giveaway mengikuti kebijakan privasi masing-masing. Gratisin tidak membaca isi halaman atau data login kamu di sana.','Store and giveaway pages follow their own privacy policies. Gratisin does not read those pages or your sign-in details.']],
@@ -52,10 +57,9 @@ const PRIVACY=[
 const ABOUT=[
  [['Terinspirasi dari','Inspired by'],[['get_games','https://github.com/mzsdev1/get_games','Muhammed Zeyd Satılmış · MIT']]],
  [['Sumber data','Data sources'],[
-  ['GamerPower','https://www.gamerpower.com/',['Game dan DLC','Games and DLC']],
-  ['AppSales','https://www.app-sales.net/nowfree/','Google Play'],
-  ['CheapCharts','https://www.cheapcharts.com/us/itunes/apps/currently-free','App Store'],
-  ['Apple Lookup','https://itunes.apple.com/',['Harga App Store Indonesia','App Store Indonesia prices']],
+  ['GamerPower','https://www.gamerpower.com/',['Game, DLC, Android, dan iOS','Games, DLC, Android, and iOS']],
+  ['Epic Games Store','https://store.epicgames.com/free-games',['Game gratis mingguan','Weekly free games']],
+  ['LootScraper','https://github.com/eikowagenknecht/lootscraper',['Cadangan kalau GamerPower bermasalah','Backup when GamerPower has problems']],
   ['Rates By Exchange Rate API','https://www.exchangerate-api.com',['Kurs dolar ke rupiah','US dollar to rupiah rate']],
   ['MyMemory','https://mymemory.translated.net/',['Terjemahan','Translation']]]],
  [['Font','Fonts'],[

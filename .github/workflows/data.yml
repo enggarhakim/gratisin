@@ -1,0 +1,41 @@
+name: Data promo
+on:
+  schedule:
+    - cron: '13,43 * * * *'
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: [tools/**, examples/**, src/lib.rs, .github/workflows/data.yml]
+permissions:
+  contents: write
+concurrency:
+  group: data
+jobs:
+  collect:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - name: Kumpulkan
+        env:
+          ALERTS: '1'
+        run: |
+          mkdir -p "$RUNNER_TEMP/data"
+          if git fetch --depth 1 origin data; then
+            git --work-tree="$RUNNER_TEMP/data" checkout FETCH_HEAD -- .
+            git reset -q
+          fi
+          cargo build --locked --release --example process
+          python3 tools/collect.py "$RUNNER_TEMP/data"
+      - name: Terbitkan
+        env:
+          TOKEN: ${{ github.token }}
+        run: |
+          cd "$RUNNER_TEMP/data"
+          rm -rf .git
+          git init -q -b data
+          git add feed.json state.json
+          git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -q -m "Data promo $(date -u +%FT%H:%MZ)"
+          git push -q --force "https://x-access-token:$TOKEN@github.com/$GITHUB_REPOSITORY" data

@@ -59,31 +59,7 @@ public class Catalog extends JobService {
             p.edit().putString("status",all.put(source,s).toString()).apply();
         }catch(JSONException ignored){}}
     }
-    private static String fetch(int i,SharedPreferences p) throws Exception {
-        if(i==0) return resolve(p,process(0,Remote.get("https://www.gamerpower.com/api/giveaways")));
-        if(i==1) return process(1,Remote.get("https://www.app-sales.net/nowfree/"));
-        String page,ids;
-        try{
-            page=Remote.get("https://www.cheapcharts.com/us/itunes/apps/currently-free");
-            ids=process(2,page);
-            if(ids==null) throw new IOException();
-            mark(p,"CheapCharts",ids);
-        }catch(Exception e){mark(p,"CheapCharts",null);throw e;}
-        JSONArray apps;
-        try{
-            apps=new JSONArray(process(3,Remote.get("https://itunes.apple.com/lookup?id="+ids+"&country=id")));
-            mark(p,"Apple",apps.toString());
-        }catch(Exception e){mark(p,"Apple",null);throw e;}
-        JSONObject prices=new JSONObject(process(5,page));
-        for(int j=0;j<apps.length();j++){
-            JSONObject app=apps.getJSONObject(j);
-            String key=app.getString("id").substring(4);
-            if(prices.has(key)) app.put("worth",prices.getString(key));
-        }
-        return apps.toString();
-    }
     private static final Object STATUS=new Object();
-    static final String[] names={"GamerPower","Google Play","App Store"};
     private static JSONObject exchange(SharedPreferences p) throws Exception {
         long now=System.currentTimeMillis();
         String previous=p.getString("fx","{}");
@@ -102,49 +78,57 @@ public class Catalog extends JobService {
             return new JSONObject(previous);
         }
     }
-    static synchronized String load(Context ctx,boolean notify) throws Exception {
-        ExecutorService pool=Executors.newFixedThreadPool(4);
-        SharedPreferences settings=prefs(ctx);
-        Future<JSONObject> rateTask=pool.submit(()->exchange(settings));
-        List<Future<String>> tasks=new ArrayList<>();
-        for(int i=0;i<3;i++){
-            final int index=i;
-            tasks.add(pool.submit(()->fetch(index,settings)));
-        }
+    /** The list gathered on GitHub, unless it cannot be read or has stopped updating. */
+    private static JSONObject central(SharedPreferences p) throws Exception {
+        long now=System.currentTimeMillis();
+        JSONObject feed=new JSONObject(Remote.get(Config.FEED+"?t="+now/300000));
+        long made=feed.getLong("generated");
+        if(feed.getInt("v")!=1||feed.getJSONArray("items").length()==0||now-made>21600000L) throw new IOException("Feed is old");
+        feed.getJSONObject("status").put("Server",new JSONObject().put("ok",true).put("tried",now).put("synced",made).put("changed",made));
+        p.edit().putString("central",feed.toString()).apply();
+        return feed;
+    }
+    /** Straight from GamerPower, for when the gathered list is unavailable. */
+    private static JSONObject direct(SharedPreferences p) throws Exception {
+        ExecutorService pool=Executors.newFixedThreadPool(2);
+        Future<JSONObject> rate=pool.submit(()->exchange(p));
+        Future<String> offers=pool.submit(()->resolve(p,process(0,Remote.get("https://www.gamerpower.com/api/giveaways"))));
         pool.shutdown();
-        JSONArray groups=new JSONArray(), failed=new JSONArray();
-        SharedPreferences p=prefs(ctx);
-        String today=new java.text.SimpleDateFormat("yyyy-MM-dd",Locale.US).format(new Date());
-        long deadline=SystemClock.elapsedRealtime()+48000;
-        for(int i=0;i<3;i++){
-            String key="source"+i;
-            JSONArray list;
-            try{
-                String text=tasks.get(i).get(Math.max(1,deadline-SystemClock.elapsedRealtime()),TimeUnit.MILLISECONDS);
-                if(text==null) throw new IOException();
-                list=new JSONArray(text);
-                p.edit().putString(key,text).putLong("time"+i,System.currentTimeMillis()).apply();
-                if(i<2) mark(p,i==0?"GamerPower":"AppSales",text);
-            }catch(Exception e){
-                failed.put(names[i]);
-                if(i<2) mark(p,i==0?"GamerPower":"AppSales",null);
-                list=new JSONArray(p.getString(key,"[]"));
-            }
-            JSONArray valid=new JSONArray();
-            for(int j=0;j<list.length();j++){
-                JSONObject offer=list.getJSONObject(j);
-                String end=offer.optString("end_date","");
-                if(end.matches("[0-9]{4}-[0-9]{2}-[0-9]{2}.*")&&end.substring(0,10).compareTo(today)<0)continue;
-                if(i==0&&("VR".equals(offer.optString("platforms"))||"Other".equals(offer.optString("type"))))continue;
-                valid.put(offer);
-            }
-            groups.put(valid);
+        JSONArray failed=new JSONArray();
+        String text;
+        try{
+            text=offers.get(48,TimeUnit.SECONDS);
+            p.edit().putString("source0",text).apply();
+            mark(p,"GamerPower",text);
+        }catch(Exception e){
+            failed.put("GamerPower");
+            mark(p,"GamerPower",null);
+            text=p.getString("source0","[]");
         }
         JSONObject fx;
-        try{fx=rateTask.get(2500,TimeUnit.MILLISECONDS);}
+        try{fx=rate.get(2500,TimeUnit.MILLISECONDS);}
         catch(Exception e){fx=new JSONObject(p.getString("fx","{}"));}
         pool.shutdownNow();
-        JSONArray items=new JSONArray(process(4,groups.toString()));
+        mark(p,"Server",null);
+        JSONObject status=new JSONObject(p.getString("status","{}"));
+        for(String old:new String[]{"AppSales","CheapCharts","Apple"}) status.remove(old);
+        // Nothing fresh at all: the last gathered list is more complete than the last direct one.
+        String saved=p.getString("central",null);
+        if(failed.length()>0&&saved!=null) return new JSONObject(saved).put("status",status).put("failed",failed);
+        JSONObject times=new JSONObject();
+        if(status.getJSONObject("GamerPower").has("synced")) times.put("GamerPower",status.getJSONObject("GamerPower").getLong("synced"));
+        return new JSONObject().put("items",new JSONArray(process(4,"["+text+"]"))).put("times",times).put("status",status).put("fx",fx).put("failed",failed);
+    }
+    static synchronized String load(Context ctx,boolean notify) throws Exception {
+        SharedPreferences p=prefs(ctx);
+        JSONObject feed;
+        try{feed=central(p);}
+        catch(Exception e){
+            android.util.Log.w("Gratisin","Feed unavailable: "+e);
+            feed=direct(p);
+        }
+        JSONArray items=feed.getJSONArray("items");
+        boolean failed=feed.getJSONArray("failed").length()>0;
         Set<String> before=p.getStringSet("products",null);
         Set<String> current=new HashSet<>();
         int total=0;
@@ -152,14 +136,11 @@ public class Catalog extends JobService {
             String id=items.getJSONObject(j).getString("key");
             if(current.add(id)&&before!=null&&!before.contains(id))total++;
         }
-        if(failed.length()>0&&before!=null)current.addAll(before);
-        if(items.length()>0||failed.length()==0)p.edit().putStringSet("products",current).apply();
-        if(notify&&total>0&&enabled(ctx)){
+        if(failed&&before!=null)current.addAll(before);
+        if(items.length()>0)p.edit().putStringSet("products",current).apply();
+        if(notify&&total>0&&enabled(ctx))
             post(ctx,42,total+(prefs(ctx).getBoolean("en",false)?" new offers to explore":" promo gratis baru"));
-        }
-        JSONObject times=new JSONObject();
-        for(int i=0;i<3;i++)times.put(names[i],p.getLong("time"+i,0));
-        return new JSONObject().put("times",times).put("status",new JSONObject(p.getString("status","{}"))).put("items",items).put("fx",fx).put("failed",failed).toString();
+        return feed.toString();
     }
     static boolean allowed(Context ctx){
         if(Build.VERSION.SDK_INT>=33&&ctx.checkSelfPermission("android.permission.POST_NOTIFICATIONS")!=0)return false;

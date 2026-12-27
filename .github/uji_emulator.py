@@ -109,11 +109,10 @@ try:
     scroll()
     wait(r'Sudah versi terbaru')
     scroll()
-    wait(r'^Tersambung$')
+    wait(r'Tersambung$')
     shot('9-sumber')
     print('--- SUMBER\n' + '\n'.join(texts()))
-    if 'Belum dicek' in texts():
-        sys.exit('Ada sumber yang tidak pernah dicek')
+    print('--- JALUR', 'langsung' if 'Feed unavailable' in adb('logcat', '-d') else 'server')
     if len(sys.argv) > 2:
         # Versi buatan yang lebih tua harus menemukan rilis terbaru dan sampai ke layar pemasangan Android.
         adb('uninstall', APP)

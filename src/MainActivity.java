@@ -46,6 +46,7 @@ public class MainActivity extends Activity {
                     if (url.startsWith(HOME)) return local(uri);
                     String host = uri.getHost();
                     if (url.startsWith("https://www.gamerpower.com/offers/") ||
+                        url.startsWith("https://cdn1.epicgames.com/") ||
                         url.startsWith("https://lh3.googleusercontent.com/") ||
                         ("https".equals(uri.getScheme()) && host != null && host.endsWith(".mzstatic.com"))) return null;
                 } catch (Exception ignored) {}

@@ -140,6 +140,9 @@ fn store_of(url: &str) -> Option<&'static str> {
         ("xbox.com", "Xbox"),
         ("playstation.com", "PlayStation"),
         ("nintendo.com", "Nintendo"),
+        ("play.google.com", "Android"),
+        ("apps.apple.com", "iOS"),
+        ("itunes.apple.com", "iOS"),
     ]
     .into_iter()
     .find(|(domain, _)| {
@@ -259,11 +262,18 @@ fn merge(s: &str) -> Option<Value> {
                     result.len() - 1
                 });
             by_title.insert(key, idx);
-            if same_url.is_none() {
+            // Two sources can list the same offer in the same store: keep the first.
+            let store = json!(item["link"].as_str().and_then(store_of));
+            let listed = !store.is_null()
+                && result[idx]["offers"]
+                    .as_array()?
+                    .iter()
+                    .any(|o| o["store"] == store);
+            if same_url.is_none() && !listed {
                 by_url.insert(url.to_owned(), idx);
                 let mut offer = item.clone();
                 offer["tags"] = json!(tags(item));
-                offer["store"] = json!(item["link"].as_str().and_then(store_of));
+                offer["store"] = store;
                 result[idx]["offers"].as_array_mut()?.push(offer);
             }
         }
@@ -420,6 +430,15 @@ mod tests {
         assert_eq!(tag("PC", "https://www.gog.com/x"), ["GOG"]);
         assert_eq!(tags(&json!({"platforms":"PC, Steam"})), ["Steam"]);
         assert_eq!(tags(&json!({"platforms":"Google Play"})), ["Android"]);
+    }
+    #[test]
+    fn same_offer_from_two_sources() {
+        let a = json!({"id":"gp-1","title":"Beat (Epic Games) Giveaway","type":"Game","platforms":"PC, Epic Games Store","open_giveaway_url":"u1","link":"https://store.epicgames.com/en-US/p/beat-1"});
+        let b = json!({"id":"epic-2","title":"BEAT","type":"Game","platforms":"PC, Epic Games Store","open_giveaway_url":"u2","link":"https://store.epicgames.com/p/beat-1"});
+        let v = merge(&json!([[a], [b]]).to_string()).unwrap();
+        assert_eq!(v.as_array().unwrap().len(), 1);
+        assert_eq!(v[0]["offers"].as_array().unwrap().len(), 1);
+        assert_eq!(v[0]["offers"][0]["id"], "gp-1");
     }
     #[test]
     fn lookalike_hosts_are_not_stores() {
