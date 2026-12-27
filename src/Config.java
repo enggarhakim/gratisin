@@ -7,7 +7,6 @@ final class Config {
     static final String FEED = "https://raw.githubusercontent.com/enggarhakim/%s/data/feed.json";
     static final String RELEASE = "https://api.github.com/repos/enggarhakim/%s/releases/latest";
     static final String REPO = "https://github.com/enggarhakim/%s";
-    /** Repository names, newest first. The old one keeps the app working until the repository is renamed. */
-    static final String[] NAMES = {"gratisin", "freegames"};
+    static final String[] NAMES = {"gratisin"};
     private Config() {}
 }

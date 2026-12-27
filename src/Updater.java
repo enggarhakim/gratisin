@@ -40,7 +40,8 @@ public final class Updater extends BroadcastReceiver {
 
     static JSONObject check(Context c) throws Exception {
         JSONObject release = new JSONObject(Remote.project(Config.RELEASE));
-        String version = release.getString("tag_name").replaceFirst("^v", "").replaceFirst("^(\\d+\\.\\d+)\\.0$", "$1");
+        String tag = release.getString("tag_name");
+        String version = tag.replaceFirst("^v", "").replaceFirst("^(\\d+\\.\\d+)\\.0$", "$1");
         JSONObject out = new JSONObject().put("version", version).put("newer", false);
         for (String name : Config.NAMES) {
             String repo = String.format(Config.REPO, name);
@@ -50,7 +51,8 @@ public final class Updater extends BroadcastReceiver {
         for (int i = 0; i < assets.length(); i++) {
             JSONObject file = assets.getJSONObject(i);
             String url = file.getString("browser_download_url");
-            if (ours(url) && url.endsWith(".apk"))
+            if (ours(url) && url.endsWith(".apk") && out.has("repo")
+                    && url.startsWith(out.getString("repo") + "/releases/download/" + tag + "/"))
                 return out.put("url", url).put("digest", file.optString("digest")).put("newer", later(version, installed(c)));
         }
         return out;
@@ -76,6 +78,8 @@ public final class Updater extends BroadcastReceiver {
             int id = -1;
             try {
                 if (!ours(url)) throw new IOException("Unexpected address");
+                if (digest == null || !digest.matches("sha256:[0-9a-f]{64}"))
+                    throw new IOException("Missing or invalid APK checksum");
                 PackageInstaller.SessionParams params = new PackageInstaller.SessionParams(PackageInstaller.SessionParams.MODE_FULL_INSTALL);
                 params.setAppPackageName(c.getPackageName());
                 id = installer.createSession(params);
@@ -97,7 +101,7 @@ public final class Updater extends BroadcastReceiver {
                     } finally { http.disconnect(); }
                     StringBuilder hex = new StringBuilder("sha256:");
                     for (byte b : sha.digest()) hex.append(String.format("%02x", b));
-                    if (!digest.isEmpty() && !digest.equals(hex.toString())) throw new IOException("Damaged download");
+                    if (!digest.equals(hex.toString())) throw new IOException("Damaged download");
                     report("confirm", 0);
                     session.commit(PendingIntent.getBroadcast(c, 44, new Intent(c, Updater.class),
                         PendingIntent.FLAG_UPDATE_CURRENT | (Build.VERSION.SDK_INT >= 31 ? PendingIntent.FLAG_MUTABLE : 0)).getIntentSender());
