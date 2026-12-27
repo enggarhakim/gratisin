@@ -299,6 +299,14 @@ function detail(g){
  $('back').onclick=goBack;show('details')
 }
 function goBack(){if(page==='feed')return false;show('feed');return true}
+// A full or blocked storage must not turn a successful refresh into a failure.
+function save(){
+ try{
+ localStorage.groups21=JSON.stringify(games);
+ localStorage.times23=JSON.stringify(stamps);
+ localStorage.fx21=JSON.stringify(fx)
+ }catch(e){}
+}
 async function load(){
  if(busy)return;
  busy=true;render();
@@ -307,8 +315,8 @@ async function load(){
  if(!res.ok)throw Error();
  const data=await res.json();
  if(!Array.isArray(data.items))throw Error();
- games=data.items;failed=data.failed;stamps=data.times||stamps;localStorage.times23=JSON.stringify(stamps);if(data.fx&&data.fx.idr){fx=data.fx;localStorage.fx21=JSON.stringify(fx)}
- localStorage.groups21=JSON.stringify(games);
+ games=data.items;failed=data.failed;stamps=data.times||stamps;if(data.fx&&data.fx.idr)fx=data.fx;
+ save();
  }catch(e){failed=['GamerPower','Google Play','App Store']}
  busy=false;render()
 }
