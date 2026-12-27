@@ -4,3 +4,7 @@ build/
 *.jks
 *.keystore
 local.properties
+target/
+assets/Ubuntu.ttf
+assets/UFL.txt
+check.sh
