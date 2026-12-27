@@ -71,7 +71,17 @@ footer a{display:inline-block;margin:5px}pre{white-space:pre-wrap;overflow-wrap:
 .prices s{color:var(--muted);font-size:13px}.prices strong{font-size:15px;color:var(--green)}
 .prices em{font-size:11px;font-style:normal;background:var(--pill);color:var(--green);padding:3px 7px;border-radius:7px}
 .fx{font-size:12px;color:var(--muted);margin:0 0 14px;line-height:1.5}.fx a{color:var(--green);text-decoration:underline}
-#stores{width:100%;max-width:100%;padding:11px 14px;border-radius:14px;font-size:15px}
+#stores{scroll-padding-inline:18px;margin:0 -18px 10px;padding:0 18px 4px;overflow-x:auto;overscroll-behavior-x:contain}
+#stores button{flex-shrink:0;min-height:42px;font-size:14px}
+.sorts{justify-content:space-between;gap:6px;flex-wrap:wrap;margin-bottom:10px}
+.sortBox{display:flex;align-items:center;gap:6px;padding-left:12px;background:var(--card);border-radius:22px;max-width:100%}
+.sortBox svg{width:18px;height:18px;color:var(--green)}
+.sortBox select{width:auto;max-width:none;border:0;background:transparent;padding:8px 10px 8px 0;field-sizing:content}
+#mobileKinds{display:flex;border:1px solid var(--line);border-radius:24px;overflow:hidden}
+#mobileKinds button{font:inherit;font-size:14px;padding:9px 15px;min-height:42px}
+#mobileKinds button+button{border-left:1px solid var(--line)}
+#mobileKinds button[aria-pressed=true]{background:var(--pill);color:var(--green);font-weight:700}
+#classState{margin:0 0 12px}
 .offer+.offer{border-top:1px solid var(--line);margin-top:20px;padding-top:20px}.offer h3{color:var(--green)}
 .item .platform{line-height:1.35}.bar{margin:16px 0 12px}.item h3{overflow-wrap:anywhere}
 </style></head><body>
@@ -79,8 +89,11 @@ footer a{display:inline-block;margin:5px}pre{white-space:pre-wrap;overflow-wrap:
 <button id="refresh" class="square"><svg viewBox="0 0 24 24"><path d="M20 10a8 8 0 1 0-1 7M20 4v6h-6"/></svg></button></header>
 <section id="feed">
 <label class="search"><svg viewBox="0 0 24 24"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg><input type="search" id="query"></label>
-<select id="stores" aria-label="Platform"></select>
-<div class="bar"><h2>Giveaways <small id="count"></small></h2></div><div class="sorts"><select id="kind"></select><select id="sort"></select></div>
+<div class="tabs" role="group" id="stores" aria-label="Platform"></div>
+<div class="sorts">
+<div id="mobileKinds" role="group" hidden><button data-kind="App" id="appKind">Aplikasi</button><button data-kind="Game">Game</button></div>
+<label class="sortBox"><svg viewBox="0 0 24 24"><path d="M3 6h18M3 12h12M3 18h6"/></svg><select id="sort"></select></label>
+</div><div class="sub" id="classState" role="status" hidden></div>
 <div class="fx" id="fx"></div><div id="status" role="status"></div><div id="list"></div>
 <footer><span id="source"></span> <a href="https://www.gamerpower.com/">GamerPower ↗</a> <a href="https://www.app-sales.net/nowfree/">AppSales ↗</a> <a href="https://www.cheapcharts.com/us/itunes/apps/currently-free">CheapCharts ↗</a></footer>
 </section>
@@ -90,8 +103,8 @@ footer a{display:inline-block;margin:5px}pre{white-space:pre-wrap;overflow-wrap:
 <label class="row"><b id="langLabel"></b><select id="lang"><option value="id">Indonesia</option><option value="en">English</option></select></label>
 <label class="row"><span><b id="nLabel"></b><br><small id="nHelp"></small></span><input id="notify" type="checkbox" role="switch"></label>
 <div class="row"><div><b id="cLabel"></b><br><a id="contact" href="mailto:enggar.hakim@gmail.com">enggar.hakim@gmail.com ↗</a></div></div></div>
-<footer>Gratisin 2.1 · <button id="license">Ubuntu Font Licence</button></footer><pre hidden id="terms"></pre></section></main>
-<nav><button id="home"><svg viewBox="0 0 24 24"><path d="M3 12h18v9H3zM2 8h20v4H2zM12 8v13M12 8C1 8 6-4 12 8c6-12 11 0 0 0"/></svg>Giveaways</button>
+<footer>Gratisin 2.2 · <button id="license">Ubuntu Font Licence</button></footer><pre hidden id="terms"></pre></section></main>
+<nav><button id="home"><svg viewBox="0 0 24 24"><path d="M3 12h18v9H3zM2 8h20v4H2zM12 8v13M12 8C1 8 6-4 12 8c6-12 11 0 0 0"/></svg><span id="homeLabel">Gratis</span></button>
 <button id="prefs"><svg viewBox="0 0 24 24"><path d="m10 2 4 0 1 3 3-.5 2 3-1 3 3 1v3l-3 1 1 3-3 2-3-1-1 3h-3l-1-3-3 1-2-3 1-3-3-1v-3l3-1-1-3 3-2 2 1z"/><circle cx="12" cy="12" r="3.4"/></svg><span></span></button></nav>
 <script>
 const $=id=>document.getElementById(id),esc=v=>String(v||'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
@@ -106,20 +119,22 @@ function apply(){
  $('theme').innerHTML='<option value="dark">'+t('Gelap','Dark')+'</option><option value="light">'+t('Terang','Light')+'</option>';
  $('theme').value=theme;$('lang').value=lang;
  $('query').placeholder=t('Cari aplikasi dan game…','Search apps and games…');
- $('refresh').ariaLabel=t('Muat ulang','Refresh');$('kind').ariaLabel=t('Jenis giveaway','Giveaway type');
- $('kind').innerHTML=['','Game','Mobile','DLC','Early Access','Other'].map((k,i)=>'<option value="'+k+'">'+[t('Semua jenis','All types'),'Game',t('Aplikasi & game HP','Mobile apps & games'),'DLC','Early Access',t('Lainnya','Other')][i]+'</option>').join('');
+ $('refresh').ariaLabel=t('Muat ulang','Refresh');
+ $('homeLabel').textContent=t('Gratis','Free');
+ $('appKind').textContent=t('Aplikasi','Apps');
+ $('mobileKinds').ariaLabel=t('Kategori toko','Store category');
  $('sort').ariaLabel=t('Urutkan','Sort');
- $('sort').innerHTML=['','az','za','end','value'].map((k,i)=>'<option value="'+k+'">'+[t('Urutkan · Semua','Sort · All'),'A – Z','Z – A',t('Segera berakhir','Ending soon'),t('Harga tertinggi','Highest value')][i]+'</option>').join('');
+ $('sort').innerHTML='<option hidden disabled value="">'+t('Urutkan','Sort')+'</option>'+['az','za','end','value'].map((k,i)=>'<option value="'+k+'">'+['A–Z','Z–A',t('Segera berakhir','Ending soon'),t('Harga tertinggi','Highest price')][i]+'</option>').join('');
  $('sort').value=order;
  $('nLabel').textContent=t('Notifikasi promo','Offer notifications');
  $('cLabel').textContent=t('Kontak email','Contact email');
  if(window.Android)Android.language(lang==='en');
  syncNotice(false);
- $('kind').value=kind;$('source').textContent=t('Data dari','Data from');filters();render()
+ $('source').textContent=t('Data dari','Data from');filters();render()
 }
 const stores=['','PC','Steam','Epic Games Store','Itch.io','GOG','Xbox','PlayStation','Nintendo','Android','iOS','DRM-Free'];
 function platformName(p){
- return ({'Epic Games Store':'Epic Games','Android':'Android / Google Play','iOS':'iOS / App Store','Nintendo':'Nintendo Switch','Itch.io':'itch.io'})[p]||p||t('Semua platform','All platforms')
+ return ({'Epic Games Store':'Epic Games','Android':'Android / Google Play','iOS':'iOS / App Store','Nintendo':'Nintendo Switch','Itch.io':'itch.io'})[p]||p||t('Semua','All')
 }
 function targets(g){
  return [...new Set(g.platforms.split(',').map(v=>{
@@ -133,9 +148,46 @@ function targets(g){
  return stores.find(s=>s.toLowerCase()===p)||v.trim()
  }))]
 }
+const storeMobile=()=>store==='Android'||store==='iOS';
+function markButtons(){
+ for(const b of $('stores').children){
+  const active=b.dataset.store===store;
+  b.classList.toggle('active',active);b.setAttribute('aria-pressed',String(active))
+ }
+ $('mobileKinds').hidden=!storeMobile();
+ for(const b of $('mobileKinds').children)b.setAttribute('aria-pressed',String(b.dataset.kind===kind))
+}
 function filters(){
- $('stores').innerHTML=stores.map(p=>'<option value="'+p+'">'+platformName(p)+'</option>').join('');
- $('stores').value=store
+ const x=$('stores').scrollLeft;
+ $('stores').innerHTML=stores.map(p=>'<button data-store="'+p+'">'+platformName(p)+'</button>').join('');
+ markButtons();$('stores').scrollLeft=x
+}
+// Initial Play metadata verified on 2026-12-27. Only missing or aged categories need a request.
+const seed={"play-air.com.littlebigplay.games.premium.wordsandcards":"Game","play-com.amoledwatchfaces.fitoled":"App","play-com.amoledwatchfaces.progress":"App","play-com.amoledwatchfaces.rugged":"App","play-com.atanusanyal.valentinepremium":"App","play-com.basitce.otsim":"Game","play-com.basitce.threemb":"Game","play-com.bhanu.touchlock":"App","play-com.osheden.friendly":"App","play-com.pdf.reader.editor.viewer.pro":"App","play-com.pixelstar.GrowZombiesVIP":"Game","play-com.watchfacestudio.dadam45":"App","play-com.watchfacestudio.ml2u253":"App","play-com.whitewind.bullethell":"Game","play-com.whitewind.minifighter":"Game","play-com.whitewind.mountain":"Game","play-com.whitewind.runningman":"Game","play-com.whitewind.stairwaytoheaven":"Game","play-pravbeseda.spendcontrol.premium":"App","play-speaker.cleaner.remove.water.eject.fix.sound":"App"};
+const categories=JSON.parse(localStorage.playCategories||'{}');
+const tried=new Set();
+let checking=0;
+function typeOf(g){
+ if(g.platforms!=='Google Play')return g.type;
+ const cached=categories[g.id];
+ if(cached&&Date.now()-cached.time<30*86400000)return cached.type;
+ return Date.now()<Date.UTC(2027,0,26)&&seed[g.id]||'Mobile'
+}
+function resolveCategories(){
+ if(store!=='Android'||page!=='feed'||busy)return;
+ const pending=games.flatMap(x=>x.offers).filter(o=>o.platforms==='Google Play'&&typeOf(o)==='Mobile'&&!tried.has(o.id));
+ while(checking<2&&pending.length){
+  const key=pending.shift().id;
+  tried.add(key);checking++;
+  fetch('/category/'+encodeURIComponent(key.slice(5))).then(r=>r.text()).then(type=>{
+   if(type==='Game'||type==='App'){
+    categories[key]={time:Date.now(),type};
+    localStorage.playCategories=JSON.stringify(categories)
+   }
+  }).catch(()=>{}).finally(()=>{
+   checking--;if(store==='Android'&&page==='feed')render()
+  })
+ }
 }
 function rupiah(value){return 'Rp'+Math.round(value).toLocaleString('id-ID')}
 function dollars(g){
@@ -181,7 +233,7 @@ function render(){
  const items=[];
  for(const group of games){
    const offers=group.offers.filter(active);
-   const matches=offers.filter(g=>(!kind||(kind==='Mobile'?mobile(g)||targets(g).some(p=>p==='Android'||p==='iOS'):g.type===kind))&&(!store||targets(g).includes(store)));
+   const matches=offers.filter(g=>(!store||targets(g).includes(store))&&(!kind||typeOf(g)===kind));
    if(!matches.length||!offers.some(o=>o.title.toLowerCase().includes(q)))continue;
    const first=matches[0];
    items.push({...first,offers:[first,...offers.filter(o=>o!==first)]})
@@ -190,20 +242,24 @@ function render(){
  if(order==='az'||order==='za')items.sort((a,b)=>a.title.localeCompare(b.title,lang)*(order==='az'?1:-1));
  const end=g=>/^202[0-9]-|^20[3-9][0-9]-/.test(g.end_date)?g.end_date:'9999';
  if(order==='end')items.sort((a,b)=>end(a).localeCompare(end(b)));
- $('count').textContent='('+items.length+')';
+ resolveCategories();
+ const missing=store==='Android'&&games.some(group=>group.offers.some(o=>o.platforms==='Google Play'&&typeOf(o)==='Mobile'));
+ $('classState').hidden=!missing;
+ $('classState').textContent=checking?t('Memeriksa kategori Google Play…','Checking Google Play categories…'):t('Sebagian kategori belum tersedia. Nonaktifkan filter untuk melihat semua promo.','Some categories are unavailable. Clear the filter to see all offers.');
  $('status').className=busy||failed.length||!items.length?'notice':'';
  $('status').textContent=busy?t('Memuat promo…','Loading offers…'):failed.length?t('Data belum diperbarui untuk ','Could not refresh ')+failed.join(', ')+t('. Ketuk ↻ untuk mencoba lagi.','. Tap ↻ to retry.'):!items.length?t('Belum ada hasil. Coba ubah filter.','No results. Try another filter.'):'';
  visible=items;
  $('list').innerHTML=items.map((g,i)=>{
  const labels=[...new Set(g.offers.flatMap(targets))];
  const platform=labels.map(p=>p==='Android'&&g.platforms==='Google Play'?'Google Play':p==='iOS'&&g.platforms==='App Store'?'App Store':p).join(' · ');
- return '<button class="item '+(i||mobile(g)?'':'hero')+'" data-id="'+i+'">'+art(g)+'<div class="info"><div class="platform">'+esc(platform)+' · '+esc(g.type==='Mobile'?t('Aplikasi / Game','App / Game'):g.type)+'</div><h3>'+title(g)+'</h3>'+prices(g)+'<div class="sub">'+date(g)+'</div></div></button>'
+ return '<button class="item '+(i||mobile(g)?'':'hero')+'" data-id="'+i+'">'+art(g)+'<div class="info"><div class="platform">'+esc(platform)+' · '+esc(typeOf(g)==='Mobile'?t('Kategori belum tersedia','Unclassified'):typeOf(g)==='App'?t('Aplikasi','App'):typeOf(g))+'</div><h3>'+title(g)+'</h3>'+prices(g)+'<div class="sub">'+date(g)+'</div></div></button>'
  }).join('')
 }
 function show(next){
  if(page==='feed'&&next!=='feed')pos=scrollY;
  page=next;['feed','settings','details'].forEach(s=>$(s).hidden=s!==page);
  $('refresh').hidden=page!=='feed';$('home').className=page==='settings'?'':'active';$('prefs').className=page==='settings'?'active':'';
+ if(page==='feed'){render();const activeButton=$('stores').querySelector('.active');if(activeButton)activeButton.scrollIntoView({block:'nearest',inline:'nearest'})}
  scrollTo(0,page==='feed'?pos:0)
 }
 function detail(g){
@@ -217,7 +273,7 @@ function detail(g){
 function goBack(){if(page==='feed')return false;show('feed');return true}
 async function load(){
  if(busy)return;
- busy=true;render();
+ busy=true;tried.clear();render();
  try{
  const res=await fetch('/feed',{cache:'no-store'});
  if(!res.ok)throw Error();
@@ -228,9 +284,17 @@ async function load(){
  }catch(e){failed=['GamerPower','Google Play','App Store']}
  busy=false;render()
 }
-$('stores').onchange=e=>{store=e.target.value;render()};
+$('stores').onclick=e=>{
+ const b=e.target.closest('button');if(!b)return;
+ store=b.dataset.store;kind='';markButtons();
+ b.scrollIntoView({block:'nearest',inline:'nearest'});render()
+};
+$('mobileKinds').onclick=e=>{
+ const b=e.target.closest('button');if(!b||!storeMobile())return;
+ kind=kind===b.dataset.kind?'':b.dataset.kind;markButtons();render()
+};
 $('list').onclick=e=>{const b=e.target.closest('button');if(b)detail(visible[+b.dataset.id])};
-$('sort').onchange=e=>{order=e.target.value;render()};$('kind').onchange=e=>{kind=e.target.value;render()};$('query').oninput=render;
+$('sort').onchange=e=>{order=e.target.value;render()};$('query').oninput=render;
 $('theme').onchange=e=>{localStorage.theme=theme=e.target.value;apply()};
 $('lang').onchange=e=>{localStorage.lang=lang=e.target.value;apply()};
 $('home').onclick=()=>{if(page==='feed')pos=0;show('feed')};$('prefs').onclick=()=>show('settings');$('refresh').onclick=load;
