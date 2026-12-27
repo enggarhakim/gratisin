@@ -56,8 +56,16 @@ def report():
     print('--- CRASH\n' + crash)
     print('--- WEB\n' + '\n'.join(re.findall(r'.*chromium.*CONSOLE.*', adb('logcat', '-d'))))
     system = adb('logcat', '-d', '-b', 'events,system,main')
-    print('--- SISTEM\n' + '\n'.join([l[:300] for l in system.splitlines() if re.search(r'am_(kill|proc_died|crash|anr|low)|lowmemorykiller|RenderProcess|WebViewUpdate|' + APP, l)][-80:]))
+    found = [l[:220] for l in system.splitlines() if re.search(r' (am_(kill|proc_died|crash|anr|low_memory)|wm_(finish|pause|stop|destroy|set_resumed|create)\w*|lowmemorykiller)[: ]|RenderProcess|Force stopping|Killing', l)]
+    print('--- SISTEM\n' + '\n'.join(found[-60:]))
     return APP in crash
+
+# Layanan sistem masih dimuat ulang tepat setelah emulator menyala.
+time.sleep(75)
+for _ in range(40):
+    if 'VALIDATED' in adb('shell', 'dumpsys', 'connectivity'):
+        break
+    time.sleep(3)
 
 try:
     print(adb('install', '-r', sys.argv[1]))
