@@ -1,5 +1,13 @@
 # Riwayat perubahan
 
+## 3.2
+
+- Pembaruan aplikasi. Gratisin mengecek versi baru di GitHub dan bisa langsung mengunduh serta memasangnya.
+- Status tiap sumber data di Pengaturan: tersambung atau tidak, dan kapan terakhir sinkron.
+- Promo yang langsung ke tokonya sekarang tampil paling atas di semua kategori.
+- Kategori Bonus game berganti nama menjadi Giveaways PC.
+- Daftar promo lebih sering diperbarui: saat dibuka, tiap 10 menit selama dipakai, dan berkala di latar belakang.
+
 ## 3.1
 
 - Kategori Giveaway dihapus. Promonya masuk ke Steam, Epic Games, dan toko lain yang sesuai, lengkap dengan keterangan jalur klaimnya.

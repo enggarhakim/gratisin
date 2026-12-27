@@ -12,7 +12,7 @@ Pengaturan, daftar promo terakhir, hasil terjemahan, dan cookie dari browser int
 
 ## Layanan yang dihubungi
 
-Untuk memuat promo, aplikasi menghubungi GamerPower, AppSales, CheapCharts, Apple, dan ExchangeRate-API. Gambar dimuat dari GamerPower, Google, dan Apple. Seperti situs web pada umumnya, layanan itu dapat melihat alamat IP kamu.
+Untuk memuat promo, aplikasi menghubungi GamerPower, AppSales, CheapCharts, Apple, dan ExchangeRate-API. Gambar dimuat dari GamerPower, Google, dan Apple. Pembaruan aplikasi dicek dan diunduh dari GitHub. Seperti situs web pada umumnya, layanan itu dapat melihat alamat IP kamu.
 
 ## Terjemahan
 
@@ -28,7 +28,7 @@ Halaman toko dan giveaway mengikuti kebijakan privasi masing-masing. Gratisin ti
 
 ## Izin Android
 
-Internet untuk memuat promo, notifikasi untuk memberi tahu promo baru, berjalan setelah ponsel dinyalakan untuk menjaga jadwal pemeriksaan, dan pengecualian baterai kalau kamu memintanya.
+Internet untuk memuat promo, notifikasi untuk memberi tahu promo baru, berjalan setelah ponsel dinyalakan untuk menjaga jadwal pemeriksaan, pengecualian baterai kalau kamu memintanya, dan izin memasang aplikasi untuk memasang versi baru Gratisin.
 
 ## Pertanyaan
 

@@ -10,11 +10,12 @@ import java.util.*;
 final class Remote {
     private Remote() {}
 
-    private static HttpURLConnection connect(String url) throws IOException {
+    static HttpURLConnection connect(String url) throws IOException {
         HttpURLConnection c = (HttpURLConnection) new URL(url).openConnection();
         c.setConnectTimeout(9000);
         c.setReadTimeout(14000);
         c.setUseCaches(false);
+        c.setRequestProperty("Cache-Control", "no-cache");
         c.setRequestProperty("User-Agent", "Gratisin Android");
         return c;
     }

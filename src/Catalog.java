@@ -43,13 +43,36 @@ public class Catalog extends JobService {
         }
         return items.toString();
     }
+    /** Remembers how the last contact with a source went. content is null when it failed. */
+    private static synchronized void mark(SharedPreferences p,String source,String content){
+        try{
+            JSONObject all=new JSONObject(p.getString("status","{}"));
+            JSONObject s=all.optJSONObject(source);
+            if(s==null) s=new JSONObject();
+            long now=System.currentTimeMillis();
+            s.put("ok",content!=null).put("tried",now);
+            if(content!=null){
+                if(!s.has("changed")||s.optInt("hash")!=content.hashCode()) s.put("changed",now);
+                s.put("synced",now).put("hash",content.hashCode());
+            }
+            p.edit().putString("status",all.put(source,s).toString()).apply();
+        }catch(JSONException ignored){}
+    }
     private static String fetch(int i,SharedPreferences p) throws Exception {
         if(i==0) return resolve(p,process(0,Remote.get("https://www.gamerpower.com/api/giveaways")));
         if(i==1) return process(1,Remote.get("https://www.app-sales.net/nowfree/"));
-        String page=Remote.get("https://www.cheapcharts.com/us/itunes/apps/currently-free");
-        String ids=process(2,page);
-        if(ids==null) throw new IOException();
-        JSONArray apps=new JSONArray(process(3,Remote.get("https://itunes.apple.com/lookup?id="+ids+"&country=id")));
+        String page,ids;
+        try{
+            page=Remote.get("https://www.cheapcharts.com/us/itunes/apps/currently-free");
+            ids=process(2,page);
+            if(ids==null) throw new IOException();
+            mark(p,"CheapCharts",ids);
+        }catch(Exception e){mark(p,"CheapCharts",null);throw e;}
+        JSONArray apps;
+        try{
+            apps=new JSONArray(process(3,Remote.get("https://itunes.apple.com/lookup?id="+ids+"&country=id")));
+            mark(p,"Apple",apps.toString());
+        }catch(Exception e){mark(p,"Apple",null);throw e;}
         JSONObject prices=new JSONObject(process(5,page));
         for(int j=0;j<apps.length();j++){
             JSONObject app=apps.getJSONObject(j);
@@ -69,9 +92,11 @@ public class Catalog extends JobService {
             if(value<=0||!"USD".equals(raw.getString("base_code"))) throw new IOException();
             JSONObject fx=new JSONObject().put("idr",value).put("asOf",raw.getLong("time_last_update_unix"));
             p.edit().putString("fx",fx.toString()).putLong("retryRate",now+86400000L).apply();
+            mark(p,"ExchangeRate",fx.toString());
             return fx;
         }catch(Exception e){
             p.edit().putLong("retryRate",now+3600000L).apply();
+            mark(p,"ExchangeRate",null);
             return new JSONObject(previous);
         }
     }
@@ -97,8 +122,10 @@ public class Catalog extends JobService {
                 if(text==null) throw new IOException();
                 list=new JSONArray(text);
                 p.edit().putString(key,text).putLong("time"+i,System.currentTimeMillis()).apply();
+                if(i<2) mark(p,i==0?"GamerPower":"AppSales",text);
             }catch(Exception e){
                 failed.put(names[i]);
+                if(i<2) mark(p,i==0?"GamerPower":"AppSales",null);
                 list=new JSONArray(p.getString(key,"[]"));
             }
             JSONArray valid=new JSONArray();
@@ -130,7 +157,7 @@ public class Catalog extends JobService {
         }
         JSONObject times=new JSONObject();
         for(int i=0;i<3;i++)times.put(names[i],p.getLong("time"+i,0));
-        return new JSONObject().put("times",times).put("items",items).put("fx",fx).put("failed",failed).toString();
+        return new JSONObject().put("times",times).put("status",new JSONObject(p.getString("status","{}"))).put("items",items).put("fx",fx).put("failed",failed).toString();
     }
     static boolean allowed(Context ctx){
         if(Build.VERSION.SDK_INT>=33&&ctx.checkSelfPermission("android.permission.POST_NOTIFICATIONS")!=0)return false;
@@ -140,20 +167,19 @@ public class Catalog extends JobService {
         return true;
     }
     static boolean enabled(Context ctx){return prefs(ctx).getBoolean("on",false)&&allowed(ctx);}
-    static void toggle(Context ctx,boolean on){
+    static void toggle(Context ctx,boolean on){prefs(ctx).edit().putBoolean("on",on&&allowed(ctx)).apply();}
+    /** Keeps the saved list fresh and looks for app updates about every six hours, also without notifications. */
+    static void schedule(Context ctx){
         JobScheduler scheduler=(JobScheduler)ctx.getSystemService(JOB_SCHEDULER_SERVICE);
-        if(on && allowed(ctx)){
-            JobInfo job=new JobInfo.Builder(42,new ComponentName(ctx,Catalog.class))
-                .setRequiredNetworkType(JobInfo.NETWORK_TYPE_ANY).setPeriodic(21600000L).setPersisted(true).build();
-            on=scheduler.schedule(job)==JobScheduler.RESULT_SUCCESS;
-        }else{scheduler.cancel(42);on=false;}
-        prefs(ctx).edit().putBoolean("on",on).apply();
+        for(JobInfo job:scheduler.getAllPendingJobs()) if(job.getId()==42) return;
+        scheduler.schedule(new JobInfo.Builder(42,new ComponentName(ctx,Catalog.class))
+            .setRequiredNetworkType(JobInfo.NETWORK_TYPE_ANY).setPeriodic(21600000L).setPersisted(true).build());
     }
     /** Shows a sample notification and says whether Android accepted it. */
     static boolean test(Context ctx){
         return allowed(ctx)&&post(ctx,43,prefs(ctx).getBoolean("en",false)?"Notifications work on this phone.":"Notifikasi berfungsi di ponsel ini.");
     }
-    private static boolean post(Context ctx,int id,String text){
+    static boolean post(Context ctx,int id,String text){
         NotificationManager nm=(NotificationManager)ctx.getSystemService(NOTIFICATION_SERVICE);
         Notification.Builder b;
         if(Build.VERSION.SDK_INT>=26){
@@ -169,10 +195,10 @@ public class Catalog extends JobService {
     }
     private volatile JobParameters active;
     @Override public boolean onStartJob(JobParameters params){
-        if(!enabled(this))return false;
         active=params;
         new Thread(()->{
-            try{load(this,true);}catch(Exception ignored){}
+            try{load(this,enabled(this));}catch(Exception ignored){}
+            Updater.announce(this);
             new Handler(Looper.getMainLooper()).post(()->{if(active==params){active=null;jobFinished(params,false);}});
         }).start();
         return true;

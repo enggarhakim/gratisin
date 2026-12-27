@@ -10,9 +10,11 @@ Di halaman rilis, buka **Assets** dan pilih berkas `.apk`. Gunakan Android 6 ata
 
 Pilih kategori di tab **Gratis**. Angka di dalam kurung adalah jumlah promonya. Tahan satu kategori lalu geser untuk mengatur urutannya. Kalau satu judul tersedia di beberapa toko, buka detailnya untuk memilih tempat klaim.
 
-Setiap promo menyebutkan jalur klaimnya, misalnya "Langsung ke Steam" atau "Untuk Steam · lewat alienwarearena.com". Promo yang langsung ke toko tampil lebih dulu di kategori tokonya. Kode dan item dalam game yang tidak terkait toko mana pun ada di **Bonus game**.
+Setiap promo menyebutkan jalur klaimnya, misalnya "Langsung ke Steam" atau "Untuk Steam · lewat alienwarearena.com". Promo yang langsung ke toko tampil lebih dulu di kategori tokonya. Kode dan item dalam game yang tidak terkait toko mana pun ada di **Giveaways PC**.
 
 Tautan dibuka di aplikasi tokonya kalau sudah terpasang. Selain itu, halaman tampil di browser dalam aplikasi. Kalau halaman login menolak browser ini, pilih **Buka di browser lain** dari menunya.
+
+Gratisin mengecek versi baru di halaman rilis dan bisa memasangnya dari **Pengaturan**. Android akan meminta izin dan persetujuan sebelum memasang.
 
 Harga yang dicoret adalah perkiraan dalam rupiah. Cek lagi harga di toko sebelum mengonfirmasi transaksi, terutama untuk promo yang berlaku di wilayah tertentu.
 
@@ -24,7 +26,7 @@ Harga yang dicoret adalah perkiraan dalam rupiah. Cek lagi harga di toko sebelum
 - [ExchangeRate-API](https://www.exchangerate-api.com) untuk kurs USD ke rupiah, disimpan selama 24 jam.
 - Google Terjemahan lewat perantara, atau [MyMemory](https://mymemory.translated.net/), untuk menerjemahkan deskripsi ke bahasa Indonesia.
 
-Kalau satu sumber gagal dimuat, Gratisin menampilkan data terakhir yang tersimpan. Waktu pembaruan tiap sumber ada di **Pengaturan**. Daftar promo bisa berubah tanpa perlu memasang APK baru. Perubahan format situs sumber kadang memerlukan perbaikan kode.
+Kalau satu sumber gagal dimuat, Gratisin menampilkan data terakhir yang tersimpan. Status dan waktu sinkron tiap sumber ada di **Pengaturan**. Daftar promo bisa berubah tanpa perlu memasang APK baru. Perubahan format situs sumber kadang memerlukan perbaikan kode.
 
 ## Build lokal
 
