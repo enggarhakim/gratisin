@@ -57,6 +57,8 @@ public class MainActivity extends Activity {
             }
         });
         setContentView(web);
+        Updater.screen = new java.lang.ref.WeakReference<>(this);
+        Catalog.schedule(this);
         web.loadUrl(HOME);
     }
 
@@ -68,15 +70,23 @@ public class MainActivity extends Activity {
         String body;
         if (path.equals("feed")) body = Catalog.load(getApplicationContext(), false);
         else if (path.equals("translate")) body = Remote.translate(getApplicationContext(), uri.getQueryParameter("q"), "en".equals(uri.getQueryParameter("from")) ? "en" : "Autodetect");
+        else if (path.equals("update")) body = Updater.check(getApplicationContext()).toString();
         else if (path.equals("report")) body = Remote.report(uri.getQueryParameter("q"));
         else throw new FileNotFoundException(path);
         return new WebResourceResponse("text/plain", "UTF-8", new ByteArrayInputStream(body.getBytes("UTF-8")));
     }
 
     public class Bridge {
-        @JavascriptInterface public String version() {
-            try { return getPackageManager().getPackageInfo(getPackageName(), 0).versionName; }
-            catch (Exception ignored) { return ""; }
+        @JavascriptInterface public String version() { return Updater.installed(MainActivity.this); }
+        @JavascriptInterface public void autoUpdate(boolean on) { Catalog.prefs(MainActivity.this).edit().putBoolean("autoUpdate", on).apply(); }
+        /** False when Android first needs permission to install apps from Gratisin; its settings page then opens. */
+        @JavascriptInterface public boolean install(String url, String digest) {
+            if (Build.VERSION.SDK_INT >= 26 && !getPackageManager().canRequestPackageInstalls()) {
+                runOnUiThread(() -> Links.start(MainActivity.this, new Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES, Uri.parse("package:" + getPackageName()))));
+                return false;
+            }
+            Updater.install(getApplicationContext(), url, digest);
+            return true;
         }
         @JavascriptInterface public String device() {
             return "Android " + Build.VERSION.RELEASE + " · " + Build.MANUFACTURER + " " + Build.MODEL;
@@ -116,6 +126,7 @@ public class MainActivity extends Activity {
             });
         }
     }
+    void script(String js) { runOnUiThread(() -> web.evaluateJavascript(js, null)); }
     private boolean granted(int code) {
         if (Build.VERSION.SDK_INT < 33 || checkSelfPermission(NOTIFY) == 0) return true;
         requestPermissions(new String[]{NOTIFY}, code);

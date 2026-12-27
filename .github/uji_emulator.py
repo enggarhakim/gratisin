@@ -105,6 +105,32 @@ try:
     tap(r'^Penghemat baterai')
     shot('8-baterai')
     print('--- BATERAI', activity())
+    adb('shell', 'input', 'keyevent', 'BACK')
+    scroll()
+    wait(r'Sudah versi terbaru')
+    scroll()
+    wait(r'^Tersambung$')
+    shot('9-sumber')
+    print('--- SUMBER\n' + '\n'.join(texts()))
+    if 'Belum dicek' in texts():
+        sys.exit('Ada sumber yang tidak pernah dicek')
+    if len(sys.argv) > 2:
+        # Versi buatan yang lebih tua harus menemukan rilis terbaru dan sampai ke layar pemasangan Android.
+        adb('uninstall', APP)
+        print(adb('install', sys.argv[2]))
+        adb('shell', 'appops', 'set', APP, 'REQUEST_INSTALL_PACKAGES', 'allow')
+        adb('shell', 'am', 'start', '-W', '-n', APP + '/.MainActivity')
+        tap('^Lewati$')
+        tap(r'^Versi .* sudah tersedia')
+        for _ in range(30):
+            if 'packageinstaller' in activity():
+                break
+            time.sleep(2)
+        shot('10-pembaruan')
+        print('--- PEMBARUAN', activity())
+        if 'packageinstaller' not in activity():
+            print(texts())
+            sys.exit('Layar pemasangan tidak muncul')
 finally:
     crashed = report()
 if crashed:

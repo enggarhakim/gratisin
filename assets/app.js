@@ -7,7 +7,7 @@ const disk={
  set(k,v){try{localStorage.setItem('g3.'+k,JSON.stringify(v))}catch(e){}}
 };
 const REPO='https://github.com/enggarhakim/freegames';
-const NAMES={Steam:'Steam','Epic Games Store':'Epic Games',GOG:'GOG','Itch.io':'itch.io',Android:'Android',iOS:'iOS',Xbox:'Xbox',PlayStation:'PlayStation',Nintendo:'Nintendo','DRM-Free':'DRM-Free',Bonus:['Bonus game','In-game bonus']};
+const NAMES={Steam:'Steam','Epic Games Store':'Epic Games',GOG:'GOG','Itch.io':'itch.io',Bonus:'Giveaways PC',Android:'Android',iOS:'iOS',Xbox:'Xbox',PlayStation:'PlayStation',Nintendo:'Nintendo','DRM-Free':'DRM-Free'};
 const CATEGORIES=Object.keys(NAMES);
 // name: [on dark, on light]
 const ACCENTS={mint:['#91d8b6','#116b4e'],lime:['#b9dd62','#4c6600'],cyan:['#68d0e2','#006475'],blue:['#93bdfc','#1d58ad'],violet:['#c4acfb','#6440b0'],pink:['#f29ac3','#a3306a'],orange:['#fbab74','#944400'],amber:['#efc452','#735400']};
@@ -22,7 +22,7 @@ let accent=disk.get('accent','mint'),font=disk.get('font','ubuntu'),size=disk.ge
 let order=disk.get('order',[]).filter(c=>NAMES[c]);
 const custom=()=>order.length>0;
 const sequence=()=>[...order,...CATEGORIES.filter(c=>!order.includes(c))];
-let games=disk.get('games',[]),fx=disk.get('fx',{}),stamps=disk.get('times',{});
+let games=disk.get('games',[]),fx=disk.get('fx',{}),stamps=disk.get('times',{}),health=disk.get('health',{});
 let page='feed',from='feed',store='',sort='',current=0,pos=0,busy=false,failed=[],visible=[],loadedAt=0,shown=null;
 const t=(id,en)=>lang==='id'?id:en;
 const pick=v=>Array.isArray(v)?v[lang==='id'?0:1]:v;
@@ -48,7 +48,7 @@ function apply(){
  $('query').placeholder=t('Cari game atau aplikasi','Search games or apps');
  $('refresh').ariaLabel=t('Muat ulang','Refresh');$('stores').ariaLabel=t('Kategori','Categories');$('sort').ariaLabel=t('Urutkan','Sort');
  $('home').lastElementChild.textContent=t('Gratis','Free');$('prefs').lastElementChild.textContent=t('Pengaturan','Settings');
- $('sort').innerHTML=[['',custom()?t('Sesuai urutan kategori','By category order'):t('Campuran','Mixed')],['value',t('Harga tertinggi','Highest price')],['end',t('Segera berakhir','Ending soon')],['az','A–Z'],['za','Z–A']].map(([v,n])=>'<option value="'+v+'">'+n+'</option>').join('');
+ $('sort').innerHTML=[['',custom()?t('Sesuai urutan kategori','By category order'):t('Langsung ke toko dulu','Direct offers first')],['value',t('Harga tertinggi','Highest price')],['end',t('Segera berakhir','Ending soon')],['az','A–Z'],['za','Z–A']].map(([v,n])=>'<option value="'+v+'">'+n+'</option>').join('');
  $('sort').value=sort;render();
  if(page==='settings')settings()
 }
@@ -88,7 +88,7 @@ function live(){return games.map(g=>g.offers.filter(active)).filter(o=>o.length)
 function chips(groups){
  const count={};
  for(const offers of groups)for(const c of new Set(offers.flatMap(o=>o.tags||[])))count[c]=(count[c]||0)+1;
- $('stores').innerHTML=[['',t('Semua','All'),groups.length],...sequence().map(c=>[c,pick(NAMES[c]),count[c]||0])].map(([c,n,k])=>
+ $('stores').innerHTML=[['',t('Semua','All'),groups.length],...sequence().map(c=>[c,NAMES[c],count[c]||0])].map(([c,n,k])=>
   '<button data-store="'+c+'" class="'+(c===store?'active':k?'':'empty')+'" aria-pressed="'+(c===store)+'">'+n+' <i>('+k+')</i></button>').join('')
 }
 function render(){
@@ -100,9 +100,10 @@ function render(){
   items.push({...hit[0],offers:[hit[0],...offers.filter(o=>o!==hit[0])]})
  }
  const rank=sequence(),first=g=>Math.min(99,...(g.tags||[]).map(c=>rank.indexOf(c)));
- if(!sort&&!store&&custom())items.sort((a,b)=>first(a)-first(b));
- // Inside a store, offers that open it directly come first.
- if(!sort&&store)items.sort((a,b)=>(b.store===store)-(a.store===store));
+ // Offers that open the store itself come first: PC and console stores, then app stores, then other websites.
+ // A personal category order decides between stores.
+ const direct=g=>store&&g.store===store?0:g.store?1:mobile(g)?(!store&&custom()?1:2):3;
+ if(!sort)items.sort((a,b)=>direct(a)-direct(b)||(!store&&custom()?first(a)-first(b):0));
  if(sort==='value')items.sort((a,b)=>dollars(b)-dollars(a));
  if(sort==='az'||sort==='za')items.sort((a,b)=>name(a).localeCompare(name(b),lang)*(sort==='az'?1:-1));
  if(sort==='end')items.sort((a,b)=>(ends(a)||'9').localeCompare(ends(b)||'9'));
@@ -122,14 +123,14 @@ function render(){
 }
 async function load(){
  if(busy)return;
- busy=true;render();
+ busy=true;render();if(page==='settings')settings();
  try{
   const res=await fetch('/feed',{cache:'no-store'});
   const data=JSON.parse(await res.text());
   if(!Array.isArray(data.items))throw Error();
-  games=data.items;failed=data.failed||[];stamps=data.times||stamps;if(data.fx&&data.fx.idr)fx=data.fx;
+  games=data.items;failed=data.failed||[];stamps=data.times||stamps;health=data.status||health;if(data.fx&&data.fx.idr)fx=data.fx;
   loadedAt=Date.now();
-  disk.set('games',games);disk.set('times',stamps);disk.set('fx',fx)
+  disk.set('games',games);disk.set('times',stamps);disk.set('health',health);disk.set('fx',fx)
  }catch(e){failed=['GamerPower','Google Play','App Store']}
  busy=false;render();if(page==='settings')settings()
 }
@@ -231,8 +232,12 @@ async function translateAll(g){
 const seg=(key,value,options)=>'<div class="seg" data-key="'+key+'">'+options.map(([v,n])=>'<button data-value="'+v+'" aria-pressed="'+(v===value)+'" class="'+(v===value?'active':'')+'">'+n+'</button>').join('')+'</div>';
 const go=(id,label,note='')=>'<button class="row" data-go="'+id+'"><span>'+label+(note?'<small>'+note+'</small>':'')+'</span>'+icon(I.next)+'</button>';
 function settings(){
- const source=(d,n,url,note)=>'<a href="'+url+'">'+icon(d)+'<span><b>'+n+'</b><small>'+note+'</small></span></a>';
- const at=k=>stamps[k]?clock(stamps[k]):t('Belum dimuat','Not loaded');
+ const source=(d,n,url,key,note,stale)=>{
+  const h=health[key]||{},old=h.ok&&Date.now()-h.changed>stale*864e5;
+  const state=busy?['',t('Mengecek…','Checking…')]:!h.tried?['',t('Belum dicek','Not checked')]:!h.ok?['bad',t('Tidak tersambung','Not connected')]:old?['bad',t('Lama tidak berubah','No recent changes')]:['ok',t('Tersambung','Connected')];
+  return '<a href="'+url+'">'+icon(d)+'<span><b>'+n+'</b><small>'+(h.synced?t('Sinkron ','Synced ')+clock(h.synced)+(note?' · '+note:''):t('Belum pernah sinkron','Never synced'))+'</small></span><em class="'+state[0]+'">'+state[1]+'</em></a>'
+ };
+ const many=f=>games.reduce((n,g)=>n+g.offers.filter(o=>active(o)&&f(o)).length,0)+t(' promo',' offers');
  $('settings').innerHTML='<h1>'+t('Pengaturan','Settings')+'</h1>'+
  '<h2>'+t('Tampilan','Appearance')+'</h2><div class="group">'+
  '<div class="row stack"><span>'+t('Tema','Theme')+'</span>'+seg('mode',mode,[['system',t('Sistem','System')],['light',t('Terang','Light')],['dim',t('Redup','Dim')],['oled','OLED']])+'</div>'+
@@ -246,22 +251,27 @@ function settings(){
  '<label class="row"><span>'+t('Promo baru','New offers')+'<small id="noticeHelp"></small></span><input id="notify" type="checkbox" role="switch"></label>'+
  '<button class="row" data-go="test"><span>'+t('Coba notifikasi','Try a notification')+'<small id="testHelp">'+t('Pastikan notifikasinya muncul di ponselmu','Make sure notifications show up on your phone')+'</small></span>'+icon(I.next)+'</button>'+
  '<button class="row" data-go="battery"><span>'+t('Penghemat baterai','Battery optimization')+'<small id="batteryHelp"></small></span>'+icon(I.next)+'</button></div>'+
+ '<h2>'+t('Pembaruan aplikasi','App updates')+'</h2><div class="group">'+
+ '<label class="row"><span>'+t('Cek otomatis','Check automatically')+'<small>'+t('Kamu dikabari begitu ada versi baru','You are told when a new version is out')+'</small></span><input id="auto" type="checkbox" role="switch"'+(auto?' checked':'')+'></label>'+
+ '<button class="row" data-go="update"><span><span id="updLabel"></span><small id="updHelp"></small></span>'+icon(I.next)+'</button></div>'+
  '<h2>'+t('Sumber data','Data sources')+'</h2><div class="sources">'+
- source(I.game,'GamerPower','https://www.gamerpower.com/',at('GamerPower'))+
- source(I.play,'AppSales','https://www.app-sales.net/nowfree/',at('Google Play'))+
- source(I.phone,'CheapCharts','https://www.cheapcharts.com/us/itunes/apps/currently-free',at('App Store'))+
- source(I.tag,'Apple Lookup','https://itunes.apple.com/',at('App Store'))+
- source(I.money,t('Kurs dolar','Dollar rate'),'https://www.exchangerate-api.com',fx.idr?rupiah(fx.idr):t('Belum dimuat','Not loaded'))+
+ source(I.game,'GamerPower','https://www.gamerpower.com/','GamerPower',many(o=>!mobile(o)),7)+
+ source(I.play,'AppSales','https://www.app-sales.net/nowfree/','AppSales',many(o=>o.platforms==='Google Play'),7)+
+ source(I.phone,'CheapCharts','https://www.cheapcharts.com/us/itunes/apps/currently-free','CheapCharts','',7)+
+ source(I.tag,'Apple Lookup','https://itunes.apple.com/','Apple',many(o=>o.platforms==='App Store'),7)+
+ source(I.money,t('Kurs dolar','Dollar rate'),'https://www.exchangerate-api.com','ExchangeRate',fx.idr?rupiah(fx.idr):'',7)+
+ '<button class="row" data-go="sync"><span>'+t('Cek semua sumber sekarang','Check all sources now')+'<small>'+t('Daftar promo ikut diperbarui','This also refreshes the offers')+'</small></span>'+icon(I.next)+'</button>'+
  '</div>'+
  '<h2>'+t('Lainnya','More')+'</h2><div class="group">'+
  go('report',t('Lapor masalah atau beri saran','Report a problem or suggestion'))+go('share',t('Bagikan Gratisin','Share Gratisin'))+go('news',t('Yang baru','What’s new'),app?t('Versi ','Version ')+esc(app.version()):'')+go('tour',t('Panduan singkat','Quick guide'))+go('privacy',t('Kebijakan privasi','Privacy policy'))+go('about',t('Tentang Gratisin','About Gratisin'))+'</div>';
  for(const el of $('settings').querySelectorAll('select'))el.value=({font,lang})[el.dataset.key];
- syncNotice(false)
+ syncNotice(false);showUpdate()
 }
 $('settings').onchange=e=>{
  const k=e.target.dataset.key;
  if(k==='font'){font=e.target.value;disk.set('font',font);apply()}
  if(k==='lang'){lang=e.target.value;disk.set('lang',lang);apply()}
+ if(e.target.id==='auto'){auto=e.target.checked;disk.set('auto',auto);if(app)app.autoUpdate(auto);showUpdate()}
  if(e.target.id==='notify'){if(app)app.toggle(e.target.checked);else syncNotice(true)}
 };
 $('settings').onclick=e=>{
@@ -279,9 +289,52 @@ $('settings').onclick=e=>{
  else if(id==='test'){if(app)app.test()}
  else if(id==='battery'){if(app)app.battery()}
  else if(id==='share'){if(app)app.share(t('Gratisin mengumpulkan game dan aplikasi yang sedang gratis. Unduh di ','Gratisin collects games and apps that are free right now. Get it at ')+REPO+'/releases/latest')}
+ else if(id==='update')goUpdate();
+ else if(id==='sync')load();
  else if(id==='tour')startTour();
  else sub(id)
 };
+/* ---------- app updates ---------- */
+let auto=disk.get('auto',true),update=disk.get('update',null),state='',percent=0;
+const ready=()=>update&&update.newer&&update.from===(app?app.version():'')?update:null;
+async function checkUpdate(){
+ if(state==='check')return;
+ state='check';showUpdate();
+ try{
+  const u=JSON.parse(await(await fetch('/update',{cache:'no-store'})).text());
+  if(!u.version)throw Error();
+  update={...u,from:app?app.version():'',at:Date.now()};disk.set('update',update);state=''
+ }catch(e){state='offline'}
+ showUpdate()
+}
+function showUpdate(){
+ const u=ready(),working=['download','confirm'].includes(state);
+ $('update').hidden=!u||working||!auto;
+ if(u)$('update').textContent=t('Versi ','Version ')+u.version+t(' sudah tersedia. Ketuk untuk memperbarui.',' is available. Tap to update.');
+ if(!$('updLabel'))return;
+ $('updLabel').textContent=u?t('Pasang versi ','Install version ')+u.version:t('Cek pembaruan','Check for updates');
+ $('updHelp').textContent=({
+  check:t('Mengecek…','Checking…'),
+  offline:t('Belum bisa mengecek. Coba lagi nanti','Could not check. Try again later'),
+  allow:t('Izinkan Gratisin memasang aplikasi, lalu ketuk lagi','Allow Gratisin to install apps, then tap again'),
+  download:t('Mengunduh ','Downloading ')+percent+'%',
+  confirm:t('Selesai diunduh. Setujui pemasangannya','Downloaded. Confirm the installation'),
+  canceled:t('Pemasangan dibatalkan','Installation canceled'),
+  failed:t('Gagal memasang. Coba lagi, atau unduh dari GitHub','Could not install. Try again, or download it from GitHub')
+ })[state]||(u?t('Unduh dan pasang langsung dari sini','Download and install from here'):update&&update.at?t('Sudah versi terbaru · dicek ','Up to date · checked ')+clock(update.at):t('Belum pernah dicek','Not checked yet'))
+}
+function goUpdate(){
+ const u=ready();
+ if(['check','download'].includes(state))return;
+ if(!u){checkUpdate();return}
+ if(app.install(u.url,u.digest)){state='download';percent=0}else state='allow';
+ showUpdate()
+}
+/** Called by Android while an update downloads and installs. */
+function updateState(next,n){state=next;percent=n;showUpdate()}
+$('update').onclick=()=>{show('settings');$('updLabel').scrollIntoView({block:'center'});goUpdate()};
+function autoCheck(){if(auto&&(!update||update.from!==(app?app.version():'')||Date.now()-update.at>108e5))checkUpdate()}
+
 function syncNotice(asked){
  if(!$('notify'))return;
  const on=!!app&&app.enabled();
@@ -379,9 +432,14 @@ $('home').onclick=()=>{if(page==='feed')pos=0;show('feed')};
 $('prefs').onclick=()=>show('settings');
 $('refresh').onclick=load;
 /** Called by Android each time the app comes back to the front. */
-function resumed(){applyTheme();syncNotice(false);if(loadedAt&&Date.now()-loadedAt>1800000)load()}
+function resumed(){applyTheme();syncNotice(false);refreshOld();autoCheck()}
+function refreshOld(){if(loadedAt&&Date.now()-loadedAt>6e5)load()}
+// The list also stays current while the app is left open.
+setInterval(()=>{if(!document.hidden)refreshOld()},6e4);
 for(const k of ['groups21','fx21','times23','playCategories'])try{localStorage.removeItem(k)}catch(e){}
 apply();show('feed');load();
+if(app)app.autoUpdate(auto);
+showUpdate();autoCheck();
 const seen=disk.get('seen','');disk.set('seen',RELEASES[0][0]);
 if(!disk.get('toured',false)){
  if(upgraded){disk.set('toured',true);sub('news')}else startTour()

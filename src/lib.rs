@@ -137,6 +137,9 @@ fn store_of(url: &str) -> Option<&'static str> {
         ("epicgames.com", "Epic Games Store"),
         ("gog.com", "GOG"),
         ("itch.io", "Itch.io"),
+        ("xbox.com", "Xbox"),
+        ("playstation.com", "PlayStation"),
+        ("nintendo.com", "Nintendo"),
     ]
     .into_iter()
     .find(|(domain, _)| {
@@ -413,6 +416,7 @@ mod tests {
         assert_eq!(tag("PC, DRM-Free", "https://indiegala.com/x"), ["DRM-Free"]);
         assert_eq!(tag("PC, Steam, Playstation 5, Playstation 4", "https://x.com/"), ["Steam", "PlayStation"]);
         assert_eq!(tag("PC", "https://x.com/"), ["Bonus"]);
+        assert_eq!(tag("Xbox One, Xbox Series X|S", "https://www.xbox.com/x"), ["Xbox"]);
         assert_eq!(tag("PC", "https://www.gog.com/x"), ["GOG"]);
         assert_eq!(tags(&json!({"platforms":"PC, Steam"})), ["Steam"]);
         assert_eq!(tags(&json!({"platforms":"Google Play"})), ["Android"]);
