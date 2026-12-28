@@ -82,6 +82,28 @@ function reply(data) {
   return ContentService.createTextOutput(JSON.stringify(data)).setMimeType(ContentService.MimeType.JSON);
 }
 
+/**
+ * Jadwal cadangan pengumpul data. GitHub sering melewatkan jadwalnya sendiri, jadi Apps Script ikut memanggilnya.
+ * Isi Script Properties GITHUB_TOKEN dulu, lalu jalankan pasangJadwal sekali.
+ */
+function kumpulkanData() {
+  const token = PropertiesService.getScriptProperties().getProperty('GITHUB_TOKEN');
+  if (!token) throw new Error('GITHUB_TOKEN belum diisi');
+  const res = UrlFetchApp.fetch('https://api.github.com/repos/enggarhakim/gratisin/actions/workflows/data.yml/dispatches', {
+    method: 'post',
+    contentType: 'application/json',
+    headers: { Authorization: 'Bearer ' + token, Accept: 'application/vnd.github+json' },
+    payload: JSON.stringify({ ref: 'main' }),
+    muteHttpExceptions: true
+  });
+  if (res.getResponseCode() >= 300) throw new Error('GitHub menjawab ' + res.getResponseCode() + ': ' + res.getContentText().slice(0, 200));
+}
+function pasangJadwal() {
+  kumpulkanData();
+  ScriptApp.getProjectTriggers().filter(t => t.getHandlerFunction() === 'kumpulkanData').forEach(t => ScriptApp.deleteTrigger(t));
+  ScriptApp.newTrigger('kumpulkanData').timeBased().everyMinutes(30).create();
+}
+
 /** Jalankan sekali dari editor untuk memberi izin. Satu email percobaan akan masuk. */
 function cekPemasangan() {
   MailApp.sendEmail(TO, '[Gratisin] Percobaan', 'Perantara laporan sudah berfungsi.');

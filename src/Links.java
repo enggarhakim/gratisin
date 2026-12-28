@@ -37,6 +37,13 @@ final class Links {
     /** Any browser the person has installed. */
     static boolean outside(Activity a, Uri uri) { return start(a, view(uri)); }
 
+    /** Only a browser: store or GitHub apps also claim web links, but do not download files. */
+    static boolean browser(Activity a, Uri uri) {
+        Intent i = view(uri), any = view(Uri.fromParts("https", "", null));
+        i.setSelector(any);
+        return start(a, i) || outside(a, uri);
+    }
+
     static boolean start(Activity a, Intent i) {
         try { a.startActivity(i); return true; }
         catch (ActivityNotFoundException | SecurityException e) { return false; }

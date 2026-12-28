@@ -1,7 +1,8 @@
 name: Data promo
 on:
   schedule:
-    - cron: '13,43 * * * *'
+    # GitHub sering melewatkan jadwal, jadi dicoba tiap 10 menit. Kalau datanya masih baru, jadwal ini berhenti di awal.
+    - cron: '3-59/10 * * * *'
   workflow_dispatch:
   push:
     branches: [main]
@@ -21,21 +22,30 @@ jobs:
       - name: Kumpulkan
         env:
           ALERTS: '1'
+          GH_TOKEN: ${{ github.token }}
         run: |
           mkdir -p "$RUNNER_TEMP/data"
           if git fetch --depth 1 origin data; then
             git --work-tree="$RUNNER_TEMP/data" checkout FETCH_HEAD -- .
             git reset -q
           fi
+          age=$(python3 -c 'import json,sys,time; print(int(time.time() - json.load(open(sys.argv[1]))["generated"] / 1000))' "$RUNNER_TEMP/data/feed.json" || echo 999999)
+          if [ "$GITHUB_EVENT_NAME" = schedule ] && [ "$age" -lt 1500 ]; then
+            echo "Data baru berumur $age detik, belum perlu dikumpulkan lagi."
+            exit 0
+          fi
+          python3 -m unittest discover tools
           cargo build --locked --release --example process
           python3 tools/collect.py "$RUNNER_TEMP/data"
+          echo 'COLLECTED=1' >> "$GITHUB_ENV"
       - name: Terbitkan
+        if: env.COLLECTED == '1'
         env:
           TOKEN: ${{ github.token }}
         run: |
           cd "$RUNNER_TEMP/data"
           rm -rf .git
           git init -q -b data
-          git add feed.json state.json
+          git add *.json
           git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -q -m "Data promo $(date -u +%FT%H:%MZ)"
           git push -q --force "https://x-access-token:$TOKEN@github.com/$GITHUB_REPOSITORY" data

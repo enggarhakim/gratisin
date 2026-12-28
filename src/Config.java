@@ -6,6 +6,8 @@ final class Config {
     /** Offers gathered by .github/workflows/data.yml. */
     static final String FEED = "https://raw.githubusercontent.com/enggarhakim/%s/data/feed.json";
     static final String RELEASE = "https://api.github.com/repos/enggarhakim/%s/releases/latest";
+    /** The same release, written by .github/workflows/data.yml. GitHub's API refuses busy shared addresses, this file does not. */
+    static final String UPDATE = "https://raw.githubusercontent.com/enggarhakim/%s/data/update.json";
     static final String REPO = "https://github.com/enggarhakim/%s";
     static final String[] NAMES = {"gratisin"};
     private Config() {}

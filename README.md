@@ -41,7 +41,9 @@ Gratisin membuka tautan di aplikasi toko jika tersedia. Jika halaman masuk tidak
 - [ExchangeRate-API](https://www.exchangerate-api.com) untuk kurs USD ke rupiah, disimpan selama 24 jam.
 - Google Terjemahan lewat perantara, atau [MyMemory](https://mymemory.translated.net/), untuk menerjemahkan deskripsi ke bahasa Indonesia.
 
-[GitHub Actions](https://github.com/enggarhakim/gratisin/actions/workflows/data.yml) dijadwalkan mengumpulkan data pada menit ke-13 dan ke-43 setiap jam lewat [tools/collect.py](tools/collect.py) dan menyimpannya di branch [data](../../tree/data). Aplikasi cukup membaca hasilnya. Kalau hasil itu tidak bisa diambil atau berumur lebih dari 6 jam, aplikasi membaca GamerPower langsung. Status dan waktu sinkron tiap sumber ada di **Pengaturan**.
+[GitHub Actions](https://github.com/enggarhakim/gratisin/actions/workflows/data.yml) mengumpulkan data sekitar tiap setengah jam lewat [tools/collect.py](tools/collect.py) dan menyimpannya di branch [data](../../tree/data). Jadwal GitHub bisa terlambat, jadi sebaiknya pasang juga [jadwal cadangan](relay/README.md#3-jadwal-cadangan-untuk-data-promo-disarankan). Aplikasi cukup membaca hasilnya. Kalau hasil itu tidak bisa diambil atau berumur lebih dari 6 jam, aplikasi membaca GamerPower langsung dan tetap menampilkan promo terakhir dari sumber lain sampai 2 hari.
+
+Setiap kali data dikumpulkan, promo yang sudah berakhir dibuang dan promo yang membuka halaman produk yang sama digabung. Tautan dicek sekitar 3 jam sekali. Yang dua kali berturut-turut tidak ditemukan (404 atau 410) disembunyikan sampai halamannya ada lagi. Situs yang menolak robot tidak bisa dipastikan, jadi promonya tetap ditampilkan. Status dan waktu sinkron tiap sumber ada di **Pengaturan**.
 
 Sumber bisa dinyalakan atau dimatikan di [tools/sources.json](tools/sources.json) tanpa merilis APK baru. Kalau sebuah sumber gagal tiga kali berturut-turut, pengembang mendapat email.
 
@@ -58,6 +60,14 @@ bash build.sh
 Laporan dari aplikasi masuk otomatis ke email pengembang kalau perantaranya sudah dipasang. Ikuti [panduan perantara](relay/README.md). Tanpa itu, laporan disiapkan di aplikasi email pengguna.
 
 Hasilnya `gratisin.apk`. Skrip membuat kunci uji lokal di `build/test.jks`. APK hasil build sendiri memakai tanda tangan berbeda dari APK di halaman rilis.
+
+## Merilis versi baru
+
+1. Naikkan versi di `AndroidManifest.xml` (nama dan kode), `Cargo.toml`, dan `Cargo.lock`.
+2. Tulis perubahannya di `CHANGELOG.md` dan di `RELEASES` dalam `assets/text.js`. Actions menolak build kalau versi atau catatannya tidak sama.
+3. Gabungkan ke `main`, lalu buka **Actions → APK → Run workflow**. Rilis terbit sekaligus dengan APK dan catatan dari `CHANGELOG.md`.
+
+Jangan menerbitkan rilis lewat halaman Releases. Selama APK-nya masih dibuat, aplikasi versi 3.5 mengira tidak ada pembaruan dan baru mengecek lagi 3 jam kemudian.
 
 ## Lisensi dan atribusi
 

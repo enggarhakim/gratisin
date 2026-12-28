@@ -1,5 +1,18 @@
 // Longer texts. Each pair is [Indonesia, English].
 const RELEASES=[
+ ['3.6',[
+  ['Pembaruan aplikasi lebih andal. Kalau GitHub sedang membatasi permintaan, Gratisin membaca info rilis dari jalur cadangan, dan unduhan yang terputus dicoba lagi.','More reliable app updates. When GitHub limits requests, Gratisin reads the release details from a backup, and interrupted downloads are tried again.'],
+  ['Tautan APK Gratisin di GitHub yang dibuka dari dalam aplikasi langsung diperiksa dan dipasang. Ada juga tombol untuk mengunduh lewat browser ponsel.','Gratisin APK links on GitHub opened inside the app are now checked and installed directly. There is also a button to download with your phone’s browser.'],
+  ['Setelah izin memasang aplikasi diberikan, pembaruan lanjut sendiri. Kalau gagal, penyebabnya ditampilkan.','After you allow app installs, the update continues by itself. If it fails, you see the reason.'],
+  ['Promo yang sudah berakhir dibersihkan dari data. Promo Epic Games hilang tepat pada jam berakhirnya.','Ended offers are removed from the data. Epic Games offers disappear at the exact time they end.'],
+  ['Tautan promo dicek berkala. Halaman yang dua kali tidak ditemukan tidak ditampilkan lagi.','Offer links are checked regularly. Pages that are missing twice in a row are no longer shown.'],
+  ['Promo yang membuka halaman produk yang sama digabung, walaupun judul atau alamatnya ditulis berbeda.','Offers that open the same product page are combined, even when the title or address is written differently.'],
+  ['Kalau server data terlambat, promo Epic Games, Android, dan iOS tetap tampil dan tidak lagi dihitung sebagai promo baru.','When the data server is late, Epic Games, Android, and iOS offers stay on the list and are no longer counted as new.'],
+  ['Riwayat versi 3.5 yang sempat terlewat sekarang ada di halaman Yang baru.','The missing version 3.5 notes are now in What’s new.']]],
+ ['3.5',[
+  ['Gratisin kini hanya menggunakan enggarhakim/gratisin untuk mengambil data promo dan memeriksa rilis.','Gratisin now uses only enggarhakim/gratisin for offer data and release checks.'],
+  ['Saat memperbarui dari 3.5, aplikasi memeriksa asal APK dan tag rilis. Jika checksum SHA-256 tidak tersedia atau tidak cocok, pemasangan dibatalkan.','When updating from 3.5, the app checks where the APK comes from and its release tag. If the SHA-256 checksum is missing or does not match, the installation is canceled.'],
+  ['Pengguna 3.3 perlu mengunduh APK secara manual dari halaman rilis. Pengguna 3.4 bisa membuka Pengaturan → Pembaruan aplikasi.','Version 3.3 users need to download the APK from the release page. Version 3.4 users can open Settings → App updates.']]],
  ['3.4',[
   ['Kategori sekarang memakai ikon tokonya, jadi lebih cepat dikenali.','Categories now show their store icon, so they are quicker to spot.'],
   ['Dua font baru yang enak dibaca: Atkinson Hyperlegible dan Plus Jakarta Sans. Totalnya jadi lima.','Two new easy-to-read fonts: Atkinson Hyperlegible and Plus Jakarta Sans, five in total.'],
@@ -64,6 +77,8 @@ const ABOUT=[
  [['Sumber data','Data sources'],[
   ['GamerPower','https://www.gamerpower.com/',['Game, DLC, Android, dan iOS','Games, DLC, Android, and iOS']],
   ['Epic Games Store','https://store.epicgames.com/free-games',['Game gratis mingguan','Weekly free games']],
+  ['AppSales','https://www.app-sales.net/nowfree/',['Aplikasi dan game Android','Android apps and games']],
+  ['CheapCharts','https://www.cheapcharts.com/us/itunes/apps/currently-free',['Aplikasi dan game iOS','iOS apps and games']],
   ['LootScraper','https://github.com/eikowagenknecht/lootscraper',['Cadangan kalau GamerPower bermasalah','Backup when GamerPower has problems']],
   ['Rates By Exchange Rate API','https://www.exchangerate-api.com',['Kurs dolar ke rupiah','US dollar to rupiah rate']],
   ['MyMemory','https://mymemory.translated.net/',['Terjemahan','Translation']]]],
