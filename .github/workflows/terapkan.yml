@@ -1,0 +1,19 @@
+name: Terapkan patch 3.6
+on:
+  push:
+    branches: [gratisin-3.6]
+    paths: [.github/workflows/terapkan.yml]
+permissions:
+  contents: write
+jobs:
+  terapkan:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - run: |
+          echo 'c88fa7f3eb2122e3b18e8de7e4e205cced8a3735ab183efd5c7704b2d7667853  perubahan.patch' | sha256sum -c -
+          git apply --unidiff-zero perubahan.patch
+          git rm -q perubahan.patch
+          git add -A
+          git -c user.name='Enggar Hakim' -c user.email='7885400+enggarhakim@users.noreply.github.com' commit -q -m 'Gratisin 3.6: pembaruan lebih andal, data promo lebih bersih, changelog 3.5'
+          git push origin HEAD:gratisin-3.6
