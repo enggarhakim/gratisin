@@ -24,9 +24,9 @@ Lalu build ulang APK.
 
 Alamat ini bisa dibaca orang dari APK. Karena itu skrip hanya mengirim ke satu alamat tetap, dan membatasi 20 laporan serta 300 terjemahan baru per jam untuk semua pengguna. Kalau disalahgunakan, buat deployment baru dan hapus yang lama.
 
-## 3. Jadwal cadangan untuk data promo (disarankan)
+## 3. Jadwal cadangan untuk data promo (opsional)
 
-GitHub tidak menjamin jadwal Actions berjalan tepat waktu. Pada 27 Desember 2026, jaraknya sampai sekitar 4 jam. Apps Script bisa memanggilnya tiap 30 menit.
+Bagian ini boleh dilewati. GitHub kadang menjalankan jadwalnya terlambat beberapa jam, dan aplikasi sudah mengambil langsung dari GamerPower kalau datanya lebih dari 6 jam. Pasang jadwal ini hanya kalau kamu ingin datanya konsisten diperbarui tiap 30 menit.
 
 1. Di GitHub, buat [fine-grained token](https://github.com/settings/personal-access-tokens/new). Pilih hanya repositori `gratisin`, lalu beri izin **Actions: Read and write**. Jangan beri izin lain.
 2. Di Apps Script, buka **Project Settings**, **Script Properties**, lalu tambahkan `GITHUB_TOKEN` berisi token itu. Jangan menulis token di dalam kode.
