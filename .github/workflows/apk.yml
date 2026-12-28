@@ -3,6 +3,8 @@ on:
   pull_request:
   release:
     types: [published]
+  # Cara merilis: naikkan versi di main, lalu Actions > APK > Run workflow. Rilisnya terbit sekaligus dengan APK-nya.
+  workflow_dispatch:
 permissions:
   contents: read
 jobs:
@@ -11,6 +13,7 @@ jobs:
     timeout-minutes: 40
     permissions:
       contents: write
+      actions: write
     env:
       RUSTUP_TOOLCHAIN: 1.85.1
     steps:
@@ -25,9 +28,28 @@ jobs:
           (yes || true) | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" 'platforms;android-34' 'build-tools;34.0.0' 'ndk;27.2.12479018' > /dev/null
           rustup toolchain install 1.85.1 --profile minimal -t aarch64-linux-android -t armv7-linux-androideabi -t x86_64-linux-android
       - name: Tes
-        run: cargo test --locked --lib
+        env:
+          TAG: ${{ github.event.release.tag_name }}
+        run: |
+          python3 tools/check_release.py $TAG
+          python3 -m unittest discover tools
+          cargo test --locked --lib
+      - name: Pastikan versi ini belum dirilis
+        if: github.event_name == 'workflow_dispatch'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          [ "$GITHUB_REF" = refs/heads/main ] || { echo '::error::Rilis hanya dibuat dari branch main.'; exit 1; }
+          version=$(sed -n 's/.*versionName="\([^"]*\)".*/\1/p' AndroidManifest.xml)
+          case "$version" in *.*.*) tag="v$version";; *) tag="v$version.0";; esac
+          if gh release view "$tag" --repo "$GITHUB_REPOSITORY" > /dev/null 2>&1; then
+            echo "::error::$tag sudah dirilis. Naikkan versinya dulu."
+            exit 1
+          fi
+          echo "NEW_TAG=$tag" >> "$GITHUB_ENV"
+          echo "NEW_NAME=Gratisin $version" >> "$GITHUB_ENV"
       - name: Kunci rilis
-        if: github.event_name == 'release'
+        if: github.event_name != 'pull_request'
         env:
           KEYSTORE: ${{ secrets.KEYSTORE_BASE64 }}
           PRERELEASE: ${{ github.event.release.prerelease }}
@@ -79,3 +101,16 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           TAG: ${{ github.event.release.tag_name }}
         run: gh release upload "$TAG" "$APK" --clobber --repo "$GITHUB_REPOSITORY"
+      - name: Terbitkan rilis bersama APK
+        if: github.event_name == 'workflow_dispatch'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          python3 tools/check_release.py --notes > "$RUNNER_TEMP/catatan.md"
+          gh release create "$NEW_TAG" "$APK" --latest --target "$GITHUB_SHA" --title "$NEW_NAME" --notes-file "$RUNNER_TEMP/catatan.md" --repo "$GITHUB_REPOSITORY"
+      - name: Perbarui info rilis untuk aplikasi
+        if: github.event_name != 'pull_request'
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow run data.yml --ref main --repo "$GITHUB_REPOSITORY"
