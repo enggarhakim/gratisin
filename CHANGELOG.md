@@ -1,5 +1,12 @@
 # Riwayat perubahan
 
+## Belum dirilis
+
+- Kode Gratisin sekarang memakai lisensi MIT. Font, ikon, dan pustaka pihak lain dicatat di [THIRD-PARTY.md](THIRD-PARTY.md).
+- README ditulis ulang supaya lebih mudah dipahami, dengan cara memasang, cara mengambil promo, dan tanya jawab.
+- Panduan perantara menjelaskan bahwa jadwal cadangan data promo tidak wajib dipasang.
+- Salinan `UFL.txt` di folder `assets` dihapus dari repo karena selalu dibuat ulang saat APK dibuat.
+
 ## 3.7
 
 - ID aplikasi berganti dari `id.freegames.app` menjadi `id.nggr.gratisin`, jadi Android menganggap versi ini sebagai aplikasi baru.
