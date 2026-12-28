@@ -68,6 +68,12 @@ public class BrowserActivity extends Activity {
             @Override public boolean shouldOverrideUrlLoading(WebView v, WebResourceRequest r) {
                 Uri u = r.getUrl();
                 String scheme = String.valueOf(u.getScheme());
+                // Gratisin's own APK goes through the updater, which checks it and opens Android's installer.
+                if (r.isForMainFrame() && Updater.apk(u.toString()) && Updater.screen.get() != null) {
+                    Updater.screen.get().script("fromGithub('" + u + "')");
+                    finish();
+                    return true;
+                }
                 if (scheme.equals("https") || scheme.equals("http"))
                     return r.isForMainFrame() && "play.google.com".equals(u.getHost()) && Links.inApp(BrowserActivity.this, u);
                 if (r.isForMainFrame() && (r.hasGesture() || r.isRedirect())) launch(u);
@@ -84,7 +90,10 @@ public class BrowserActivity extends Activity {
             }
             @Override public void onReceivedTitle(WebView v, String t) { title.setText(t); }
         });
-        web.setDownloadListener((url, agent, disposition, mime, size) -> outside(Uri.parse(url)));
+        web.setDownloadListener((url, agent, disposition, mime, size) -> {
+            Uri u = Uri.parse(url);
+            if (!"https".equals(u.getScheme()) || !Links.browser(this, u)) outside(u);
+        });
         root.addView(web, new LinearLayout.LayoutParams(-1, 0, 1));
         setContentView(root);
         title.setText(start.getHost());

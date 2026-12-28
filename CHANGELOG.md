@@ -1,5 +1,16 @@
 # Riwayat perubahan
 
+## 3.6
+
+- Pembaruan aplikasi lebih andal. Kalau GitHub sedang membatasi permintaan, Gratisin membaca info rilis dari jalur cadangan, dan unduhan yang terputus dicoba lagi.
+- Tautan APK Gratisin di GitHub yang dibuka dari dalam aplikasi langsung diperiksa dan dipasang. Ada juga tombol untuk mengunduh lewat browser ponsel.
+- Setelah izin memasang aplikasi diberikan, pembaruan lanjut sendiri. Kalau gagal, penyebabnya ditampilkan.
+- Promo yang sudah berakhir dibersihkan dari data. Promo Epic Games hilang tepat pada jam berakhirnya.
+- Tautan promo dicek berkala. Halaman yang dua kali tidak ditemukan tidak ditampilkan lagi.
+- Promo yang membuka halaman produk yang sama digabung, walaupun judul atau alamatnya ditulis berbeda.
+- Kalau server data terlambat, promo Epic Games, Android, dan iOS tetap tampil dan tidak lagi dihitung sebagai promo baru.
+- Riwayat versi 3.5 yang sempat terlewat sekarang ada di halaman Yang baru.
+
 ## 3.5
 
 - Gratisin kini hanya menggunakan enggarhakim/gratisin untuk mengambil data promo dan memeriksa rilis.

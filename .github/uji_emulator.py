@@ -115,6 +115,12 @@ try:
     shot('9-sumber')
     print('--- SUMBER\n' + '\n'.join(texts()))
     print('--- JALUR', 'langsung' if 'Feed unavailable' in adb('logcat', '-d') else 'server')
+    tap(r'^Tutup$')
+    tap(r'^Lainnya$')
+    built = re.search(r'versionName="([^"]+)"', open('AndroidManifest.xml', encoding='utf-8').read()).group(1)
+    tap(r'^Yang baru')
+    wait('^Versi ' + re.escape(built) + '$')
+    shot('9-yang-baru')
     if len(sys.argv) > 2:
         # Versi buatan yang lebih tua harus menemukan rilis terbaru dan sampai ke layar pemasangan Android.
         adb('uninstall', APP)

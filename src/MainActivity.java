@@ -26,6 +26,8 @@ public class MainActivity extends Activity {
         for (String f : new String[]{"Ubuntu.ttf", "Inter.ttf", "Atkinson.ttf", "Jakarta.ttf", "Cousine.ttf"}) FILES.put(f, new String[]{"font/ttf", f});
         for (String f : new String[]{"UFL.txt", "Inter-OFL.txt", "Atkinson-OFL.txt", "Jakarta-OFL.txt", "Cousine-OFL.txt"}) FILES.put(f, new String[]{"text/plain", f});
     }
+    /** True while this screen is visible. */
+    static volatile boolean front;
     private WebView web;
 
     @Override public void onCreate(Bundle state) {
@@ -84,12 +86,20 @@ public class MainActivity extends Activity {
         @JavascriptInterface public void autoUpdate(boolean on) { Catalog.prefs(MainActivity.this).edit().putBoolean("autoUpdate", on).apply(); }
         /** False when Android first needs permission to install apps from Gratisin; its settings page then opens. */
         @JavascriptInterface public boolean install(String url, String digest) {
-            if (Build.VERSION.SDK_INT >= 26 && !getPackageManager().canRequestPackageInstalls()) {
+            if (!canInstall()) {
                 runOnUiThread(() -> Links.start(MainActivity.this, new Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES, Uri.parse("package:" + getPackageName()))));
                 return false;
             }
             Updater.install(getApplicationContext(), url, digest);
             return true;
+        }
+        @JavascriptInterface public boolean canInstall() {
+            return Build.VERSION.SDK_INT < 26 || getPackageManager().canRequestPackageInstalls();
+        }
+        /** The APK or release page in the phone's own browser, for when installing from the app does not work. */
+        @JavascriptInterface public void download(String url) {
+            if (Updater.apk(url) || url.equals(String.format(Config.REPO, Config.NAMES[0]) + "/releases/latest"))
+                runOnUiThread(() -> Links.browser(MainActivity.this, Uri.parse(url)));
         }
         @JavascriptInterface public String device() {
             return "Android " + Build.VERSION.RELEASE + " · " + Build.MANUFACTURER + " " + Build.MODEL;
@@ -147,8 +157,11 @@ public class MainActivity extends Activity {
     }
     @Override protected void onResume() {
         super.onResume();
+        front = true;
+        Updater.confirm(this, null);
         if (web != null) web.evaluateJavascript("window.resumed && resumed()", null);
     }
+    @Override protected void onPause() { super.onPause(); front = false; }
     @Override public void onBackPressed() {
         web.evaluateJavascript("window.goBack && goBack()", result -> {
             if (!"true".equals(result)) finish();

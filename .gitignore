@@ -10,3 +10,4 @@ assets/UFL.txt
 assets/Inter*
 assets/Cousine*
 check.sh
+__pycache__/

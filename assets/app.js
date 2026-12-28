@@ -68,6 +68,8 @@ const name=g=>g.title.replace(/\s*(\((Epic Games( Store)?|Steam|GOG|Itch\.?io|In
 const mobile=g=>['Google Play','App Store'].includes(g.platforms);
 const ends=g=>/^20\d\d-\d\d-\d\d/.test(g.end_date)?g.end_date.slice(0,10):'';
 function active(g){
+ // Epic Games gives the exact time, other sources only a date.
+ if(g.ends)return Date.parse(g.ends)>Date.now();
  const d=new Date(),today=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
  return !ends(g)||ends(g)>=today
 }
@@ -295,7 +297,8 @@ function options(){
  '<button class="row" data-go="battery"><span>'+t('Penghemat baterai','Battery optimization')+'<small id="batteryHelp"></small></span>'+icon(I.next)+'</button></div>',
   update:()=>'<div>'+
  '<label class="row"><span>'+t('Cek otomatis','Check automatically')+'<small>'+t('Kamu dikabari begitu ada versi baru','You are told when a new version is out')+'</small></span><input id="auto" type="checkbox" role="switch"'+(auto?' checked':'')+'></label>'+
- '<button class="row" data-go="update"><span><span id="updLabel"></span><small id="updHelp"></small></span>'+icon(I.next)+'</button></div>',
+ '<button class="row" data-go="update"><span><span id="updLabel"></span><small id="updHelp"></small></span>'+icon(I.next)+'</button>'+
+ '<button class="row" data-go="apk"><span>'+t('Unduh APK dari GitHub','Download the APK from GitHub')+'<small>'+t('Dibuka di browser ponsel. Setelah selesai, buka berkasnya untuk memasang','Opens in your phone’s browser. When it is done, open the file to install')+'</small></span>'+icon(I.out)+'</button></div>',
   sources:()=>'<div class="sources">'+
  sources+
  '<button class="row" data-go="sync"><span>'+t('Cek semua sumber sekarang','Check all sources now')+'<small>'+t('Daftar promo ikut diperbarui','This also refreshes the offers')+'</small></span>'+icon(I.next)+'</button>'+
@@ -328,12 +331,13 @@ $('sheet').onclick=e=>{
  else if(id==='battery'){if(app)app.battery()}
  else if(id==='share'){if(app)app.share(t('Gratisin mengumpulkan game dan aplikasi yang sedang gratis. Unduh di ','Gratisin collects games and apps that are free right now. Get it at ')+repo()+'/releases/latest')}
  else if(id==='update')goUpdate();
+ else if(id==='apk'){if(app)app.download(update&&update.url&&update.from===app.version()?update.url:REPO+'/releases/latest')}
  else if(id==='sync')load();
  else if(id==='tour')startTour();
  else sub(id)
 };
 /* ---------- app updates ---------- */
-let auto=disk.get('auto',true),update=disk.get('update',null),state='',percent=0;
+let auto=disk.get('auto',true),update=disk.get('update',null),state='',percent=0,reason='';
 const ready=()=>update&&update.newer&&update.from===(app?app.version():'')?update:null;
 async function checkUpdate(){
  if(state==='check')return;
@@ -351,27 +355,48 @@ function showUpdate(){
  if(u)$('update').textContent=t('Versi ','Version ')+u.version+t(' sudah tersedia. Ketuk untuk memperbarui.',' is available. Tap to update.');
  if(!$('updLabel'))return;
  $('updLabel').textContent=u?t('Pasang versi ','Install version ')+u.version:t('Cek pembaruan','Check for updates');
+ const wait=!u&&update&&update.pending&&update.from===(app?app.version():'');
  $('updHelp').textContent=({
   check:t('Mengecek…','Checking…'),
   offline:t('Belum bisa mengecek. Coba lagi nanti','Could not check. Try again later'),
-  allow:t('Izinkan Gratisin memasang aplikasi, lalu ketuk lagi','Allow Gratisin to install apps, then tap again'),
+  allow:t('Izinkan Gratisin memasang aplikasi, lalu kembali ke sini. Pembaruannya lanjut sendiri','Allow Gratisin to install apps, then come back here. The update continues by itself'),
   download:t('Mengunduh ','Downloading ')+percent+'%',
   confirm:t('Selesai diunduh. Setujui pemasangannya','Downloaded. Confirm the installation'),
   canceled:t('Pemasangan dibatalkan','Installation canceled'),
-  failed:t('Gagal memasang. Coba lagi, atau unduh dari GitHub','Could not install. Try again, or download it from GitHub')
- })[state]||(u?t('Unduh dan pasang langsung dari sini','Download and install from here'):update&&update.at?t('Sudah versi terbaru · dicek ','Up to date · checked ')+clock(update.at):t('Belum pernah dicek','Not checked yet'))
+  failed:({
+   network:t('Unduhan terputus. Cek internetmu, lalu coba lagi','The download was interrupted. Check your connection and try again'),
+   checksum:t('Berkas unduhan tidak cocok dengan rilisnya, jadi tidak dipasang. Coba lagi nanti','The download does not match the release, so it was not installed. Try again later'),
+   storage:t('Penyimpanan ponsel penuh. Kosongkan sedikit, lalu coba lagi','Your phone is out of storage. Free some space and try again'),
+   signature:t('Gratisin yang terpasang bukan dari halaman rilis GitHub. Copot dulu, lalu pasang APK dari GitHub','The installed Gratisin did not come from the GitHub releases. Uninstall it, then install the APK from GitHub'),
+   blocked:t('Pemasangan diblokir ponsel. Unduh APK dari GitHub lewat tombol di bawah','Your phone blocked the installation. Download the APK from GitHub with the button below')
+  })[reason]||t('Gagal memasang. Coba lagi, atau unduh APK dari GitHub lewat tombol di bawah','Could not install. Try again, or download the APK from GitHub with the button below')
+ })[state]||(wait?t('Versi ','Version ')+update.version+t(' sedang disiapkan. Coba lagi beberapa menit lagi',' is being prepared. Try again in a few minutes'):u?t('Unduh dan pasang langsung dari sini','Download and install from here'):update&&update.at?t('Sudah versi terbaru · dicek ','Up to date · checked ')+clock(update.at):t('Belum pernah dicek','Not checked yet'))
 }
 function goUpdate(){
  const u=ready();
- if(['check','download'].includes(state))return;
+ if(['check','download'].includes(state)||!app&&u)return;
  if(!u){checkUpdate();return}
- if(app.install(u.url,u.digest)){state='download';percent=0}else state='allow';
+ if(app.install(u.url,u.digest)){state='download';percent=0;disk.set('allow',0)}else{state='allow';disk.set('allow',Date.now())}
  showUpdate()
 }
+/** Goes on after the person allowed installs. Android may restart the app when that permission changes. */
+function afterAllow(){
+ const asked=disk.get('allow',0);
+ if(!asked||!app||!app.canInstall())return;
+ disk.set('allow',0);
+ if(Date.now()-asked<6e5&&ready()){topic='update';show('settings');goUpdate()}
+}
+/** Called by the built-in browser when a Gratisin APK on GitHub is tapped. */
+async function fromGithub(url){
+ topic='update';show('settings');
+ if(!ready())await checkUpdate();
+ const u=ready();
+ if(u&&u.url===url)goUpdate();else app.download(url)
+}
 /** Called by Android while an update downloads and installs. */
-function updateState(next,n){state=next;percent=n;showUpdate()}
+function updateState(next,n,why){state=next;percent=n;reason=why||'';showUpdate()}
 $('update').onclick=()=>{topic='update';show('settings');goUpdate()};
-function autoCheck(){if(auto&&(!update||update.from!==(app?app.version():'')||Date.now()-update.at>108e5))checkUpdate()}
+function autoCheck(){if(auto&&(!update||update.from!==(app?app.version():'')||Date.now()-update.at>(update.pending?6e5:108e5)))checkUpdate()}
 
 function syncNotice(asked){
  if(!$('notify'))return;
@@ -470,7 +495,7 @@ $('home').onclick=()=>{if(page==='feed')pos=0;show('feed')};
 $('prefs').onclick=()=>{topic='';show('settings')};
 $('refresh').onclick=load;
 /** Called by Android each time the app comes back to the front. */
-function resumed(){applyTheme();syncNotice(false);refreshOld();autoCheck()}
+function resumed(){applyTheme();syncNotice(false);afterAllow();refreshOld();autoCheck()}
 function refreshOld(){if(loadedAt&&Date.now()-loadedAt>6e5)load()}
 // The list also stays current while the app is left open.
 setInterval(()=>{if(!document.hidden)refreshOld()},6e4);
@@ -482,3 +507,4 @@ const seen=disk.get('seen','');disk.set('seen',RELEASES[0][0]);
 if(!disk.get('toured',false)){
  if(upgraded){disk.set('toured',true);sub('news')}else startTour()
 }else if(seen!==RELEASES[0][0])sub('news');
+else afterAllow();

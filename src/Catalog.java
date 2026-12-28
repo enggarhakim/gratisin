@@ -78,18 +78,20 @@ public class Catalog extends JobService {
             return new JSONObject(previous);
         }
     }
-    /** The list gathered on GitHub, unless it cannot be read or has stopped updating. */
+    /** GitHub may skip scheduled runs. After this long GamerPower is read directly as well. */
+    private static final long LATE=21600000L,DAY=86400000L;
+    /** The list gathered on GitHub, unless it cannot be read. */
     private static JSONObject central(SharedPreferences p) throws Exception {
         long now=System.currentTimeMillis();
         JSONObject feed=new JSONObject(Remote.project(Config.FEED+"?t="+now/300000));
         long made=feed.getLong("generated");
-        if(feed.getInt("v")!=1||feed.getJSONArray("items").length()==0||now-made>21600000L) throw new IOException("Feed is old");
+        if(feed.getInt("v")!=1||feed.getJSONArray("items").length()==0) throw new IOException("Feed is empty");
         feed.getJSONObject("status").put("Server",new JSONObject().put("ok",true).put("tried",now).put("synced",made).put("changed",made));
         p.edit().putString("central",feed.toString()).apply();
         return feed;
     }
-    /** Straight from GamerPower, for when the gathered list is unavailable. */
-    private static JSONObject direct(SharedPreferences p) throws Exception {
+    /** Straight from GamerPower, for when the gathered list is unavailable or late. late is that list, or null. */
+    private static JSONObject direct(SharedPreferences p,JSONObject late) throws Exception {
         ExecutorService pool=Executors.newFixedThreadPool(2);
         Future<JSONObject> rate=pool.submit(()->exchange(p));
         Future<String> offers=pool.submit(()->resolve(p,process(0,Remote.get("https://www.gamerpower.com/api/giveaways"))));
@@ -111,22 +113,39 @@ public class Catalog extends JobService {
         pool.shutdownNow();
         mark(p,"Server",null);
         JSONObject status=new JSONObject(p.getString("status","{}"));
-        for(String old:new String[]{"AppSales","CheapCharts","Apple"}) status.remove(old);
+        for(String old:new String[]{"AppSales","CheapCharts","Apple","Epic"}) status.remove(old);
+        if(late!=null) status.put("Server",late.getJSONObject("status").getJSONObject("Server"));
         // Nothing fresh at all: the last gathered list is more complete than the last direct one.
         String saved=p.getString("central",null);
         if(failed.length()>0&&saved!=null) return new JSONObject(saved).put("status",status).put("failed",failed);
-        JSONObject times=new JSONObject();
+        // The other sources are only on the gathered list, so keep their last offers for two days.
+        JSONObject times=new JSONObject(),last=saved==null?null:new JSONObject(saved);
+        JSONArray rest=new JSONArray(),upcoming=new JSONArray();
+        if(last!=null&&System.currentTimeMillis()-last.getLong("generated")<2*DAY){
+            JSONArray groups=last.getJSONArray("items");
+            for(int i=0;i<groups.length();i++){
+                JSONArray listed=groups.getJSONObject(i).getJSONArray("offers");
+                for(int j=0;j<listed.length();j++)
+                    if(!listed.getJSONObject(j).getString("id").startsWith("gp-")) rest.put(listed.getJSONObject(j));
+            }
+            for(String source:new String[]{"Epic","AppSales","CheapCharts"}){
+                JSONObject s=last.getJSONObject("status").optJSONObject(source);
+                if(s==null) continue;
+                status.put(source,s);
+                if(s.has("synced")) times.put(source,s.getLong("synced"));
+            }
+            if(last.has("upcoming")) upcoming=last.getJSONArray("upcoming");
+        }
         if(status.getJSONObject("GamerPower").has("synced")) times.put("GamerPower",status.getJSONObject("GamerPower").getLong("synced"));
-        return new JSONObject().put("items",new JSONArray(process(4,"["+text+"]"))).put("times",times).put("status",status).put("fx",fx).put("failed",failed);
+        return new JSONObject().put("items",new JSONArray(process(4,"["+text+","+rest+"]"))).put("upcoming",upcoming).put("times",times).put("status",status).put("fx",fx).put("failed",failed);
     }
     static synchronized String load(Context ctx,boolean notify) throws Exception {
         SharedPreferences p=prefs(ctx);
-        JSONObject feed;
+        JSONObject feed=null;
         try{feed=central(p);}
-        catch(Exception e){
-            android.util.Log.w("Gratisin","Feed unavailable: "+e);
-            feed=direct(p);
-        }
+        catch(Exception e){android.util.Log.w("Gratisin","Feed unavailable: "+e);}
+        boolean gathered=feed!=null&&System.currentTimeMillis()-feed.getLong("generated")<LATE;
+        if(!gathered) feed=direct(p,feed);
         JSONArray items=feed.getJSONArray("items");
         boolean failed=feed.getJSONArray("failed").length()>0;
         Set<String> before=p.getStringSet("products",null);
@@ -136,7 +155,8 @@ public class Catalog extends JobService {
             String id=items.getJSONObject(j).getString("key");
             if(current.add(id)&&before!=null&&!before.contains(id))total++;
         }
-        if(failed&&before!=null)current.addAll(before);
+        // An incomplete list must not make the missing offers look new next time.
+        if((failed||!gathered)&&before!=null)current.addAll(before);
         if(items.length()>0)p.edit().putStringSet("products",current).apply();
         if(notify&&total>0&&enabled(ctx))
             post(ctx,42,total+(prefs(ctx).getBoolean("en",false)?" new offers to explore":" promo gratis baru"));
@@ -156,7 +176,7 @@ public class Catalog extends JobService {
         JobScheduler scheduler=(JobScheduler)ctx.getSystemService(JOB_SCHEDULER_SERVICE);
         for(JobInfo job:scheduler.getAllPendingJobs()) if(job.getId()==42) return;
         scheduler.schedule(new JobInfo.Builder(42,new ComponentName(ctx,Catalog.class))
-            .setRequiredNetworkType(JobInfo.NETWORK_TYPE_ANY).setPeriodic(21600000L).setPersisted(true).build());
+            .setRequiredNetworkType(JobInfo.NETWORK_TYPE_ANY).setPeriodic(LATE).setPersisted(true).build());
     }
     /** Shows a sample notification and says whether Android accepted it. */
     static boolean test(Context ctx){

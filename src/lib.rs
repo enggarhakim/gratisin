@@ -151,6 +151,45 @@ fn store_of(url: &str) -> Option<&'static str> {
     })
     .map(|(_, name)| name)
 }
+/// The product page a link opens, however the address is written, or None for
+/// pages that can hold several offers.
+fn product_page(url: &str) -> Option<String> {
+    let rest = url.strip_prefix("https://")?;
+    let (address, query) = match rest.split('#').next()?.split_once('?') {
+        Some((a, q)) => (a, q),
+        None => (rest.split('#').next()?, ""),
+    };
+    let (host, path) = address.split_once('/')?;
+    let host = host.to_lowercase();
+    let parts: Vec<_> = path.split('/').filter(|p| !p.is_empty()).collect();
+    let after = |name: &str| {
+        let at = parts.iter().position(|p| *p == name)?;
+        parts.get(at + 1).map(|p| p.to_lowercase())
+    };
+    // The same giveaway is listed on na., eu. and www.alienwarearena.com.
+    if host == "alienwarearena.com" || host.ends_with(".alienwarearena.com") {
+        return Some(format!("alienware/{}", after("show")?));
+    }
+    let store = store_of(url)?;
+    let id = match store {
+        "Steam" => ["app", "sub", "bundle"]
+            .iter()
+            .find_map(|kind| Some(format!("{kind}/{}", after(kind)?)))?,
+        "Epic Games Store" => after("p").or_else(|| after("bundles"))?,
+        "GOG" => after("game")?,
+        "Itch.io" => format!("{host}/{}", parts.first()?.to_lowercase()),
+        "Android" => query
+            .split('&')
+            .find_map(|p| p.strip_prefix("id="))?
+            .to_owned(),
+        "iOS" => parts
+            .iter()
+            .find(|p| p.strip_prefix("id").is_some_and(|n| n.parse::<u64>().is_ok()))?
+            .to_string(),
+        _ => return None,
+    };
+    Some(format!("{store}/{id}"))
+}
 /// Categories shown in the app. Codes for games that belong to no store or
 /// console go to "Bonus".
 fn tags(g: &Value) -> Vec<&'static str> {
@@ -241,6 +280,7 @@ fn merge(s: &str) -> Option<Value> {
     let mut seen = HashSet::new();
     let mut by_title = std::collections::HashMap::<String, usize>::new();
     let mut by_url = std::collections::HashMap::<String, usize>::new();
+    let mut by_page = std::collections::HashMap::<String, usize>::new();
     for n in 0..lists.iter().map(|l| l.len()).max().unwrap_or(0) {
         for group in &lists {
             let Some(item) = group.get(n) else { continue };
@@ -254,22 +294,39 @@ fn merge(s: &str) -> Option<Value> {
             if !seen.insert(id) {
                 continue;
             }
+            let target = item["link"].as_str().unwrap_or(url);
+            // Several DLC giveaways can open the same store page, so there only
+            // whole games count as the same product.
+            let page = product_page(target)
+                .filter(|p| !key.starts_with("loot:") || p.starts_with("alienware/"));
             let same_url = by_url.get(url).copied();
             let idx = same_url
+                .or_else(|| page.as_ref().and_then(|p| by_page.get(p).copied()))
                 .or_else(|| by_title.get(&key).copied())
                 .unwrap_or_else(|| {
                     result.push(json!({"key":key,"offers":[]}));
                     result.len() - 1
                 });
             by_title.insert(key, idx);
+            let same_page = page.is_some_and(|p| by_page.insert(p, idx).is_some());
             // Two sources can list the same offer in the same store: keep the first.
-            let store = json!(item["link"].as_str().and_then(store_of));
+            let store = json!(store_of(target));
             let listed = !store.is_null()
                 && result[idx]["offers"]
                     .as_array()?
                     .iter()
                     .any(|o| o["store"] == store);
-            if same_url.is_none() && !listed {
+            if same_url.is_some() || same_page || listed {
+                // The one that is kept still learns the exact end time.
+                if item["ends"].is_string() {
+                    for offer in result[idx]["offers"].as_array_mut()? {
+                        if offer["store"] == store && !offer["ends"].is_string() {
+                            offer["ends"] = item["ends"].clone();
+                            offer["end_date"] = item["end_date"].clone();
+                        }
+                    }
+                }
+            } else {
                 by_url.insert(url.to_owned(), idx);
                 let mut offer = item.clone();
                 offer["tags"] = json!(tags(item));
@@ -439,6 +496,36 @@ mod tests {
         assert_eq!(v.as_array().unwrap().len(), 1);
         assert_eq!(v[0]["offers"].as_array().unwrap().len(), 1);
         assert_eq!(v[0]["offers"][0]["id"], "gp-1");
+    }
+    #[test]
+    fn one_card_per_product_page() {
+        let offer = |id: &str, title: &str, kind: &str, open: &str, link: Option<&str>| {
+            json!({"id":id,"title":title,"type":kind,"platforms":"PC","open_giveaway_url":open,"link":link})
+        };
+        let cards = |a: Value, b: Value| merge(&json!([[a], [b]]).to_string()).unwrap();
+        let single = |v: Value| v.as_array().unwrap().len() == 1 && v[0]["offers"].as_array().unwrap().len() == 1;
+        // Same page, other title and locale. The exact end time is kept.
+        let mut b = offer("epic-2", "Beat: Definitive", "Game", "u2", Some("https://store.epicgames.com/p/beat-1"));
+        b["ends"] = json!("2026-12-28T16:00:00.000Z");
+        let v = cards(offer("gp-1", "Beat", "Game", "u1", Some("https://store.epicgames.com/en-US/p/beat-1?x=1")), b);
+        assert_eq!(v[0]["offers"][0]["ends"], "2026-12-28T16:00:00.000Z");
+        assert!(single(v));
+        // Google Play from GamerPower and AppSales.
+        assert!(single(cards(
+            offer("gp-1", "Pro app", "Game", "u1", Some("https://play.google.com/store/apps/details?hl=en&id=a.b")),
+            offer("play-a.b", "Pro app: tools", "Mobile", "https://play.google.com/store/apps/details?id=a.b&gl=ID", None),
+        )));
+        // Regional copies of one Alienware giveaway.
+        assert!(single(cards(
+            offer("gp-1", "Pack A", "DLC", "u1", Some("https://na.alienwarearena.com/ucf/show/12/boards/x")),
+            offer("gp-2", "Pack A key", "DLC", "u2", Some("https://www.alienwarearena.com/ucf/show/12/boards/x")),
+        )));
+        // Different DLC claimed on the page of the same game, and pages that hold several offers.
+        for link in ["https://store.steampowered.com/app/1/", "https://www.bungie.net/en/user/coderedemption"] {
+            let v = cards(offer("gp-1", "Pack A", "DLC", "u1", Some(link)), offer("gp-2", "Pack B", "DLC", "u2", Some(link)));
+            assert_eq!(v.as_array().unwrap().len(), 2);
+        }
+        assert_eq!(product_page("https://store.epicgames.com/mobile?lang=en-US"), None);
     }
     #[test]
     fn lookalike_hosts_are_not_stores() {
