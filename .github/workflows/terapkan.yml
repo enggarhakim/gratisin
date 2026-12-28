@@ -1,0 +1,19 @@
+name: Terapkan patch 3.7
+on:
+  push:
+    branches: [gratisin-3.7]
+    paths: [.github/workflows/terapkan.yml]
+permissions:
+  contents: write
+jobs:
+  terapkan:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - run: |
+          echo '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' | base64 -d | xz -d > "$RUNNER_TEMP/p"
+          echo "2ac4ae372eac97d3e14b54351cf44938cbfd99275dbc2c7f6cb59157904c77cb  $RUNNER_TEMP/p" | sha256sum -c -
+          git apply --unidiff-zero "$RUNNER_TEMP/p"
+          git add -A
+          git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -q -m 'Gratisin 3.7: ID aplikasi menjadi id.nggr.gratisin'
+          git push origin HEAD:gratisin-3.7
