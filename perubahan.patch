@@ -1,0 +1,792 @@
+diff --git a/.github/uji_emulator.py b/.github/uji_emulator.py
+--- a/.github/uji_emulator.py
++++ b/.github/uji_emulator.py
+@@ -117,0 +118,6 @@
++    tap(r'^Tutup$')
++    tap(r'^Lainnya$')
++    built = re.search(r'versionName="([^"]+)"', open('AndroidManifest.xml', encoding='utf-8').read()).group(1)
++    tap(r'^Yang baru')
++    wait('^Versi ' + re.escape(built) + '$')
++    shot('9-yang-baru')
+diff --git a/.gitignore b/.gitignore
+--- a/.gitignore
++++ b/.gitignore
+@@ -12,0 +13 @@
++__pycache__/
+diff --git a/AndroidManifest.xml b/AndroidManifest.xml
+--- a/AndroidManifest.xml
++++ b/AndroidManifest.xml
+@@ -1 +1 @@
+-<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="id.freegames.app" android:versionName="3.5" android:versionCode="11">
++<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="id.freegames.app" android:versionName="3.6" android:versionCode="12">
+diff --git a/CHANGELOG.md b/CHANGELOG.md
+--- a/CHANGELOG.md
++++ b/CHANGELOG.md
+@@ -2,0 +3,11 @@
++## 3.6
++
++- Pembaruan aplikasi lebih andal. Kalau GitHub sedang membatasi permintaan, Gratisin membaca info rilis dari jalur cadangan, dan unduhan yang terputus dicoba lagi.
++- Tautan APK Gratisin di GitHub yang dibuka dari dalam aplikasi langsung diperiksa dan dipasang. Ada juga tombol untuk mengunduh lewat browser ponsel.
++- Setelah izin memasang aplikasi diberikan, pembaruan lanjut sendiri. Kalau gagal, penyebabnya ditampilkan.
++- Promo yang sudah berakhir dibersihkan dari data. Promo Epic Games hilang tepat pada jam berakhirnya.
++- Tautan promo dicek berkala. Halaman yang dua kali tidak ditemukan tidak ditampilkan lagi.
++- Promo yang membuka halaman produk yang sama digabung, walaupun judul atau alamatnya ditulis berbeda.
++- Kalau server data terlambat, promo Epic Games, Android, dan iOS tetap tampil dan tidak lagi dihitung sebagai promo baru.
++- Riwayat versi 3.5 yang sempat terlewat sekarang ada di halaman Yang baru.
++
+diff --git a/Cargo.lock b/Cargo.lock
+--- a/Cargo.lock
++++ b/Cargo.lock
+@@ -35 +35 @@
+-version = "3.5.0"
++version = "3.6.0"
+diff --git a/Cargo.toml b/Cargo.toml
+--- a/Cargo.toml
++++ b/Cargo.toml
+@@ -3 +3 @@
+-version = "3.5.0"
++version = "3.6.0"
+diff --git a/README.md b/README.md
+--- a/README.md
++++ b/README.md
+@@ -44 +44,3 @@
+-[GitHub Actions](https://github.com/enggarhakim/gratisin/actions/workflows/data.yml) dijadwalkan mengumpulkan data pada menit ke-13 dan ke-43 setiap jam lewat [tools/collect.py](tools/collect.py) dan menyimpannya di branch [data](../../tree/data). Aplikasi cukup membaca hasilnya. Kalau hasil itu tidak bisa diambil atau berumur lebih dari 6 jam, aplikasi membaca GamerPower langsung. Status dan waktu sinkron tiap sumber ada di **Pengaturan**.
++[GitHub Actions](https://github.com/enggarhakim/gratisin/actions/workflows/data.yml) mengumpulkan data sekitar tiap setengah jam lewat [tools/collect.py](tools/collect.py) dan menyimpannya di branch [data](../../tree/data). Jadwal GitHub bisa terlambat, jadi sebaiknya pasang juga [jadwal cadangan](relay/README.md#3-jadwal-cadangan-untuk-data-promo-disarankan). Aplikasi cukup membaca hasilnya. Kalau hasil itu tidak bisa diambil atau berumur lebih dari 6 jam, aplikasi membaca GamerPower langsung dan tetap menampilkan promo terakhir dari sumber lain sampai 2 hari.
++
++Setiap kali data dikumpulkan, promo yang sudah berakhir dibuang dan promo yang membuka halaman produk yang sama digabung. Tautan dicek sekitar 3 jam sekali. Yang dua kali berturut-turut tidak ditemukan (404 atau 410) disembunyikan sampai halamannya ada lagi. Situs yang menolak robot tidak bisa dipastikan, jadi promonya tetap ditampilkan. Status dan waktu sinkron tiap sumber ada di **Pengaturan**.
+@@ -61,0 +64,8 @@
++## Merilis versi baru
++
++1. Naikkan versi di `AndroidManifest.xml` (nama dan kode), `Cargo.toml`, dan `Cargo.lock`.
++2. Tulis perubahannya di `CHANGELOG.md` dan di `RELEASES` dalam `assets/text.js`. Actions menolak build kalau versi atau catatannya tidak sama.
++3. Gabungkan ke `main`, lalu buka **Actions → APK → Run workflow**. Rilis terbit sekaligus dengan APK dan catatan dari `CHANGELOG.md`.
++
++Jangan menerbitkan rilis lewat halaman Releases. Selama APK-nya masih dibuat, aplikasi versi 3.5 mengira tidak ada pembaruan dan baru mengecek lagi 3 jam kemudian.
++
+diff --git a/assets/app.js b/assets/app.js
+--- a/assets/app.js
++++ b/assets/app.js
+@@ -70,0 +71,2 @@
++ // Epic Games gives the exact time, other sources only a date.
++ if(g.ends)return Date.parse(g.ends)>Date.now();
+@@ -298 +300,2 @@
+- '<button class="row" data-go="update"><span><span id="updLabel"></span><small id="updHelp"></small></span>'+icon(I.next)+'</button></div>',
++ '<button class="row" data-go="update"><span><span id="updLabel"></span><small id="updHelp"></small></span>'+icon(I.next)+'</button>'+
++ '<button class="row" data-go="apk"><span>'+t('Unduh APK dari GitHub','Download the APK from GitHub')+'<small>'+t('Dibuka di browser ponsel. Setelah selesai, buka berkasnya untuk memasang','Opens in your phone’s browser. When it is done, open the file to install')+'</small></span>'+icon(I.out)+'</button></div>',
+@@ -330,0 +334 @@
++ else if(id==='apk'){if(app)app.download(update&&update.url&&update.from===app.version()?update.url:REPO+'/releases/latest')}
+@@ -336 +340 @@
+-let auto=disk.get('auto',true),update=disk.get('update',null),state='',percent=0;
++let auto=disk.get('auto',true),update=disk.get('update',null),state='',percent=0,reason='';
+@@ -353,0 +358 @@
++ const wait=!u&&update&&update.pending&&update.from===(app?app.version():'');
+@@ -357 +362 @@
+-  allow:t('Izinkan Gratisin memasang aplikasi, lalu ketuk lagi','Allow Gratisin to install apps, then tap again'),
++  allow:t('Izinkan Gratisin memasang aplikasi, lalu kembali ke sini. Pembaruannya lanjut sendiri','Allow Gratisin to install apps, then come back here. The update continues by itself'),
+@@ -361,2 +366,8 @@
+-  failed:t('Gagal memasang. Coba lagi, atau unduh dari GitHub','Could not install. Try again, or download it from GitHub')
+- })[state]||(u?t('Unduh dan pasang langsung dari sini','Download and install from here'):update&&update.at?t('Sudah versi terbaru · dicek ','Up to date · checked ')+clock(update.at):t('Belum pernah dicek','Not checked yet'))
++  failed:({
++   network:t('Unduhan terputus. Cek internetmu, lalu coba lagi','The download was interrupted. Check your connection and try again'),
++   checksum:t('Berkas unduhan tidak cocok dengan rilisnya, jadi tidak dipasang. Coba lagi nanti','The download does not match the release, so it was not installed. Try again later'),
++   storage:t('Penyimpanan ponsel penuh. Kosongkan sedikit, lalu coba lagi','Your phone is out of storage. Free some space and try again'),
++   signature:t('Gratisin yang terpasang bukan dari halaman rilis GitHub. Copot dulu, lalu pasang APK dari GitHub','The installed Gratisin did not come from the GitHub releases. Uninstall it, then install the APK from GitHub'),
++   blocked:t('Pemasangan diblokir ponsel. Unduh APK dari GitHub lewat tombol di bawah','Your phone blocked the installation. Download the APK from GitHub with the button below')
++  })[reason]||t('Gagal memasang. Coba lagi, atau unduh APK dari GitHub lewat tombol di bawah','Could not install. Try again, or download the APK from GitHub with the button below')
++ })[state]||(wait?t('Versi ','Version ')+update.version+t(' sedang disiapkan. Coba lagi beberapa menit lagi',' is being prepared. Try again in a few minutes'):u?t('Unduh dan pasang langsung dari sini','Download and install from here'):update&&update.at?t('Sudah versi terbaru · dicek ','Up to date · checked ')+clock(update.at):t('Belum pernah dicek','Not checked yet'))
+@@ -366 +377 @@
+- if(['check','download'].includes(state))return;
++ if(['check','download'].includes(state)||!app&&u)return;
+@@ -368 +379 @@
+- if(app.install(u.url,u.digest)){state='download';percent=0}else state='allow';
++ if(app.install(u.url,u.digest)){state='download';percent=0;disk.set('allow',0)}else{state='allow';disk.set('allow',Date.now())}
+@@ -370,0 +382,14 @@
++/** Goes on after the person allowed installs. Android may restart the app when that permission changes. */
++function afterAllow(){
++ const asked=disk.get('allow',0);
++ if(!asked||!app||!app.canInstall())return;
++ disk.set('allow',0);
++ if(Date.now()-asked<6e5&&ready()){topic='update';show('settings');goUpdate()}
++}
++/** Called by the built-in browser when a Gratisin APK on GitHub is tapped. */
++async function fromGithub(url){
++ topic='update';show('settings');
++ if(!ready())await checkUpdate();
++ const u=ready();
++ if(u&&u.url===url)goUpdate();else app.download(url)
++}
+@@ -372 +397 @@
+-function updateState(next,n){state=next;percent=n;showUpdate()}
++function updateState(next,n,why){state=next;percent=n;reason=why||'';showUpdate()}
+@@ -374 +399 @@
+-function autoCheck(){if(auto&&(!update||update.from!==(app?app.version():'')||Date.now()-update.at>108e5))checkUpdate()}
++function autoCheck(){if(auto&&(!update||update.from!==(app?app.version():'')||Date.now()-update.at>(update.pending?6e5:108e5)))checkUpdate()}
+@@ -473 +498 @@
+-function resumed(){applyTheme();syncNotice(false);refreshOld();autoCheck()}
++function resumed(){applyTheme();syncNotice(false);afterAllow();refreshOld();autoCheck()}
+@@ -484,0 +510 @@
++else afterAllow();
+diff --git a/assets/text.js b/assets/text.js
+--- a/assets/text.js
++++ b/assets/text.js
+@@ -2,0 +3,13 @@
++ ['3.6',[
++  ['Pembaruan aplikasi lebih andal. Kalau GitHub sedang membatasi permintaan, Gratisin membaca info rilis dari jalur cadangan, dan unduhan yang terputus dicoba lagi.','More reliable app updates. When GitHub limits requests, Gratisin reads the release details from a backup, and interrupted downloads are tried again.'],
++  ['Tautan APK Gratisin di GitHub yang dibuka dari dalam aplikasi langsung diperiksa dan dipasang. Ada juga tombol untuk mengunduh lewat browser ponsel.','Gratisin APK links on GitHub opened inside the app are now checked and installed directly. There is also a button to download with your phone’s browser.'],
++  ['Setelah izin memasang aplikasi diberikan, pembaruan lanjut sendiri. Kalau gagal, penyebabnya ditampilkan.','After you allow app installs, the update continues by itself. If it fails, you see the reason.'],
++  ['Promo yang sudah berakhir dibersihkan dari data. Promo Epic Games hilang tepat pada jam berakhirnya.','Ended offers are removed from the data. Epic Games offers disappear at the exact time they end.'],
++  ['Tautan promo dicek berkala. Halaman yang dua kali tidak ditemukan tidak ditampilkan lagi.','Offer links are checked regularly. Pages that are missing twice in a row are no longer shown.'],
++  ['Promo yang membuka halaman produk yang sama digabung, walaupun judul atau alamatnya ditulis berbeda.','Offers that open the same product page are combined, even when the title or address is written differently.'],
++  ['Kalau server data terlambat, promo Epic Games, Android, dan iOS tetap tampil dan tidak lagi dihitung sebagai promo baru.','When the data server is late, Epic Games, Android, and iOS offers stay on the list and are no longer counted as new.'],
++  ['Riwayat versi 3.5 yang sempat terlewat sekarang ada di halaman Yang baru.','The missing version 3.5 notes are now in What’s new.']]],
++ ['3.5',[
++  ['Gratisin kini hanya menggunakan enggarhakim/gratisin untuk mengambil data promo dan memeriksa rilis.','Gratisin now uses only enggarhakim/gratisin for offer data and release checks.'],
++  ['Saat memperbarui dari 3.5, aplikasi memeriksa asal APK dan tag rilis. Jika checksum SHA-256 tidak tersedia atau tidak cocok, pemasangan dibatalkan.','When updating from 3.5, the app checks where the APK comes from and its release tag. If the SHA-256 checksum is missing or does not match, the installation is canceled.'],
++  ['Pengguna 3.3 perlu mengunduh APK secara manual dari halaman rilis. Pengguna 3.4 bisa membuka Pengaturan → Pembaruan aplikasi.','Version 3.3 users need to download the APK from the release page. Version 3.4 users can open Settings → App updates.']]],
+@@ -66,0 +80,2 @@
++  ['AppSales','https://www.app-sales.net/nowfree/',['Aplikasi dan game Android','Android apps and games']],
++  ['CheapCharts','https://www.cheapcharts.com/us/itunes/apps/currently-free',['Aplikasi dan game iOS','iOS apps and games']],
+diff --git a/relay/Code.gs b/relay/Code.gs
+--- a/relay/Code.gs
++++ b/relay/Code.gs
+@@ -84,0 +85,22 @@
++/**
++ * Jadwal cadangan pengumpul data. GitHub sering melewatkan jadwalnya sendiri, jadi Apps Script ikut memanggilnya.
++ * Isi Script Properties GITHUB_TOKEN dulu, lalu jalankan pasangJadwal sekali.
++ */
++function kumpulkanData() {
++  const token = PropertiesService.getScriptProperties().getProperty('GITHUB_TOKEN');
++  if (!token) throw new Error('GITHUB_TOKEN belum diisi');
++  const res = UrlFetchApp.fetch('https://api.github.com/repos/enggarhakim/gratisin/actions/workflows/data.yml/dispatches', {
++    method: 'post',
++    contentType: 'application/json',
++    headers: { Authorization: 'Bearer ' + token, Accept: 'application/vnd.github+json' },
++    payload: JSON.stringify({ ref: 'main' }),
++    muteHttpExceptions: true
++  });
++  if (res.getResponseCode() >= 300) throw new Error('GitHub menjawab ' + res.getResponseCode() + ': ' + res.getContentText().slice(0, 200));
++}
++function pasangJadwal() {
++  kumpulkanData();
++  ScriptApp.getProjectTriggers().filter(t => t.getHandlerFunction() === 'kumpulkanData').forEach(t => ScriptApp.deleteTrigger(t));
++  ScriptApp.newTrigger('kumpulkanData').timeBased().everyMinutes(30).create();
++}
++
+diff --git a/relay/README.md b/relay/README.md
+--- a/relay/README.md
++++ b/relay/README.md
+@@ -25,0 +26,10 @@
++
++## 3. Jadwal cadangan untuk data promo (disarankan)
++
++GitHub tidak menjamin jadwal Actions berjalan tepat waktu. Pada 27 Desember 2026, jaraknya sampai sekitar 4 jam. Apps Script bisa memanggilnya tiap 30 menit.
++
++1. Di GitHub, buat [fine-grained token](https://github.com/settings/personal-access-tokens/new). Pilih hanya repositori `gratisin`, lalu beri izin **Actions: Read and write**. Jangan beri izin lain.
++2. Di Apps Script, buka **Project Settings**, **Script Properties**, lalu tambahkan `GITHUB_TOKEN` berisi token itu. Jangan menulis token di dalam kode.
++3. Ganti isi skrip dengan `Code.gs` terbaru, pilih fungsi `pasangJadwal`, klik **Run**, dan setujui izinnya.
++
++Kalau token kedaluwarsa, Google mengirim email bahwa skrip gagal. Buat token baru dan ganti isinya di Script Properties.
+diff --git a/src/BrowserActivity.java b/src/BrowserActivity.java
+--- a/src/BrowserActivity.java
++++ b/src/BrowserActivity.java
+@@ -70,0 +71,6 @@
++                // Gratisin's own APK goes through the updater, which checks it and opens Android's installer.
++                if (r.isForMainFrame() && Updater.apk(u.toString()) && Updater.screen.get() != null) {
++                    Updater.screen.get().script("fromGithub('" + u + "')");
++                    finish();
++                    return true;
++                }
+@@ -87 +93,4 @@
+-        web.setDownloadListener((url, agent, disposition, mime, size) -> outside(Uri.parse(url)));
++        web.setDownloadListener((url, agent, disposition, mime, size) -> {
++            Uri u = Uri.parse(url);
++            if (!"https".equals(u.getScheme()) || !Links.browser(this, u)) outside(u);
++        });
+diff --git a/src/Catalog.java b/src/Catalog.java
+--- a/src/Catalog.java
++++ b/src/Catalog.java
+@@ -81 +81,3 @@
+-    /** The list gathered on GitHub, unless it cannot be read or has stopped updating. */
++    /** GitHub may skip scheduled runs. After this long GamerPower is read directly as well. */
++    private static final long LATE=21600000L,DAY=86400000L;
++    /** The list gathered on GitHub, unless it cannot be read. */
+@@ -86 +88 @@
+-        if(feed.getInt("v")!=1||feed.getJSONArray("items").length()==0||now-made>21600000L) throw new IOException("Feed is old");
++        if(feed.getInt("v")!=1||feed.getJSONArray("items").length()==0) throw new IOException("Feed is empty");
+@@ -91,2 +93,2 @@
+-    /** Straight from GamerPower, for when the gathered list is unavailable. */
+-    private static JSONObject direct(SharedPreferences p) throws Exception {
++    /** Straight from GamerPower, for when the gathered list is unavailable or late. late is that list, or null. */
++    private static JSONObject direct(SharedPreferences p,JSONObject late) throws Exception {
+@@ -114 +116,2 @@
+-        for(String old:new String[]{"AppSales","CheapCharts","Apple"}) status.remove(old);
++        for(String old:new String[]{"AppSales","CheapCharts","Apple","Epic"}) status.remove(old);
++        if(late!=null) status.put("Server",late.getJSONObject("status").getJSONObject("Server"));
+@@ -118 +121,18 @@
+-        JSONObject times=new JSONObject();
++        // The other sources are only on the gathered list, so keep their last offers for two days.
++        JSONObject times=new JSONObject(),last=saved==null?null:new JSONObject(saved);
++        JSONArray rest=new JSONArray(),upcoming=new JSONArray();
++        if(last!=null&&System.currentTimeMillis()-last.getLong("generated")<2*DAY){
++            JSONArray groups=last.getJSONArray("items");
++            for(int i=0;i<groups.length();i++){
++                JSONArray listed=groups.getJSONObject(i).getJSONArray("offers");
++                for(int j=0;j<listed.length();j++)
++                    if(!listed.getJSONObject(j).getString("id").startsWith("gp-")) rest.put(listed.getJSONObject(j));
++            }
++            for(String source:new String[]{"Epic","AppSales","CheapCharts"}){
++                JSONObject s=last.getJSONObject("status").optJSONObject(source);
++                if(s==null) continue;
++                status.put(source,s);
++                if(s.has("synced")) times.put(source,s.getLong("synced"));
++            }
++            if(last.has("upcoming")) upcoming=last.getJSONArray("upcoming");
++        }
+@@ -120 +140 @@
+-        return new JSONObject().put("items",new JSONArray(process(4,"["+text+"]"))).put("times",times).put("status",status).put("fx",fx).put("failed",failed);
++        return new JSONObject().put("items",new JSONArray(process(4,"["+text+","+rest+"]"))).put("upcoming",upcoming).put("times",times).put("status",status).put("fx",fx).put("failed",failed);
+@@ -124 +144 @@
+-        JSONObject feed;
++        JSONObject feed=null;
+@@ -126,4 +146,3 @@
+-        catch(Exception e){
+-            android.util.Log.w("Gratisin","Feed unavailable: "+e);
+-            feed=direct(p);
+-        }
++        catch(Exception e){android.util.Log.w("Gratisin","Feed unavailable: "+e);}
++        boolean gathered=feed!=null&&System.currentTimeMillis()-feed.getLong("generated")<LATE;
++        if(!gathered) feed=direct(p,feed);
+@@ -139 +158,2 @@
+-        if(failed&&before!=null)current.addAll(before);
++        // An incomplete list must not make the missing offers look new next time.
++        if((failed||!gathered)&&before!=null)current.addAll(before);
+@@ -159 +179 @@
+-            .setRequiredNetworkType(JobInfo.NETWORK_TYPE_ANY).setPeriodic(21600000L).setPersisted(true).build());
++            .setRequiredNetworkType(JobInfo.NETWORK_TYPE_ANY).setPeriodic(LATE).setPersisted(true).build());
+diff --git a/src/Config.java b/src/Config.java
+--- a/src/Config.java
++++ b/src/Config.java
+@@ -8,0 +9,2 @@
++    /** The same release, written by .github/workflows/data.yml. GitHub's API refuses busy shared addresses, this file does not. */
++    static final String UPDATE = "https://raw.githubusercontent.com/enggarhakim/%s/data/update.json";
+diff --git a/src/Links.java b/src/Links.java
+--- a/src/Links.java
++++ b/src/Links.java
+@@ -39,0 +40,7 @@
++    /** Only a browser: store or GitHub apps also claim web links, but do not download files. */
++    static boolean browser(Activity a, Uri uri) {
++        Intent i = view(uri), any = view(Uri.fromParts("https", "", null));
++        i.setSelector(any);
++        return start(a, i) || outside(a, uri);
++    }
++
+diff --git a/src/MainActivity.java b/src/MainActivity.java
+--- a/src/MainActivity.java
++++ b/src/MainActivity.java
+@@ -28,0 +29,2 @@
++    /** True while this screen is visible. */
++    static volatile boolean front;
+@@ -87 +89 @@
+-            if (Build.VERSION.SDK_INT >= 26 && !getPackageManager().canRequestPackageInstalls()) {
++            if (!canInstall()) {
+@@ -93,0 +96,8 @@
++        @JavascriptInterface public boolean canInstall() {
++            return Build.VERSION.SDK_INT < 26 || getPackageManager().canRequestPackageInstalls();
++        }
++        /** The APK or release page in the phone's own browser, for when installing from the app does not work. */
++        @JavascriptInterface public void download(String url) {
++            if (Updater.apk(url) || url.equals(String.format(Config.REPO, Config.NAMES[0]) + "/releases/latest"))
++                runOnUiThread(() -> Links.browser(MainActivity.this, Uri.parse(url)));
++        }
+@@ -149,0 +160,2 @@
++        front = true;
++        Updater.confirm(this, null);
+@@ -151,0 +164 @@
++    @Override protected void onPause() { super.onPause(); front = false; }
+diff --git a/src/Updater.java b/src/Updater.java
+--- a/src/Updater.java
++++ b/src/Updater.java
+@@ -6 +6 @@
+-import android.os.Build;
++import android.os.*;
+@@ -40,0 +41,11 @@
++    /** An APK in this project's own releases. */
++    static boolean apk(String url) { return ours(url) && url.matches("[\\w:/.-]+\\.apk"); }
++
++    private static JSONObject release() throws Exception {
++        try { return new JSONObject(Remote.project(Config.RELEASE)); }
++        catch (Exception e) {
++            android.util.Log.w("Gratisin", "Release API unavailable: " + e);
++            return new JSONObject(Remote.project(Config.UPDATE + "?t=" + System.currentTimeMillis() / 300000));
++        }
++    }
++
+@@ -42 +53 @@
+-        JSONObject release = new JSONObject(Remote.project(Config.RELEASE));
++        JSONObject release = release();
+@@ -58 +69,2 @@
+-        return out;
++        // Published, but its APK is still being built.
++        return out.put("pending", later(version, installed(c)));
+@@ -74,0 +87,2 @@
++    private static final java.util.concurrent.atomic.AtomicBoolean BUSY = new java.util.concurrent.atomic.AtomicBoolean();
++
+@@ -75,0 +90,2 @@
++        if (!BUSY.compareAndSet(false, true)) return;
++        waiting = null;
+@@ -77,2 +92,0 @@
+-            PackageInstaller installer = c.getPackageManager().getPackageInstaller();
+-            int id = -1;
+@@ -80,34 +94,3 @@
+-                if (!ours(url)) throw new IOException("Unexpected address");
+-                if (digest == null || !digest.matches("sha256:[0-9a-f]{64}"))
+-                    throw new IOException("Missing or invalid APK checksum");
+-                PackageInstaller.SessionParams params = new PackageInstaller.SessionParams(PackageInstaller.SessionParams.MODE_FULL_INSTALL);
+-                params.setAppPackageName(c.getPackageName());
+-                id = installer.createSession(params);
+-                try (PackageInstaller.Session session = installer.openSession(id)) {
+-                    HttpURLConnection http = Remote.connect(url);
+-                    MessageDigest sha = MessageDigest.getInstance("SHA-256");
+-                    try (InputStream in = http.getInputStream(); OutputStream out = session.openWrite("gratisin.apk", 0, -1)) {
+-                        long size = http.getContentLength(), done = 0;
+-                        byte[] buf = new byte[32768];
+-                        int n, shown = -1;
+-                        while ((n = in.read(buf)) > 0) {
+-                            out.write(buf, 0, n);
+-                            sha.update(buf, 0, n);
+-                            done += n;
+-                            int percent = size > 0 ? (int) (done * 100 / size) : 0;
+-                            if (percent / 5 != shown / 5) report("download", shown = percent);
+-                        }
+-                        session.fsync(out);
+-                    } finally { http.disconnect(); }
+-                    StringBuilder hex = new StringBuilder("sha256:");
+-                    for (byte b : sha.digest()) hex.append(String.format("%02x", b));
+-                    if (!digest.equals(hex.toString())) throw new IOException("Damaged download");
+-                    report("confirm", 0);
+-                    session.commit(PendingIntent.getBroadcast(c, 44, new Intent(c, Updater.class),
+-                        PendingIntent.FLAG_UPDATE_CURRENT | (Build.VERSION.SDK_INT >= 31 ? PendingIntent.FLAG_MUTABLE : 0)).getIntentSender());
+-                }
+-            } catch (Exception e) {
+-                android.util.Log.w("Gratisin", "Update failed: " + e);
+-                if (id >= 0) try { installer.abandonSession(id); } catch (Exception ignored) {}
+-                report("failed", 0);
+-            }
++                // Mobile connections drop often, so an interrupted download starts again.
++                for (int left = 2; !attempt(c, url, digest, left == 0) && left > 0; left--) SystemClock.sleep(2000);
++            } finally { BUSY.set(false); }
+@@ -116,0 +100,58 @@
++    /** False when the download failed and may be tried again. */
++    private static boolean attempt(Context c, String url, String digest, boolean last) {
++        String reason = "other";
++        PackageInstaller installer = c.getPackageManager().getPackageInstaller();
++        int id = -1;
++        try {
++            if (!apk(url)) throw new SecurityException("Unexpected address");
++            reason = "checksum";
++            if (digest == null || !digest.matches("sha256:[0-9a-f]{64}"))
++                throw new SecurityException("Missing or invalid APK checksum");
++            reason = "other";
++            PackageInstaller.SessionParams params = new PackageInstaller.SessionParams(PackageInstaller.SessionParams.MODE_FULL_INSTALL);
++            params.setAppPackageName(c.getPackageName());
++            id = installer.createSession(params);
++            reason = "network";
++            try (PackageInstaller.Session session = installer.openSession(id)) {
++                HttpURLConnection http = Remote.connect(url);
++                MessageDigest sha = MessageDigest.getInstance("SHA-256");
++                try (InputStream in = http.getInputStream(); OutputStream out = session.openWrite("gratisin.apk", 0, -1)) {
++                    long size = http.getContentLength(), done = 0;
++                    byte[] buf = new byte[32768];
++                    int n, shown = -1;
++                    while ((n = in.read(buf)) > 0) {
++                        out.write(buf, 0, n);
++                        sha.update(buf, 0, n);
++                        done += n;
++                        int percent = size > 0 ? (int) (done * 100 / size) : 0;
++                        if (percent / 5 != shown / 5) report("download", shown = percent, "");
++                    }
++                    session.fsync(out);
++                } finally { http.disconnect(); }
++                StringBuilder hex = new StringBuilder("sha256:");
++                for (byte b : sha.digest()) hex.append(String.format("%02x", b));
++                if (!digest.equals(hex.toString())) { reason = "checksum"; throw new IOException("Damaged download"); }
++                reason = "other";
++                report("confirm", 100, "");
++                session.commit(PendingIntent.getBroadcast(c, 44, new Intent(c, Updater.class),
++                    PendingIntent.FLAG_UPDATE_CURRENT | (Build.VERSION.SDK_INT >= 31 ? PendingIntent.FLAG_MUTABLE : 0)).getIntentSender());
++            }
++        } catch (Exception e) {
++            android.util.Log.w("Gratisin", "Update failed: " + e);
++            if (id >= 0) try { installer.abandonSession(id); } catch (Exception ignored) {}
++            if (!last && e instanceof IOException && !reason.equals("other")) return false;
++            report("failed", 0, reason);
++        }
++        return true;
++    }
++
++    /** Android's confirmation screen, kept while Gratisin is in the background because Android would not show it then. */
++    private static Intent waiting;
++    static synchronized void confirm(Context c, Intent screen) {
++        if (screen != null) waiting = screen;
++        if (waiting == null || !MainActivity.front) return;
++        Intent i = waiting;
++        waiting = null;
++        c.startActivity(i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
++    }
++
+@@ -122 +163 @@
+-            if (confirm != null) c.startActivity(confirm.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
++            if (confirm != null) confirm(c, confirm);
+@@ -125 +166,4 @@
+-            report(status == PackageInstaller.STATUS_FAILURE_ABORTED ? "canceled" : "failed", 0);
++            report(status == PackageInstaller.STATUS_FAILURE_ABORTED ? "canceled" : "failed", 0,
++                status == PackageInstaller.STATUS_FAILURE_STORAGE ? "storage"
++                : status == PackageInstaller.STATUS_FAILURE_CONFLICT || status == PackageInstaller.STATUS_FAILURE_INCOMPATIBLE ? "signature"
++                : status == PackageInstaller.STATUS_FAILURE_BLOCKED ? "blocked" : "other");
+@@ -128 +172 @@
+-    private static void report(String state, int percent) {
++    private static void report(String state, int percent, String reason) {
+@@ -130 +174 @@
+-        if (a != null) a.script("updateState('" + state + "'," + percent + ")");
++        if (a != null) a.script("updateState('" + state + "'," + percent + ",'" + reason + "')");
+diff --git a/src/lib.rs b/src/lib.rs
+--- a/src/lib.rs
++++ b/src/lib.rs
+@@ -153,0 +154,39 @@
++/// The product page a link opens, however the address is written, or None for
++/// pages that can hold several offers.
++fn product_page(url: &str) -> Option<String> {
++    let rest = url.strip_prefix("https://")?;
++    let (address, query) = match rest.split('#').next()?.split_once('?') {
++        Some((a, q)) => (a, q),
++        None => (rest.split('#').next()?, ""),
++    };
++    let (host, path) = address.split_once('/')?;
++    let host = host.to_lowercase();
++    let parts: Vec<_> = path.split('/').filter(|p| !p.is_empty()).collect();
++    let after = |name: &str| {
++        let at = parts.iter().position(|p| *p == name)?;
++        parts.get(at + 1).map(|p| p.to_lowercase())
++    };
++    // The same giveaway is listed on na., eu. and www.alienwarearena.com.
++    if host == "alienwarearena.com" || host.ends_with(".alienwarearena.com") {
++        return Some(format!("alienware/{}", after("show")?));
++    }
++    let store = store_of(url)?;
++    let id = match store {
++        "Steam" => ["app", "sub", "bundle"]
++            .iter()
++            .find_map(|kind| Some(format!("{kind}/{}", after(kind)?)))?,
++        "Epic Games Store" => after("p").or_else(|| after("bundles"))?,
++        "GOG" => after("game")?,
++        "Itch.io" => format!("{host}/{}", parts.first()?.to_lowercase()),
++        "Android" => query
++            .split('&')
++            .find_map(|p| p.strip_prefix("id="))?
++            .to_owned(),
++        "iOS" => parts
++            .iter()
++            .find(|p| p.strip_prefix("id").is_some_and(|n| n.parse::<u64>().is_ok()))?
++            .to_string(),
++        _ => return None,
++    };
++    Some(format!("{store}/{id}"))
++}
+@@ -243,0 +283 @@
++    let mut by_page = std::collections::HashMap::<String, usize>::new();
+@@ -256,0 +297,5 @@
++            let target = item["link"].as_str().unwrap_or(url);
++            // Several DLC giveaways can open the same store page, so there only
++            // whole games count as the same product.
++            let page = product_page(target)
++                .filter(|p| !key.starts_with("loot:") || p.starts_with("alienware/"));
+@@ -258,0 +304 @@
++                .or_else(|| page.as_ref().and_then(|p| by_page.get(p).copied()))
+@@ -264,0 +311 @@
++            let same_page = page.is_some_and(|p| by_page.insert(p, idx).is_some());
+@@ -266 +313 @@
+-            let store = json!(item["link"].as_str().and_then(store_of));
++            let store = json!(store_of(target));
+@@ -272 +319,11 @@
+-            if same_url.is_none() && !listed {
++            if same_url.is_some() || same_page || listed {
++                // The one that is kept still learns the exact end time.
++                if item["ends"].is_string() {
++                    for offer in result[idx]["offers"].as_array_mut()? {
++                        if offer["store"] == store && !offer["ends"].is_string() {
++                            offer["ends"] = item["ends"].clone();
++                            offer["end_date"] = item["end_date"].clone();
++                        }
++                    }
++                }
++            } else {
+@@ -443,0 +501,30 @@
++    fn one_card_per_product_page() {
++        let offer = |id: &str, title: &str, kind: &str, open: &str, link: Option<&str>| {
++            json!({"id":id,"title":title,"type":kind,"platforms":"PC","open_giveaway_url":open,"link":link})
++        };
++        let cards = |a: Value, b: Value| merge(&json!([[a], [b]]).to_string()).unwrap();
++        let single = |v: Value| v.as_array().unwrap().len() == 1 && v[0]["offers"].as_array().unwrap().len() == 1;
++        // Same page, other title and locale. The exact end time is kept.
++        let mut b = offer("epic-2", "Beat: Definitive", "Game", "u2", Some("https://store.epicgames.com/p/beat-1"));
++        b["ends"] = json!("2026-12-28T16:00:00.000Z");
++        let v = cards(offer("gp-1", "Beat", "Game", "u1", Some("https://store.epicgames.com/en-US/p/beat-1?x=1")), b);
++        assert_eq!(v[0]["offers"][0]["ends"], "2026-12-28T16:00:00.000Z");
++        assert!(single(v));
++        // Google Play from GamerPower and AppSales.
++        assert!(single(cards(
++            offer("gp-1", "Pro app", "Game", "u1", Some("https://play.google.com/store/apps/details?hl=en&id=a.b")),
++            offer("play-a.b", "Pro app: tools", "Mobile", "https://play.google.com/store/apps/details?id=a.b&gl=ID", None),
++        )));
++        // Regional copies of one Alienware giveaway.
++        assert!(single(cards(
++            offer("gp-1", "Pack A", "DLC", "u1", Some("https://na.alienwarearena.com/ucf/show/12/boards/x")),
++            offer("gp-2", "Pack A key", "DLC", "u2", Some("https://www.alienwarearena.com/ucf/show/12/boards/x")),
++        )));
++        // Different DLC claimed on the page of the same game, and pages that hold several offers.
++        for link in ["https://store.steampowered.com/app/1/", "https://www.bungie.net/en/user/coderedemption"] {
++            let v = cards(offer("gp-1", "Pack A", "DLC", "u1", Some(link)), offer("gp-2", "Pack B", "DLC", "u2", Some(link)));
++            assert_eq!(v.as_array().unwrap().len(), 2);
++        }
++        assert_eq!(product_page("https://store.epicgames.com/mobile?lang=en-US"), None);
++    }
++    #[test]
+diff --git a/tools/check_release.py b/tools/check_release.py
+new file mode 100644
+--- /dev/null
++++ b/tools/check_release.py
+@@ -0,0 +1,49 @@
++"""Memastikan nomor versi dan catatan perubahan sama di semua tempat.
++
++Pakai: python3 tools/check_release.py [tag]   memeriksa, termasuk tag rilis kalau diberikan
++       python3 tools/check_release.py --notes  menulis catatan rilis dari CHANGELOG.md
++"""
++import json, os, re, subprocess, sys
++
++ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..')
++
++def read(path):
++    with open(os.path.join(ROOT, path), encoding='utf-8') as f:
++        return f.read()
++
++def plain(text):
++    return re.sub(r'\[([^\]]*)\]\([^)]*\)', r'\1', text).replace('**', '').replace('`', '')
++
++version = re.search(r'versionName="([^"]+)"', read('AndroidManifest.xml')).group(1)
++log = [(v, re.findall(r'^- (.+)$', body, re.M)) for v, body in re.findall(r'^## (\S+)\n(.*?)(?=^## |\Z)', read('CHANGELOG.md'), re.M | re.S)]
++
++if '--notes' in sys.argv:
++    print('\n'.join('- ' + line for line in dict(log)[version]))
++    print(f'\n**Unduhan Android 6 ke atas** — Pilih `gratisin-{version}.apk` di bagian **Assets**. '
++          'Pengguna 3.4 ke atas bisa membuka **Pengaturan → Pembaruan aplikasi**.')
++    sys.exit()
++
++wrong = []
++def same(what, a, b):
++    if a != b:
++        wrong.append(f'{what}: {a!r}, seharusnya {b!r}')
++
++full = version if version.count('.') == 2 else version + '.0'
++same('Cargo.toml', re.search(r'^version = "([^"]+)"', read('Cargo.toml'), re.M).group(1), full)
++same('Cargo.lock', re.search(r'name = "gratisin"\nversion = "([^"]+)"', read('Cargo.lock')).group(1), full)
++same('Versi teratas CHANGELOG.md', log[0][0], version)
++
++script = read('assets/text.js') + '\nprocess.stdout.write(JSON.stringify(RELEASES))'
++shown = json.loads(subprocess.run(['node', '-'], input=script, capture_output=True, text=True, check=True).stdout)
++same('Daftar versi di halaman Yang baru', [v for v, _ in shown], [v for v, _ in log])
++for (v, lines), (_, app) in zip(log, shown):
++    same(f'Isi Yang baru {v}', [pair[0] for pair in app], [plain(line) for line in lines])
++    if any(len(pair) != 2 or not pair[1].strip() for pair in app):
++        wrong.append(f'Yang baru {v}: terjemahan Inggris belum lengkap')
++
++if len(sys.argv) > 1 and not sys.argv[1].endswith('-uji'):
++    same('Tag rilis', sys.argv[1], 'v' + full)
++
++if wrong:
++    sys.exit('\n'.join('::error::' + w for w in wrong))
++print('Versi', version, 'dan catatan perubahannya sama di semua tempat')
+diff --git a/tools/collect.py b/tools/collect.py
+--- a/tools/collect.py
++++ b/tools/collect.py
+@@ -4 +4 @@
+-dan akan diisi feed.json serta state.json. Sumber dinyalakan atau dimatikan di sources.json.
++dan akan diisi feed.json, state.json, dan update.json (rilis terbaru untuk pembaruan aplikasi). Sumber dinyalakan atau dimatikan di sources.json.
+@@ -7 +7 @@
+-import json, os, re, subprocess, sys, time, urllib.parse, urllib.request
++import http.client, json, os, re, subprocess, sys, time, urllib.parse, urllib.request
+@@ -9 +9 @@
+-from datetime import datetime, timezone
++from datetime import datetime, timedelta, timezone
+@@ -13,0 +14,3 @@
++HOUR = 3_600_000
++# Sumber yang gagal lebih lama dari ini tidak ditampilkan lagi, karena promonya mungkin sudah berakhir.
++KEEP = 48 * HOUR
+@@ -39 +42 @@
+-    """Halaman yang dibuka tautan GamerPower. Halaman tujuannya sendiri tidak dihubungi."""
++    """Halaman yang dibuka tautan GamerPower. '' kalau tautannya tidak menuju ke mana pun, None kalau belum bisa dicek."""
+@@ -46 +49 @@
+-            return None
++            return ''
+@@ -63 +66,2 @@
+-        links.update({u: t for u, t in zip(missing, pool.map(landing, missing)) if t})
++        found = dict(zip(missing, pool.map(landing, missing)))
++    links.update({u: t for u, t in found.items() if t})
+@@ -64,0 +69,2 @@
++    # Tautan yang berhenti di GamerPower bukan promo, misalnya iklan aplikasi GamerPower sendiri.
++    items = [i for i in items if found.get(i['open_giveaway_url']) != '']
+@@ -97 +103 @@
+-                    'description': (e.get('description') or '')[:800], 'end_date': o['endDate'][:10],
++                    'description': (e.get('description') or '')[:800], 'end_date': o['endDate'][:10], 'ends': o['endDate'],
+@@ -132,0 +139,56 @@
++def expired(item):
++    """Promo Epic punya jam berakhir yang pasti. Yang lain hanya tanggal, jadi ditunggu sampai hari itu lewat di semua zona waktu."""
++    now = datetime.now(timezone.utc)
++    if item.get('ends'):
++        return when(item['ends']) <= now
++    try:
++        day = datetime.strptime((item.get('end_date') or '')[:10], '%Y-%m-%d').replace(tzinfo=timezone.utc)
++    except ValueError:
++        return False
++    return day + timedelta(hours=36) <= now
++
++def reachable(url):
++    """False hanya kalau halamannya pasti sudah tidak ada. None kalau situsnya menolak robot atau sedang bermasalah."""
++    try:
++        with urllib.request.urlopen(request(url), timeout=15) as r:
++            a, b = urllib.parse.urlsplit(url), urllib.parse.urlsplit(r.geturl())
++            # Steam mengalihkan produk yang sudah dihapus ke halaman depan.
++            return not (a.hostname == 'store.steampowered.com' and a.path.strip('/') and b.hostname == a.hostname and not b.path.strip('/'))
++    except urllib.error.HTTPError as e:
++        return False if e.code in (404, 410) else None
++    except (OSError, ValueError, http.client.HTTPException):
++        return None
++
++def broken(items, state, limit=60):
++    """Tautan yang mati pada dua pemeriksaan berturut-turut. Tiap tautan dicek sekitar 3 jam sekali."""
++    # Promo App Store sudah dicek ke Apple setiap kali dikumpulkan.
++    urls = {i.get('link') or i['open_giveaway_url'] for i in items if not i['id'].startswith('ios-')}
++    known = {u: c for u, c in state.get('checks', {}).items() if u in urls}
++    due = [u for u in urls if u not in known or known[u]['dead'] or NOW - known[u]['at'] > 3 * HOUR]
++    due = sorted(due, key=lambda u: (-known.get(u, {}).get('dead', 0), known.get(u, {}).get('at', 0), u))[:limit]
++    with cf.ThreadPoolExecutor(8) as pool:
++        result = dict(zip(due, pool.map(reachable, due)))
++    gone = [u for u, ok in result.items() if ok is False]
++    # Kalau banyak yang tiba-tiba mati, kemungkinan besar jaringannya yang bermasalah.
++    fresh = [u for u in gone if not known.get(u, {}).get('dead')]
++    if len(fresh) > max(5, len(due) // 3):
++        print(f'tautan: {len(fresh)} mati sekaligus, diabaikan')
++    else:
++        for u, ok in result.items():
++            before = known.get(u, {}).get('dead', 0)
++            known[u] = {'at': NOW, 'dead': before + 1 if ok is False else 0 if ok else before}
++    state['checks'] = known
++    print(f'tautan: {len(due)} dicek, {len(gone)} mati')
++    return {u for u, c in known.items() if c['dead'] >= 2}
++
++def release():
++    """Rilis terbaru yang APK-nya sudah siap. Dibaca aplikasi kalau API GitHub menolak karena terlalu banyak permintaan."""
++    repo = os.environ.get('GITHUB_REPOSITORY', 'enggarhakim/gratisin')
++    ask = request(f'https://api.github.com/repos/{repo}/releases/latest')
++    if os.environ.get('GH_TOKEN'):
++        ask.add_header('Authorization', 'Bearer ' + os.environ['GH_TOKEN'])
++    with urllib.request.urlopen(ask, timeout=25) as r:
++        data = json.load(r)
++    files = [{k: a.get(k) for k in ('browser_download_url', 'digest', 'size')} for a in data['assets'] if a['name'].endswith('.apk') and a.get('digest')]
++    return {'tag_name': data['tag_name'], 'html_url': data['html_url'], 'assets': files} if files else None
++
+@@ -206 +268,5 @@
+-    items = json.loads(parse(4, json.dumps([saved.get(n, []) for n in used])))
++    lists = [saved.get(n, []) if NOW - status[n].get('synced', 0) < KEEP else [] for n in used]
++    lists = [[i for i in group if not expired(i)] for group in lists]
++    dead = broken([i for group in lists for i in group], state)
++    lists = [[i for i in group if (i.get('link') or i['open_giveaway_url']) not in dead] for group in lists]
++    items = json.loads(parse(4, json.dumps(lists)))
+@@ -213 +279,8 @@
+-    for name, data in (('feed.json', feed), ('state.json', state)):
++    files = {'feed.json': feed, 'state.json': state}
++    try:
++        latest = release()
++        if latest:
++            files['update.json'] = latest
++    except Exception as e:
++        print(f'rilis: GAGAL {type(e).__name__}: {e}')
++    for name, data in files.items():
+diff --git a/tools/test_collect.py b/tools/test_collect.py
+new file mode 100644
+--- /dev/null
++++ b/tools/test_collect.py
+@@ -0,0 +1,74 @@
++"""Tes pengumpul data tanpa internet. Pakai: python3 -m unittest discover tools"""
++import http.server, os, sys, threading, unittest
++from datetime import datetime, timedelta, timezone
++from unittest import mock
++
++sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
++import collect
++
++def ago(**kw):
++    return datetime.now(timezone.utc) - timedelta(**kw)
++
++class Expiry(unittest.TestCase):
++    def test_exact_time(self):
++        self.assertTrue(collect.expired({'ends': ago(minutes=1).isoformat()}))
++        self.assertFalse(collect.expired({'ends': ago(minutes=-1).isoformat(), 'end_date': '2020-01-01'}))
++
++    def test_day_only(self):
++        self.assertTrue(collect.expired({'end_date': '2020-12-30 00:00:00'}))
++        self.assertFalse(collect.expired({'end_date': ago().strftime('%Y-%m-%d 23:59:00')}))
++        for unknown in ('N/A', '', None, '2026-99-99'):
++            self.assertFalse(collect.expired({'end_date': unknown}))
++
++class Links(unittest.TestCase):
++    @classmethod
++    def setUpClass(cls):
++        class Site(http.server.BaseHTTPRequestHandler):
++            def do_GET(self):
++                self.send_response({'/ok': 200, '/gone': 404, '/removed': 410, '/robot': 403, '/down': 503}[self.path])
++                self.end_headers()
++            def log_message(self, *args):
++                pass
++        cls.server = http.server.ThreadingHTTPServer(('127.0.0.1', 0), Site)
++        threading.Thread(target=cls.server.serve_forever, daemon=True).start()
++        cls.at = f'http://127.0.0.1:{cls.server.server_port}'
++
++    @classmethod
++    def tearDownClass(cls):
++        cls.server.shutdown()
++        cls.server.server_close()
++
++    def test_only_missing_pages_are_dead(self):
++        self.assertEqual([collect.reachable(self.at + p) for p in ('/ok', '/gone', '/removed', '/robot', '/down')], [True, False, False, None, None])
++
++    def item(self, n, path):
++        return {'id': f'gp-{n}', 'open_giveaway_url': 'x', 'link': self.at + path}
++
++    def test_dead_twice_is_hidden_and_recovers(self):
++        items, state = [self.item(1, '/ok'), self.item(2, '/gone'), self.item(3, '/robot')], {}
++        self.assertEqual(collect.broken(items, state), set())
++        self.assertEqual(collect.broken(items, state), {self.at + '/gone'})
++        with mock.patch.object(collect, 'reachable', return_value=True):
++            self.assertEqual(collect.broken(items, state), set())
++
++    def test_sudden_mass_failure_is_ignored(self):
++        items = [self.item(n, f'/{n}') for n in range(20)]
++        state = {}
++        with mock.patch.object(collect, 'reachable', return_value=False):
++            collect.broken(items, state)
++            self.assertEqual(collect.broken(items, state), set())
++
++    def test_app_store_is_not_contacted(self):
++        with mock.patch.object(collect, 'reachable', side_effect=AssertionError):
++            collect.broken([{'id': 'ios-1', 'open_giveaway_url': 'https://apps.apple.com/id/app/id1'}], {})
++
++class Landing(unittest.TestCase):
++    def test_offer_without_destination_is_dropped(self):
++        rows = [{'id': f'gp-{n}', 'open_giveaway_url': f'https://www.gamerpower.com/open/{n}'} for n in range(3)]
++        found = {rows[0]['open_giveaway_url']: 'https://a.example/', rows[1]['open_giveaway_url']: '', rows[2]['open_giveaway_url']: None}
++        with mock.patch.object(collect, 'get', return_value=''), mock.patch.object(collect, 'parse', return_value=collect.json.dumps(rows)), \
++                mock.patch.object(collect, 'landing', side_effect=found.get):
++            self.assertEqual([i['id'] for i in collect.gamerpower({})], ['gp-0', 'gp-2'])
++
++if __name__ == '__main__':
++    unittest.main()
