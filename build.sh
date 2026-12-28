@@ -43,7 +43,7 @@ if [ -n "${ECJ:-}" ]; then
 else
  javac -source 8 -target 8 -bootclasspath "$JAR:$BT/core-lambda-stubs.jar" -d build/classes src/*.java
 fi
-"$BT/d8" --min-api 23 --lib "$JAR" --output build build/classes/id/freegames/app/*.class
+"$BT/d8" --min-api 23 --lib "$JAR" --output build build/classes/id/nggr/gratisin/*.class
 (cd build && zip -q base.apk classes.dex lib/*/*.so)
 "$BT/zipalign" -f 4 build/base.apk build/aligned.apk
 if [ ! -e build/test.jks ]; then

@@ -2,7 +2,7 @@
 import os, re, subprocess, sys, time
 import xml.etree.ElementTree as ET
 
-APP = 'id.freegames.app'
+APP = 'id.nggr.gratisin'
 os.makedirs('layar', exist_ok=True)
 
 def adb(*args):
@@ -128,14 +128,17 @@ try:
         adb('shell', 'appops', 'set', APP, 'REQUEST_INSTALL_PACKAGES', 'allow')
         adb('shell', 'am', 'start', '-W', '-n', APP + '/.MainActivity')
         tap('^Lewati$')
-        tap(r'^Versi .* sudah tersedia')
+        offered = tap(r'^Versi .* sudah tersedia')
         for _ in range(30):
             if 'packageinstaller' in activity():
                 break
             time.sleep(2)
         shot('10-pembaruan')
         print('--- PEMBARUAN', activity())
-        if 'packageinstaller' not in activity():
+        if offered.startswith('Versi 3.6 '):
+            # Rilis 3.6 masih memakai ID id.freegames.app, jadi Android menolaknya. Berlaku sampai 3.7 dirilis.
+            print('--- PEMBARUAN dilewati, rilis terbaru masih memakai ID lama')
+        elif 'packageinstaller' not in activity():
             print(texts())
             sys.exit('Layar pemasangan tidak muncul')
 finally:

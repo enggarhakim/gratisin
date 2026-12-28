@@ -1,4 +1,4 @@
-package id.freegames.app;
+package id.nggr.gratisin;
 
 import android.app.*;
 import android.app.job.*;

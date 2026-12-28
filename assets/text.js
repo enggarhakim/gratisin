@@ -1,5 +1,10 @@
 // Longer texts. Each pair is [Indonesia, English].
 const RELEASES=[
+ ['3.7',[
+  ['ID aplikasi berganti dari id.freegames.app menjadi id.nggr.gratisin, jadi Android menganggap versi ini sebagai aplikasi baru.','The app ID changed from id.freegames.app to id.nggr.gratisin, so Android treats this version as a new app.'],
+  ['Pengguna 3.6 ke bawah perlu mengunduh APK dari halaman rilis dan memasangnya sendiri. Pembaruan dari dalam aplikasi lama tidak bisa memasang versi ini.','If you use 3.6 or earlier, download the APK from the release page and install it yourself. The old app cannot install this version as an update.'],
+  ['Pengaturan dari aplikasi lama tidak ikut pindah. Setelah versi ini terpasang, copot Gratisin yang lama supaya notifikasinya tidak dobel.','Settings from the old app do not carry over. Once this version is installed, uninstall the old Gratisin so you do not get notifications twice.'],
+  ['Pembaruan berikutnya kembali bisa dipasang dari Pengaturan → Pembaruan aplikasi.','Later updates can be installed from Settings → App updates again.']]],
  ['3.6',[
   ['Pembaruan aplikasi lebih andal. Kalau GitHub sedang membatasi permintaan, Gratisin membaca info rilis dari jalur cadangan, dan unduhan yang terputus dicoba lagi.','More reliable app updates. When GitHub limits requests, Gratisin reads the release details from a backup, and interrupted downloads are tried again.'],
   ['Tautan APK Gratisin di GitHub yang dibuka dari dalam aplikasi langsung diperiksa dan dipasang. Ada juga tombol untuk mengunduh lewat browser ponsel.','Gratisin APK links on GitHub opened inside the app are now checked and installed directly. There is also a button to download with your phone’s browser.'],
