@@ -1,53 +1,85 @@
-# Gratisin
+<p align="center"><img src=".github/ikon.svg" width="96" alt="Ikon Gratisin"></p>
+<h1 align="center">Gratisin</h1>
+<p align="center">Aplikasi Android untuk menemukan game dan aplikasi berbayar yang sedang digratiskan.</p>
+<p align="center">
+<a href="https://github.com/enggarhakim/gratisin/releases/latest"><img src="https://img.shields.io/github/v/release/enggarhakim/gratisin?label=versi" alt="Versi terbaru"></a>
+<a href="https://github.com/enggarhakim/gratisin/actions/workflows/data.yml"><img src="https://github.com/enggarhakim/gratisin/actions/workflows/data.yml/badge.svg" alt="Status data promo"></a>
+<a href="LICENSE"><img src="https://img.shields.io/github/license/enggarhakim/gratisin?label=lisensi" alt="Lisensi"></a>
+</p>
+<p align="center"><b><a href="https://github.com/enggarhakim/gratisin/releases/latest">Unduh APK terbaru</a></b> · <a href="CHANGELOG.md">Yang baru</a> · <a href="PRIVACY.md">Privasi</a> · <a href="https://github.com/enggarhakim/gratisin/issues">Lapor masalah</a></p>
 
-[![Build APK](https://github.com/enggarhakim/gratisin/actions/workflows/apk.yml/badge.svg)](https://github.com/enggarhakim/gratisin/actions/workflows/apk.yml) [![Data promo](https://github.com/enggarhakim/gratisin/actions/workflows/data.yml/badge.svg)](https://github.com/enggarhakim/gratisin/actions/workflows/data.yml)
+Steam, Epic Games, Google Play, dan toko lain sering menggratiskan game atau aplikasi selama beberapa hari. Gratisin mengumpulkannya di satu daftar, lengkap dengan batas waktu dan tautan untuk mengambilnya.
 
-Temukan game dan aplikasi yang sedang gratis untuk **PC, konsol, Android, dan iOS** dari satu aplikasi Android. Bandingkan penawaran dari beberapa toko, cek kapan promo berakhir, lalu pilih tempat klaim.
+- Promo untuk PC, konsol, Android, dan iOS.
+- Notifikasi kalau ada promo baru.
+- Deskripsi diterjemahkan otomatis ke bahasa Indonesia.
+- Tanpa akun, iklan, atau pelacak.
 
-**[Unduh APK terbaru](https://github.com/enggarhakim/gratisin/releases/latest)** · [Riwayat perubahan](CHANGELOG.md) · [Privasi](PRIVACY.md) · [Laporkan masalah](https://github.com/enggarhakim/gratisin/issues)
+## Cara memasang
 
-## Instalasi di Android
+Butuh Android 6 atau lebih baru.
 
-Gunakan Android 6 atau lebih baru dan perbarui Android System WebView.
+1. Buka [halaman rilis](https://github.com/enggarhakim/gratisin/releases/latest) dari ponsel, lalu unduh berkas `.apk` di bagian **Assets**.
+2. Buka berkas itu. Kalau Android meminta izin memasang aplikasi dari browser, izinkan.
+3. Ketuk **Pasang**. Selesai.
 
-> **Pengguna 3.6 dan sebelumnya** — Sejak Gratisin 3.7, ID aplikasi berganti menjadi `id.nggr.gratisin`, jadi versi lama tidak bisa memperbarui langsung. Unduh dan pasang APK dari [rilis resmi Gratisin](https://github.com/enggarhakim/gratisin/releases/latest), lalu copot Gratisin atau Freegames yang lama. Pengaturan lama tidak ikut pindah.
+Versi berikutnya bisa dipasang dari **Pengaturan → Pembaruan aplikasi** di dalam Gratisin.
 
-1. Buka [rilis terbaru](https://github.com/enggarhakim/gratisin/releases/latest) dan cari bagian **Assets**.
-2. Unduh berkas berakhiran `.apk` dan buka berkas tersebut untuk memasang Gratisin.
-3. Untuk pembaruan berikutnya, buka **Pengaturan** di Gratisin dan ikuti petunjuk pemasangan dari Android.
+> **Masih memakai versi 3.6 atau yang lebih lama?** Pasang versi terbaru dengan cara di atas, lalu copot Gratisin atau Freegames yang lama. ID aplikasinya berganti sejak 3.7, jadi versi lama tidak bisa memperbarui sendiri dan pengaturannya tidak ikut pindah.
 
-Mulai versi 3.5, Gratisin memeriksa alamat dan tag rilis sebelum mengunduh pembaruan. Aplikasi hanya meneruskan berkas ke pemasang Android jika nilai SHA-256 cocok dengan yang tercantum pada aset rilis GitHub. Jika pemeriksaan gagal, coba lagi setelah aset rilis tersedia lengkap.
+## Cara mengambil promo
 
-## Cara klaim promo
+1. Pilih toko atau perangkat di tab **Gratis**. Angka di dalam kurung adalah jumlah promonya.
+2. Buka promonya dan cek kapan berakhir.
+3. Lihat jalur klaimnya. **Langsung ke Steam** berarti tinggal ambil di Steam. **Untuk Steam · lewat alienwarearena.com** berarti kamu mengambil kodenya di situs itu dulu.
+4. Pastikan harga di toko memang nol sebelum menekan tombol beli atau pasang. Promo bisa berakhir lebih cepat atau tidak berlaku di Indonesia.
 
-1. **Pilih platform** di tab **Gratis**. Angka dalam kurung menunjukkan jumlah promo. Tekan lama dan geser kategori untuk mengubah urutannya.
-2. **Buka detail promo** dan cek batas waktunya. Jika satu judul tersedia di beberapa toko, pilih toko yang sesuai dengan akun Anda.
-3. **Periksa jalur klaim.** “Langsung ke Steam” membuka toko Steam. “Untuk Steam · lewat alienwarearena.com” berarti Anda perlu mengambil penawaran di situs tersebut terlebih dahulu.
-4. **Cek harga akhir dan wilayah promo** sebelum mengonfirmasi transaksi. Harga yang dicoret di Gratisin merupakan perkiraan dalam rupiah.
+## Tanya jawab
 
-Promo langsung muncul lebih dulu di kategori tokonya. Untuk mencari kode dan item dalam game yang tidak terkait dengan toko tertentu, buka **Giveaways PC**.
+**Apakah benar-benar gratis?**
+Gratisin gratis. Promonya diberikan oleh toko atau situs masing-masing, dan sebagian meminta kamu membuat akun di sana.
 
-Gratisin membuka tautan di aplikasi toko jika tersedia. Jika halaman masuk tidak berfungsi di browser dalam aplikasi, pilih **Buka di browser lain** dari menu.
+**Seberapa sering daftarnya diperbarui?**
+Server mencoba mengumpulkan promo sekitar setiap setengah jam, tetapi jadwalnya kadang terlambat beberapa jam. Kalau datanya sudah lebih dari 6 jam, aplikasi mengambil langsung dari GamerPower. Waktu terakhir tiap sumber bisa dilihat di **Pengaturan → Sumber data**.
 
-## Dari mana datanya?
+**Kenapa harga yang dicoret berbeda dengan di toko?**
+Harga itu perkiraan dari dolar ke rupiah.
 
-- [GamerPower](https://www.gamerpower.com/) untuk game, DLC, dan akses awal di PC, konsol, Android, dan iOS.
-- [Epic Games Store](https://store.epicgames.com/free-games) untuk game gratis mingguan dan yang segera hadir.
-- [AppSales](https://www.app-sales.net/nowfree/) untuk aplikasi dan game yang sedang gratis di Google Play.
-- [CheapCharts](https://www.cheapcharts.com/us/itunes/apps/currently-free) untuk aplikasi dan game yang sedang gratis di App Store.
-- [LootScraper](https://github.com/eikowagenknecht/lootscraper) sebagai cadangan kalau GamerPower bermasalah.
-- [ExchangeRate-API](https://www.exchangerate-api.com) untuk kurs USD ke rupiah, disimpan selama 24 jam.
-- Google Terjemahan lewat perantara, atau [MyMemory](https://mymemory.translated.net/), untuk menerjemahkan deskripsi ke bahasa Indonesia.
+**Tidak bisa masuk akun di browser dalam aplikasi?**
+Buka menu, lalu pilih **Buka di browser lain**.
 
-[GitHub Actions](https://github.com/enggarhakim/gratisin/actions/workflows/data.yml) mengumpulkan data sekitar tiap setengah jam lewat [tools/collect.py](tools/collect.py) dan menyimpannya di branch [data](../../tree/data). Jadwal GitHub bisa terlambat, jadi sebaiknya pasang juga [jadwal cadangan](relay/README.md#3-jadwal-cadangan-untuk-data-promo-disarankan). Aplikasi cukup membaca hasilnya. Kalau hasil itu tidak bisa diambil atau berumur lebih dari 6 jam, aplikasi membaca GamerPower langsung dan tetap menampilkan promo terakhir dari sumber lain sampai 2 hari.
+**Ada masalah atau ide?**
+Kirim dari **Pengaturan → Lainnya → Lapor masalah atau beri saran**, atau lewat [GitHub Issues](https://github.com/enggarhakim/gratisin/issues).
 
-Setiap kali data dikumpulkan, promo yang sudah berakhir dibuang dan promo yang membuka halaman produk yang sama digabung. Tautan dicek sekitar 3 jam sekali. Yang dua kali berturut-turut tidak ditemukan (404 atau 410) disembunyikan sampai halamannya ada lagi. Situs yang menolak robot tidak bisa dipastikan, jadi promonya tetap ditampilkan. Status dan waktu sinkron tiap sumber ada di **Pengaturan**.
+## Sumber data
 
-Sumber bisa dinyalakan atau dimatikan di [tools/sources.json](tools/sources.json) tanpa merilis APK baru. Kalau sebuah sumber gagal tiga kali berturut-turut, pengembang mendapat email.
+| Sumber | Isi |
+|---|---|
+| [GamerPower](https://www.gamerpower.com/) | Game, DLC, dan item untuk PC, konsol, Android, dan iOS |
+| [Epic Games Store](https://store.epicgames.com/free-games) | Game gratis mingguan, termasuk yang segera hadir |
+| [AppSales](https://www.app-sales.net/nowfree/) | Aplikasi dan game Android |
+| [CheapCharts](https://www.cheapcharts.com/us/itunes/apps/currently-free) | Aplikasi dan game iOS |
+| [LootScraper](https://github.com/eikowagenknecht/lootscraper) | Cadangan kalau GamerPower bermasalah |
+| [ExchangeRate-API](https://www.exchangerate-api.com) | Kurs dolar ke rupiah |
 
-## Build lokal
+Terjemahan memakai Google Terjemahan, atau [MyMemory](https://mymemory.translated.net/) sebagai cadangan. Gratisin tidak berafiliasi dengan toko dan layanan di atas.
 
-Gunakan Linux x86_64, JDK 17 atau lebih baru, Rust 1.85.1, Android SDK 34, Build Tools 34.0.0, dan NDK r27c. Pastikan `curl` dan `zip` tersedia. Atur `ANDROID_HOME` ke direktori SDK dan `ANDROID_NDK_HOME` ke direktori NDK.
+<details>
+<summary><b>Untuk pengembang</b></summary>
+
+### Cara kerjanya
+
+[GitHub Actions](https://github.com/enggarhakim/gratisin/actions/workflows/data.yml) menjalankan [tools/collect.py](tools/collect.py) dan menyimpan hasilnya di branch [data](../../tree/data). Aplikasi membaca hasil itu, jadi branch `data` jangan dihapus.
+
+Setiap kali data dikumpulkan, promo yang sudah berakhir dibuang dan promo yang sama dari beberapa sumber digabung. Tautan dicek sekitar 3 jam sekali, dan yang dua kali berturut-turut tidak ditemukan akan disembunyikan.
+
+Sumber dinyalakan atau dimatikan di [tools/sources.json](tools/sources.json) tanpa merilis APK baru. Kalau sebuah sumber gagal tiga kali berturut-turut, pengembang mendapat email.
+
+Laporan dan terjemahan melewati skrip kecil di Google Apps Script. Cara memasangnya ada di [relay/README.md](relay/README.md).
+
+### Membuat APK sendiri
+
+Siapkan Linux x86_64, JDK 17 atau lebih baru, Rust 1.85.1, Android SDK 34, Build Tools 34.0.0, NDK r27c, `curl`, dan `zip`. Isi `ANDROID_HOME` dan `ANDROID_NDK_HOME` dengan folder SDK dan NDK.
 
 ```sh
 rustup target add aarch64-linux-android armv7-linux-androideabi x86_64-linux-android
@@ -55,21 +87,20 @@ cargo test --locked --lib
 bash build.sh
 ```
 
-Laporan dari aplikasi masuk otomatis ke email pengembang kalau perantaranya sudah dipasang. Ikuti [panduan perantara](relay/README.md). Tanpa itu, laporan disiapkan di aplikasi email pengguna.
+Hasilnya `gratisin.apk`, ditandatangani dengan kunci uji di `build/test.jks`. Karena kuncinya berbeda, APK ini tidak bisa dipasang di atas versi dari halaman rilis.
 
-Hasilnya `gratisin.apk`. Skrip membuat kunci uji lokal di `build/test.jks`. APK hasil build sendiri memakai tanda tangan berbeda dari APK di halaman rilis.
-
-## Merilis versi baru
+### Merilis versi baru
 
 1. Naikkan versi di `AndroidManifest.xml` (nama dan kode), `Cargo.toml`, dan `Cargo.lock`.
-2. Tulis perubahannya di `CHANGELOG.md` dan di `RELEASES` dalam `assets/text.js`. Actions menolak build kalau versi atau catatannya tidak sama.
-3. Gabungkan ke `main`, lalu buka **Actions → APK → Run workflow**. Rilis terbit sekaligus dengan APK dan catatan dari `CHANGELOG.md`.
+2. Tulis perubahannya di `CHANGELOG.md` dan di `RELEASES` dalam `assets/text.js`. Actions menolak build kalau keduanya tidak sama.
+3. Gabungkan ke `main`, lalu buka **Actions → APK → Run workflow**. Rilis terbit bersama APK dan catatannya.
 
-Jangan menerbitkan rilis lewat halaman Releases. Selama APK-nya masih dibuat, aplikasi versi 3.5 mengira tidak ada pembaruan dan baru mengecek lagi 3 jam kemudian.
+Jangan membuat rilis dari halaman Releases, karena rilisnya akan terbit sebelum APK-nya siap.
 
-## Lisensi dan atribusi
+</details>
 
-Gratisin terinspirasi dari [get_games](https://github.com/mzsdev1/get_games). [Lisensi proyek asal](LICENSE) mensyaratkan izin tertulis dari pemegang hak untuk penggunaan komersial. Salinan perangkat lunak atau bagian substansialnya harus menyertakan pemberitahuan hak cipta dan izin yang tercantum di sana.
+## Lisensi
 
-- **Font** — Ubuntu menggunakan [Ubuntu Font Licence](UFL.txt). Inter, Atkinson Hyperlegible Next, Plus Jakarta Sans, dan Cousine menggunakan SIL Open Font License 1.1.
-- **Ikon** — [Simple Icons](https://simpleicons.org) (CC0) dan [Font Awesome Free](https://fontawesome.com/license/free) (ikon Xbox, CC BY 4.0). Merek dagang tetap milik masing-masing pemiliknya.
+Kode Gratisin memakai [lisensi MIT](LICENSE). Kamu boleh memakai, mengubah, dan membagikannya, termasuk untuk keperluan komersial, asalkan pemberitahuan hak cipta dan lisensinya tetap disertakan.
+
+Font, ikon toko, dan pustaka pihak lain punya lisensi masing-masing, yang dicatat di [THIRD-PARTY.md](THIRD-PARTY.md). Ide awalnya terinspirasi dari [get_games](https://github.com/mzsdev1/get_games) buatan Muhammed Zeyd Satılmış.
