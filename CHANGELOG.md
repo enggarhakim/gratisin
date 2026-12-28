@@ -1,5 +1,12 @@
 # Riwayat perubahan
 
+## 3.7
+
+- ID aplikasi berganti dari `id.freegames.app` menjadi `id.nggr.gratisin`, jadi Android menganggap versi ini sebagai aplikasi baru.
+- Pengguna 3.6 ke bawah perlu mengunduh APK dari [halaman rilis](https://github.com/enggarhakim/gratisin/releases/latest) dan memasangnya sendiri. Pembaruan dari dalam aplikasi lama tidak bisa memasang versi ini.
+- Pengaturan dari aplikasi lama tidak ikut pindah. Setelah versi ini terpasang, copot Gratisin yang lama supaya notifikasinya tidak dobel.
+- Pembaruan berikutnya kembali bisa dipasang dari **Pengaturan → Pembaruan aplikasi**.
+
 ## 3.6
 
 - Pembaruan aplikasi lebih andal. Kalau GitHub sedang membatasi permintaan, Gratisin membaca info rilis dari jalur cadangan, dan unduhan yang terputus dicoba lagi.

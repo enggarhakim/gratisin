@@ -20,7 +20,8 @@ log = [(v, re.findall(r'^- (.+)$', body, re.M)) for v, body in re.findall(r'^## 
 if '--notes' in sys.argv:
     print('\n'.join('- ' + line for line in dict(log)[version]))
     print(f'\n**Unduhan Android 6 ke atas** — Pilih `gratisin-{version}.apk` di bagian **Assets**. '
-          'Pengguna 3.4 ke atas bisa membuka **Pengaturan → Pembaruan aplikasi**.')
+          'Pengguna 3.7 ke atas bisa membuka **Pengaturan → Pembaruan aplikasi**. '
+          'Pengguna 3.6 ke bawah perlu memasang APK ini sendiri, lalu mencopot Gratisin yang lama.')
     sys.exit()
 
 wrong = []

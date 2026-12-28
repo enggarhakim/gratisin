@@ -10,9 +10,7 @@ Temukan game dan aplikasi yang sedang gratis untuk **PC, konsol, Android, dan iO
 
 Gunakan Android 6 atau lebih baru dan perbarui Android System WebView.
 
-> **Pengguna 3.3** — Versi ini masih mencari pembaruan di alamat lama. Unduh APK dari [rilis resmi Gratisin](https://github.com/enggarhakim/gratisin/releases/latest) dan pasang langsung di atas versi 3.3 jika berasal dari rilis resmi yang sama. Pengguna 3.4 dapat memperbarui lewat **Pengaturan**.
->
-> **Versi 2.3 dan sebelumnya** — Sejak Gratisin 3.0, APK menggunakan kunci tanda tangan baru. Jika masih menggunakan Freegames atau Gratisin 2.3 ke bawah, copot aplikasi lama sebelum memasang versi terbaru.
+> **Pengguna 3.6 dan sebelumnya** — Sejak Gratisin 3.7, ID aplikasi berganti menjadi `id.nggr.gratisin`, jadi versi lama tidak bisa memperbarui langsung. Unduh dan pasang APK dari [rilis resmi Gratisin](https://github.com/enggarhakim/gratisin/releases/latest), lalu copot Gratisin atau Freegames yang lama. Pengaturan lama tidak ikut pindah.
 
 1. Buka [rilis terbaru](https://github.com/enggarhakim/gratisin/releases/latest) dan cari bagian **Assets**.
 2. Unduh berkas berakhiran `.apk` dan buka berkas tersebut untuk memasang Gratisin.

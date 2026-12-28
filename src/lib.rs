@@ -384,7 +384,7 @@ pub fn process(op: i32, s: &str) -> Option<String> {
 
 #[cfg(target_os = "android")]
 #[no_mangle]
-pub extern "system" fn Java_id_freegames_app_Catalog_process(
+pub extern "system" fn Java_id_nggr_gratisin_Catalog_process(
     mut env: jni::JNIEnv,
     _class: jni::objects::JClass,
     op: i32,

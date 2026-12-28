@@ -1,4 +1,4 @@
-package id.freegames.app;
+package id.nggr.gratisin;
 
 final class Config {
     /** Web app URL of relay/Code.gs, ending in /exec. Leave empty to run without the relay. */

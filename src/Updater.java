@@ -1,4 +1,4 @@
-package id.freegames.app;
+package id.nggr.gratisin;
 
 import android.app.PendingIntent;
 import android.content.*;
