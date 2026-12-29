@@ -107,7 +107,7 @@ internal fun Txt(text: String, modifier: Modifier = Modifier, size: Float = 1f, 
     BasicText(text, modifier, style(size, color).merge(TextStyle(fontWeight = if (bold) FontWeight(600) else null, textAlign = align, fontFamily = font,
         textDecoration = if (strike) TextDecoration.LineThrough else null)), maxLines = lines, overflow = TextOverflow.Ellipsis)
 @Composable
-internal fun style(size: Float = 1f, color: Color = look.ink) = TextStyle(color = color, fontSize = (14.4f * size).sp, fontFamily = look.font, lineHeight = 1.4.em)
+internal fun style(size: Float = 1f, color: Color = look.ink) = TextStyle(color = color, fontSize = (14.4f * size * SIZES.getValue(App.textSize)).sp, fontFamily = look.font, lineHeight = 1.4.em)
 
 @Composable
 internal fun IconButton(path: String, name: String, modifier: Modifier = Modifier, enabled: Boolean = true, onClick: () -> Unit) =
@@ -151,7 +151,7 @@ internal fun <T> Choice(options: List<Pair<T, String>>, value: T, modifier: Modi
 @Composable
 private fun RowScope.Pill(name: String, active: Boolean, modifier: Modifier, onClick: () -> Unit) =
     Box(modifier.background(if (active) look.accent else Color.Transparent).clickable(onClick = onClick).semantics { selected = active }
-        .heightIn(min = 38.dp).padding(horizontal = 11.dp), Alignment.Center) {
+        .heightIn(min = 38.dp).padding(horizontal = 9.dp), Alignment.Center) {
         Txt(name, size = .86f, color = if (active) look.on else look.ink, lines = 1)
     }
 

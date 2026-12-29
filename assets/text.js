@@ -1,5 +1,12 @@
 // Longer texts. Each pair is [Indonesia, English].
 const RELEASES=[
+ ['4.1',[
+  ['Browser di dalam aplikasi diperbaiki. Halaman yang tidak bisa digulir atau diketuk di 4.0 sekarang berfungsi lagi.','Fixed the built-in browser. Pages that could not be scrolled or tapped in 4.0 work again.'],
+  ['Kalau ada versi baru, kamu bisa memilih: perbarui dalam aplikasi atau unduh dari GitHub.','When a new version is out, you can choose to update in the app or download it from GitHub.'],
+  ['Izin memasang aplikasi dipakai lagi, khusus untuk memperbarui dalam aplikasi. Android menanyakannya saat pertama kali dipakai.','The permission to install apps is back, only for updating in the app. Android asks for it the first time.'],
+  ['Cek pembaruan menampilkan versi dan nomor build yang terpasang.','Check for updates shows the installed version and build number.'],
+  ['Yang baru pindah ke Pembaruan aplikasi, dan tombol halaman rilis dihapus.','What’s new moved to App updates, and the release page button is gone.'],
+  ['Pilihan ukuran huruf di Tampilan: Kecil, Normal, Besar, dan Ekstra.','Text size options in Appearance: Small, Normal, Large, and Extra.']]],
  ['4.0',[
   ['Tampilan ditulis ulang dengan Kotlin dan Jetpack Compose. Pengaturan dari 3.7 ikut pindah.','The interface was rewritten in Kotlin and Jetpack Compose. Settings from 3.7 carry over.'],
   ['Ukuran APK turun dari 1,7 MB menjadi 1,4 MB.','The APK shrank from 1.7 MB to 1.4 MB.'],
@@ -80,7 +87,7 @@ const PRIVACY=[
  [['Terjemahan','Translation'],['Kalau bahasa aplikasi Indonesia, teks deskripsi promo yang kamu buka dikirim ke Google lewat Google Apps Script milik pengembang, atau ke MyMemory. Yang dikirim hanya teks promo.','When the app is in Indonesian, the text of offers you open is sent to Google through the developer’s Google Apps Script, or to MyMemory. Only the offer text is sent.']],
  [['Laporan masalah','Problem reports'],['Isi formulir, versi aplikasi, versi Android, model ponsel, dan alamat email yang kamu isi dikirim ke email pengembang lewat Google Apps Script. Kalau cara itu gagal, laporan disiapkan di aplikasi email kamu. Data ini hanya dipakai untuk menangani laporan. Jangan menulis kata sandi.','The form text, app version, Android version, phone model, and any email address you enter are sent to the developer’s email through Google Apps Script. If that fails, the report is prepared in your own email app. This data is used only to handle the report. Leave out passwords.']],
  [['Browser internal','Built-in browser'],['Halaman toko dan giveaway mengikuti kebijakan privasi masing-masing. Gratisin tidak membaca isi halaman atau data login kamu di sana.','Store and giveaway pages follow their own privacy policies. Gratisin does not read those pages or your sign-in details.']],
- [['Izin Android','Android permissions'],['Internet untuk memuat promo, notifikasi untuk memberi tahu promo baru, dan berjalan setelah ponsel dinyalakan untuk menjaga jadwal pemeriksaan. Gratisin tidak meminta izin memasang aplikasi.','Internet to load offers, notifications for new offers, and start after boot to keep the check scheduled. Gratisin does not ask for permission to install apps.']],
+ [['Izin Android','Android permissions'],['Internet untuk memuat promo, notifikasi untuk memberi tahu promo baru, dan berjalan setelah ponsel dinyalakan untuk menjaga jadwal pemeriksaan. Izin memasang aplikasi hanya dipakai kalau kamu memilih Perbarui dalam aplikasi.','Internet to load offers, notifications for new offers, and start after boot to keep the check scheduled. Permission to install apps is only used when you choose Update in the app.']],
  [['Pertanyaan','Questions'],['Kirim lewat menu Lapor masalah atau beri saran.','Send them through Report a problem or suggestion.']]
 ];
 const ABOUT=[

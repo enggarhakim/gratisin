@@ -27,6 +27,9 @@ internal val ACCENTS = linkedMapOf(
 internal val FONTS = linkedMapOf("ubuntu" to ("Ubuntu" to "Ubuntu"), "inter" to ("Inter" to "Inter"), "atkinson" to ("Atkinson Hyperlegible" to "Atkinson"),
     "jakarta" to ("Plus Jakarta Sans" to "Jakarta"), "cousine" to ("Cousine" to "Cousine"))
 
+/** name: scale of all text in the app */
+internal val SIZES = linkedMapOf("small" to .9f, "normal" to 1f, "large" to 1.12f, "largest" to 1.25f)
+
 private val families = HashMap<String, FontFamily>()
 internal fun family(assets: AssetManager, name: String): FontFamily = families.getOrPut(name) {
     val file = FONTS.getValue(name).second + ".ttf"

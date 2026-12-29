@@ -64,9 +64,13 @@ class MainActivity : ComponentActivity() {
     }
     override fun onResume() {
         super.onResume()
+        front = true
         resumes++
+        Updater.confirm(this, null)
         App.refreshOld()
     }
+
+    override fun onPause() { super.onPause(); front = false }
 
     /** Copies the settings that versions up to 3.7 kept in a web page. */
     @SuppressLint("SetJavaScriptEnabled")
@@ -89,6 +93,8 @@ class MainActivity : ComponentActivity() {
     }
 
     companion object {
+        /** True while this screen is in front. */
+        @Volatile var front = false
         /** Goes up each time the app comes back, so permissions are read again. */
         var resumes by mutableStateOf(0)
     }
