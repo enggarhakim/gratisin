@@ -67,32 +67,48 @@ internal object App {
     private lateinit var context: Context
     private lateinit var disk: SharedPreferences
     lateinit var version: String private set
-    var started by mutableStateOf(false) private set
+    var started by mutableStateOf(false)
+        private set
 
-    var english by mutableStateOf(false) private set
-    var mode by mutableStateOf("system") private set
-    var accent by mutableStateOf("mint") private set
-    var font by mutableStateOf("ubuntu") private set
-    var pageSize by mutableStateOf(15) private set
-    var order by mutableStateOf(emptyList<String>()) private set
-    var auto by mutableStateOf(true) private set
+    var english by mutableStateOf(false)
+        private set
+    var mode by mutableStateOf("system")
+        private set
+    var accent by mutableStateOf("mint")
+        private set
+    var font by mutableStateOf("ubuntu")
+        private set
+    var pageSize by mutableStateOf(15)
+        private set
+    var order by mutableStateOf(emptyList<String>())
+        private set
+    var auto by mutableStateOf(true)
+        private set
 
     var page by mutableStateOf(Page.FEED)
     private var from = Page.FEED
     var topic by mutableStateOf<String?>(null)
-    var tour by mutableStateOf(-1) private set
+    var tour by mutableStateOf(-1)
+        private set
     val spots = mutableStateMapOf<String, Rect>()
-    var shown by mutableStateOf<Card?>(null) private set
+    var shown by mutableStateOf<Card?>(null)
+        private set
 
     val draft = Draft()
 
     private var groups by mutableStateOf(emptyList<List<Offer>>())
-    var soon by mutableStateOf(emptyList<Soon>()) private set
-    var rate by mutableStateOf(0.0) private set
-    var health by mutableStateOf(JSONObject()) private set
-    var updated by mutableStateOf(0L) private set
-    var failed by mutableStateOf(emptyList<String>()) private set
-    var busy by mutableStateOf(false) private set
+    var soon by mutableStateOf(emptyList<Soon>())
+        private set
+    var rate by mutableStateOf(0.0)
+        private set
+    var health by mutableStateOf(JSONObject())
+        private set
+    var updated by mutableStateOf(0L)
+        private set
+    var failed by mutableStateOf(emptyList<String>())
+        private set
+    var busy by mutableStateOf(false)
+        private set
     private var loadedAt = 0L
 
     var store by mutableStateOf("")
@@ -100,10 +116,14 @@ internal object App {
     var query by mutableStateOf("")
     var current by mutableStateOf(0)
 
-    var release by mutableStateOf<Updater.Release?>(null) private set
-    var checking by mutableStateOf(false) private set
-    var offline by mutableStateOf(false) private set
-    var checkedAt by mutableStateOf(0L) private set
+    var release by mutableStateOf<Updater.Release?>(null)
+        private set
+    var checking by mutableStateOf(false)
+        private set
+    var offline by mutableStateOf(false)
+        private set
+    var checkedAt by mutableStateOf(0L)
+        private set
 
     fun t(id: String, en: String) = if (english) en else id
     /** The Indonesian or English half of a pair in assets/text.js. */
