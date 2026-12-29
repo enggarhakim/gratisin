@@ -109,6 +109,9 @@ jobs:
           name: layar
           path: layar
           if-no-files-found: ignore
+      - name: Uji Play Protect
+        if: github.event_name == 'workflow_dispatch'
+        run: bash .github/uji_playprotect.sh "$APK"
       - name: Terbitkan rilis bersama APK
         if: github.event_name == 'workflow_dispatch'
         env:
