@@ -11,6 +11,8 @@ Lisensi MIT di [LICENSE](LICENSE) berlaku untuk kode Gratisin. Bagian berikut mi
 | Cousine | Font | [SIL Open Font License 1.1](assets/Cousine-OFL.txt) |
 | [Simple Icons](https://simpleicons.org) | Ikon toko | CC0 1.0 |
 | [Font Awesome Free](https://fontawesome.com/license/free) | Ikon Xbox | CC BY 4.0 |
+| [Jetpack Compose dan AndroidX](https://developer.android.com/jetpack) | Pustaka Android | Apache 2.0 |
+| [Kotlin](https://kotlinlang.org) | Pustaka Android | Apache 2.0 |
 | [serde_json](https://github.com/serde-rs/json) | Pustaka Rust | MIT atau Apache 2.0 |
 | [jni-rs](https://github.com/jni-rs/jni-rs) | Pustaka Rust | MIT atau Apache 2.0 |
 

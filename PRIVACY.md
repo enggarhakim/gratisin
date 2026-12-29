@@ -1,6 +1,6 @@
 # Kebijakan privasi Gratisin
 
-Berlaku sejak 27 Desember 2026.
+Berlaku sejak 29 Desember 2026.
 
 ## Ringkasnya
 
@@ -28,7 +28,7 @@ Halaman toko dan giveaway mengikuti kebijakan privasi masing-masing. Gratisin ti
 
 ## Izin Android
 
-Internet untuk memuat promo, notifikasi untuk memberi tahu promo baru, berjalan setelah ponsel dinyalakan untuk menjaga jadwal pemeriksaan, pengecualian baterai kalau kamu memintanya, dan izin memasang aplikasi untuk memasang versi baru Gratisin.
+Internet untuk memuat promo, notifikasi untuk memberi tahu promo baru, dan berjalan setelah ponsel dinyalakan untuk menjaga jadwal pemeriksaan. Gratisin tidak meminta izin memasang aplikasi.
 
 ## Pertanyaan
 

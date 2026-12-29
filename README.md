@@ -23,7 +23,7 @@ Butuh Android 6 atau lebih baru.
 2. Buka berkas itu. Kalau Android meminta izin memasang aplikasi dari browser, izinkan.
 3. Ketuk **Pasang**. Selesai.
 
-Versi berikutnya bisa dipasang dari **Pengaturan → Pembaruan aplikasi** di dalam Gratisin.
+Untuk memperbarui, buka **Pengaturan → Pembaruan aplikasi** di dalam Gratisin. APK terbaru diunduh lewat browser ponsel, lalu buka berkasnya untuk memasang. Pengaturanmu tetap ada.
 
 > **Masih memakai versi 3.6 atau yang lebih lama?** Pasang versi terbaru dengan cara di atas, lalu copot Gratisin atau Freegames yang lama. ID aplikasinya berganti sejak 3.7, jadi versi lama tidak bisa memperbarui sendiri dan pengaturannya tidak ikut pindah.
 
@@ -79,11 +79,10 @@ Laporan dan terjemahan melewati skrip kecil di Google Apps Script. Cara memasang
 
 ### Membuat APK sendiri
 
-Siapkan Linux x86_64, JDK 17 atau lebih baru, Rust 1.85.1, Android SDK 34, Build Tools 34.0.0, NDK r27c, `curl`, dan `zip`. Isi `ANDROID_HOME` dan `ANDROID_NDK_HOME` dengan folder SDK dan NDK.
+Aplikasinya ditulis dengan Kotlin dan Jetpack Compose. Siapkan JDK 17, Gradle 8.14.3, Android SDK 36, Build Tools 35.0.0, dan Python 3 dengan `fonttools`. Isi `ANDROID_HOME` dengan folder SDK. Rust 1.85.1 hanya dipakai untuk mengumpulkan data promo.
 
 ```sh
-rustup target add aarch64-linux-android armv7-linux-androideabi x86_64-linux-android
-cargo test --locked --lib
+pip install fonttools==4.67.0
 bash build.sh
 ```
 
@@ -93,7 +92,7 @@ Hasilnya `gratisin.apk`, ditandatangani dengan kunci uji di `build/test.jks`. Ka
 
 1. Naikkan versi di `AndroidManifest.xml` (nama dan kode), `Cargo.toml`, dan `Cargo.lock`.
 2. Tulis perubahannya di `CHANGELOG.md` dan di `RELEASES` dalam `assets/text.js`. Actions menolak build kalau keduanya tidak sama.
-3. Gabungkan ke `main`, lalu buka **Actions → APK → Run workflow**. Rilis terbit bersama APK dan catatannya.
+3. Gabungkan ke `main`, lalu buka **Actions → APK → Run workflow**. APK-nya dipasang dulu di emulator dengan Google Play. Kalau tidak diblokir Play Protect, rilis terbit bersama APK dan catatannya.
 
 Jangan membuat rilis dari halaman Releases, karena rilisnya akan terbit sebelum APK-nya siap.
 
