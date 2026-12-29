@@ -134,6 +134,10 @@ try:
     print('--- GESER', before, after)
     if not after or before == after:
         sys.exit('Halaman di browser internal tidak bisa digeser')
+    if any(t == 'Browse' for t, _ in after):
+        tap('^Browse$')
+        shot('5-browser-diketuk')
+        print('--- KETUK', page() != after)
     tap(r'^Tutup$')
     tap(r'^Pengaturan$')
     shot('6-pengaturan')
