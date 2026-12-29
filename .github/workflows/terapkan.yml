@@ -1,0 +1,39 @@
+name: Terapkan kiriman
+# Sementara: membongkar berkas di folder kiriman pada branch compose. Dihapus sebelum digabung ke main.
+on:
+  push:
+    branches: [compose]
+    paths: [kiriman/**]
+permissions:
+  contents: write
+concurrency:
+  group: kiriman
+jobs:
+  terapkan:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          ref: compose
+      - name: Bongkar
+        run: |
+          python3 - <<'PY'
+          import glob, os, re, subprocess
+          for name in sorted(glob.glob('kiriman/*')):
+              if name.endswith('.diff'):
+                  subprocess.run(['git', 'apply', '--recount', '--unidiff-zero', name], check=True)
+              else:
+                  text = open(name, encoding='utf-8').read()
+                  for path, body in re.findall(r'^@@@ (.+)\n(.*?)(?=^@@@ |\Z)', text, re.M | re.S):
+                      if path.startswith('- '):
+                          os.remove(path[2:])
+                          continue
+                      os.makedirs(os.path.dirname(path) or '.', exist_ok=True)
+                      with open(path, 'w', encoding='utf-8') as f:
+                          f.write(body.rstrip('\n') + '\n')
+              os.remove(name)
+          PY
+          git add -A
+          git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -m "Bongkar kiriman"
+          git push origin HEAD:compose
