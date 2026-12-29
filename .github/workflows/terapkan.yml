@@ -25,7 +25,7 @@ jobs:
                   subprocess.run(['git', 'apply', '--recount', '--unidiff-zero', name], check=True)
               else:
                   text = open(name, encoding='utf-8').read()
-                  for path, body in re.findall(r'^@@@ (.+)\n(.*?)(?=^@@@ |\Z)', text, re.M | re.S):
+                  for path, body in re.findall(r'^@@@ ([^\n]+)\n(.*?)(?=^@@@ |\Z)', text, re.M | re.S):
                       if path.startswith('- '):
                           os.remove(path[2:])
                           continue
