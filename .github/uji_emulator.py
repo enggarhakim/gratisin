@@ -54,7 +54,7 @@ def scroll():
 def report():
     crash = adb('logcat', '-d', '-b', 'crash')
     print('--- CRASH\n' + crash)
-    print('--- WEB\n' + '\n'.join(re.findall(r'.*chromium.*CONSOLE.*', adb('logcat', '-d'))))
+    print('--- CATATAN\n' + '\n'.join(re.findall(r'.* Gratisin *: .*', adb('logcat', '-d'))))
     system = adb('logcat', '-d', '-b', 'events,system,main')
     found = [l[:220] for l in system.splitlines() if re.search(r' (am_(kill|proc_died|crash|anr|low_memory)|wm_(finish|pause|stop|destroy|set_resumed|create)\w*|lowmemorykiller)[: ]|RenderProcess|Force stopping|Killing', l)]
     print('--- SISTEM\n' + '\n'.join(found[-60:]))
@@ -67,11 +67,38 @@ for _ in range(40):
         break
     time.sleep(3)
 
+def pixel(x, y):
+    # screencap tanpa -p: 16 bita kepala, lalu RGBA.
+    raw = subprocess.run(['adb', 'exec-out', 'screencap'], capture_output=True).stdout
+    at = 16 + (y * int.from_bytes(raw[:4], 'little') + x) * 4
+    return tuple(raw[at:at + 3])
+
+def start():
+    adb('shell', 'am', 'start', '-W', '-n', APP + '/.MainActivity')
+
 try:
+    # Pengaturan 3.7 disimpan di halaman web dan harus ikut pindah.
+    print(adb('install', sys.argv[2]))
+    start()
+    tap('^Lewati$')
+    tap('^Pengaturan$')
+    tap('^Tampilan$')
+    tap('^Terang$')
+    time.sleep(5)
+    adb('shell', 'am', 'force-stop', APP)
     print(adb('install', '-r', sys.argv[1]))
+    start()
+    wait('^Yang baru$')
+    shot('0-pindahan')
+    print('--- PINDAHAN', pixel(4, 1200))
+    if min(pixel(4, 1200)) < 200:
+        sys.exit('Tema terang dari 3.7 tidak ikut pindah')
+    adb('uninstall', APP)
+
+    print(adb('install', sys.argv[1]))
     adb('shell', 'pm', 'grant', APP, 'android.permission.POST_NOTIFICATIONS')
     adb('logcat', '-c')
-    adb('shell', 'am', 'start', '-W', '-n', APP + '/.MainActivity')
+    start()
     wait('Selamat datang')
     shot('1-petunjuk')
     tap('^Lewati$')
@@ -121,26 +148,17 @@ try:
     tap(r'^Yang baru')
     wait('^Versi ' + re.escape(built) + '$')
     shot('9-yang-baru')
-    if len(sys.argv) > 2:
-        # Versi buatan yang lebih tua harus menemukan rilis terbaru dan sampai ke layar pemasangan Android.
-        adb('uninstall', APP)
-        print(adb('install', sys.argv[2]))
-        adb('shell', 'appops', 'set', APP, 'REQUEST_INSTALL_PACKAGES', 'allow')
-        adb('shell', 'am', 'start', '-W', '-n', APP + '/.MainActivity')
-        tap('^Lewati$')
-        offered = tap(r'^Versi .* sudah tersedia')
-        for _ in range(30):
-            if 'packageinstaller' in activity():
-                break
-            time.sleep(2)
-        shot('10-pembaruan')
-        print('--- PEMBARUAN', activity())
-        if offered.startswith('Versi 3.6 '):
-            # Rilis 3.6 masih memakai ID id.freegames.app, jadi Android menolaknya. Berlaku sampai 3.7 dirilis.
-            print('--- PEMBARUAN dilewati, rilis terbaru masih memakai ID lama')
-        elif 'packageinstaller' not in activity():
-            print(texts())
-            sys.exit('Layar pemasangan tidak muncul')
+    # Versi buatan yang lebih tua harus menawarkan rilis terbaru dan membukanya di browser ponsel.
+    adb('uninstall', APP)
+    print(adb('install', sys.argv[3]))
+    start()
+    tap('^Lewati$')
+    print('--- PEMBARUAN', tap(r'^Versi .* sudah tersedia'))
+    time.sleep(6)
+    shot('10-pembaruan')
+    print(activity())
+    if APP in activity():
+        sys.exit('Browser ponsel tidak terbuka')
 finally:
     crashed = report()
 if crashed:

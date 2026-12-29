@@ -1,5 +1,10 @@
 // Longer texts. Each pair is [Indonesia, English].
 const RELEASES=[
+ ['4.0',[
+  ['Tampilan ditulis ulang dengan Kotlin dan Jetpack Compose. Pengaturan dari 3.7 ikut pindah.','The interface was rewritten in Kotlin and Jetpack Compose. Settings from 3.7 carry over.'],
+  ['Izin memasang aplikasi dihapus, karena izin itu bisa membuat Google Play Protect menandai Gratisin. Versi baru sekarang diunduh lewat browser ponsel, lalu berkasnya kamu buka untuk memasang.','Gratisin no longer asks to install apps, because that permission can make Google Play Protect flag it. New versions now download in your phone’s browser, and you open the file to install.'],
+  ['Izin pengecualian baterai juga dihapus. Tombol Penghemat baterai sekarang membuka daftarnya di pengaturan Android.','The battery exemption permission is gone too. Battery optimization now opens the list in Android settings.'],
+  ['Kode Gratisin sekarang memakai lisensi MIT.','Gratisin’s code now uses the MIT license.']]],
  ['3.7',[
   ['ID aplikasi berganti dari id.freegames.app menjadi id.nggr.gratisin, jadi Android menganggap versi ini sebagai aplikasi baru.','The app ID changed from id.freegames.app to id.nggr.gratisin, so Android treats this version as a new app.'],
   ['Pengguna 3.6 ke bawah perlu mengunduh APK dari halaman rilis dan memasangnya sendiri. Pembaruan dari dalam aplikasi lama tidak bisa memasang versi ini.','If you use 3.6 or earlier, download the APK from the release page and install it yourself. The old app cannot install this version as an update.'],
@@ -74,7 +79,7 @@ const PRIVACY=[
  [['Terjemahan','Translation'],['Kalau bahasa aplikasi Indonesia, teks deskripsi promo yang kamu buka dikirim ke Google lewat Google Apps Script milik pengembang, atau ke MyMemory. Yang dikirim hanya teks promo.','When the app is in Indonesian, the text of offers you open is sent to Google through the developer’s Google Apps Script, or to MyMemory. Only the offer text is sent.']],
  [['Laporan masalah','Problem reports'],['Isi formulir, versi aplikasi, versi Android, model ponsel, dan alamat email yang kamu isi dikirim ke email pengembang lewat Google Apps Script. Kalau cara itu gagal, laporan disiapkan di aplikasi email kamu. Data ini hanya dipakai untuk menangani laporan. Jangan menulis kata sandi.','The form text, app version, Android version, phone model, and any email address you enter are sent to the developer’s email through Google Apps Script. If that fails, the report is prepared in your own email app. This data is used only to handle the report. Leave out passwords.']],
  [['Browser internal','Built-in browser'],['Halaman toko dan giveaway mengikuti kebijakan privasi masing-masing. Gratisin tidak membaca isi halaman atau data login kamu di sana.','Store and giveaway pages follow their own privacy policies. Gratisin does not read those pages or your sign-in details.']],
- [['Izin Android','Android permissions'],['Internet untuk memuat promo, notifikasi untuk memberi tahu promo baru, berjalan setelah ponsel dinyalakan untuk menjaga jadwal pemeriksaan, pengecualian baterai kalau kamu memintanya, dan izin memasang aplikasi untuk memasang versi baru Gratisin.','Internet to load offers, notifications for new offers, start after boot to keep the check scheduled, a battery exemption if you ask for it, and permission to install apps, used only for new Gratisin versions.']],
+ [['Izin Android','Android permissions'],['Internet untuk memuat promo, notifikasi untuk memberi tahu promo baru, dan berjalan setelah ponsel dinyalakan untuk menjaga jadwal pemeriksaan. Gratisin tidak meminta izin memasang aplikasi.','Internet to load offers, notifications for new offers, and start after boot to keep the check scheduled. Gratisin does not ask for permission to install apps.']],
  [['Pertanyaan','Questions'],['Kirim lewat menu Lapor masalah atau beri saran.','Send them through Report a problem or suggestion.']]
 ];
 const ABOUT=[
@@ -97,8 +102,8 @@ const ABOUT=[
   ['Simple Icons','https://simpleicons.org','CC0 1.0'],
   ['Font Awesome Free','https://fontawesome.com/license/free','Xbox · CC BY 4.0']]],
  [['Pustaka','Libraries'],[
-  ['serde_json','https://github.com/serde-rs/json','MIT / Apache 2.0'],
-  ['jni-rs','https://github.com/jni-rs/jni-rs','MIT / Apache 2.0']]]
+  ['Jetpack Compose','https://developer.android.com/jetpack/compose','Apache 2.0'],
+  ['Kotlin','https://kotlinlang.org','Apache 2.0']]]
 ];
 const TOUR=[
  [null,['Selamat datang di Gratisin','Welcome to Gratisin'],['Game dan aplikasi yang sedang digratiskan, dikumpulkan di satu daftar.','Games and apps that are free right now, in one list.']],

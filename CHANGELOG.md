@@ -1,11 +1,11 @@
 # Riwayat perubahan
 
-## Belum dirilis
+## 4.0
 
-- Kode Gratisin sekarang memakai lisensi MIT. Font, ikon, dan pustaka pihak lain dicatat di [THIRD-PARTY.md](THIRD-PARTY.md).
-- README ditulis ulang supaya lebih mudah dipahami, dengan cara memasang, cara mengambil promo, dan tanya jawab.
-- Panduan perantara menjelaskan bahwa jadwal cadangan data promo tidak wajib dipasang.
-- Salinan `UFL.txt` di folder `assets` dihapus dari repo karena selalu dibuat ulang saat APK dibuat.
+- Tampilan ditulis ulang dengan Kotlin dan Jetpack Compose. Pengaturan dari 3.7 ikut pindah.
+- Izin memasang aplikasi dihapus, karena izin itu bisa membuat Google Play Protect menandai Gratisin. Versi baru sekarang diunduh lewat browser ponsel, lalu berkasnya kamu buka untuk memasang.
+- Izin pengecualian baterai juga dihapus. Tombol Penghemat baterai sekarang membuka daftarnya di pengaturan Android.
+- Kode Gratisin sekarang memakai lisensi MIT.
 
 ## 3.7
 

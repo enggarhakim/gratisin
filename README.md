@@ -23,7 +23,7 @@ Butuh Android 6 atau lebih baru.
 2. Buka berkas itu. Kalau Android meminta izin memasang aplikasi dari browser, izinkan.
 3. Ketuk **Pasang**. Selesai.
 
-Versi berikutnya bisa dipasang dari **Pengaturan → Pembaruan aplikasi** di dalam Gratisin.
+Untuk memperbarui, buka **Pengaturan → Pembaruan aplikasi** di dalam Gratisin. APK terbaru diunduh lewat browser ponsel, lalu buka berkasnya untuk memasang. Pengaturanmu tetap ada.
 
 > **Masih memakai versi 3.6 atau yang lebih lama?** Pasang versi terbaru dengan cara di atas, lalu copot Gratisin atau Freegames yang lama. ID aplikasinya berganti sejak 3.7, jadi versi lama tidak bisa memperbarui sendiri dan pengaturannya tidak ikut pindah.
 
@@ -79,11 +79,10 @@ Laporan dan terjemahan melewati skrip kecil di Google Apps Script. Cara memasang
 
 ### Membuat APK sendiri
 
-Siapkan Linux x86_64, JDK 17 atau lebih baru, Rust 1.85.1, Android SDK 34, Build Tools 34.0.0, NDK r27c, `curl`, dan `zip`. Isi `ANDROID_HOME` dan `ANDROID_NDK_HOME` dengan folder SDK dan NDK.
+Aplikasinya ditulis dengan Kotlin dan Jetpack Compose. Siapkan JDK 17, Gradle 8.14.3, Android SDK 36, Build Tools 35.0.0, dan Python 3 dengan `fonttools`. Isi `ANDROID_HOME` dengan folder SDK. Rust 1.85.1 hanya dipakai untuk mengumpulkan data promo.
 
 ```sh
-rustup target add aarch64-linux-android armv7-linux-androideabi x86_64-linux-android
-cargo test --locked --lib
+pip install fonttools==4.67.0
 bash build.sh
 ```
 
