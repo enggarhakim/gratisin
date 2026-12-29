@@ -1,15 +1,18 @@
 name: Terapkan kiriman
-# Sementara: membongkar berkas di folder kiriman pada branch compose. Dihapus sebelum digabung ke main.
+# Sementara, hanya untuk branch compose. Dihapus sebelum digabung ke main.
 on:
   push:
     branches: [compose]
     paths: [kiriman/**]
+  pull_request:
 permissions:
   contents: write
-concurrency:
-  group: kiriman
+  actions: read
 jobs:
   terapkan:
+    if: github.event_name == 'push'
+    concurrency:
+      group: kiriman
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     steps:
@@ -37,3 +40,73 @@ jobs:
           git add -A
           git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -m "Bongkar kiriman"
           git push origin HEAD:compose
+  hasil:
+    if: github.event_name == 'pull_request'
+    concurrency:
+      group: hasil
+      cancel-in-progress: true
+    runs-on: ubuntu-24.04
+    timeout-minutes: 70
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      SHA: ${{ github.event.pull_request.head.sha }}
+    steps:
+      - name: Tunggu build APK
+        run: |
+          for i in $(seq 1 180); do
+            sleep 20
+            id=$(gh run list --workflow apk.yml --commit "$SHA" --json databaseId,status --jq '.[0] | select(.status == "completed") | .databaseId')
+            [ -n "$id" ] && break
+          done
+          mkdir -p hasil && cd hasil
+          gh run view "$id" --log > log.txt || true
+          gh run download "$id" || true
+      - name: Uji Play Protect
+        continue-on-error: true
+        timeout-minutes: 30
+        run: |
+          cd hasil
+          ls apk/*.apk
+          mkdir -p protect
+          gh release download v3.6.0 --pattern '*.apk' --output protect/a-3.6.apk
+          gh release download v3.7.0 --pattern '*.apk' --output protect/b-3.7.apk
+          cp apk/*.apk protect/c-baru.apk
+          sudo chmod 666 /dev/kvm
+          export ANDROID_AVD_HOME="$RUNNER_TEMP/avd"
+          mkdir -p "$ANDROID_AVD_HOME"
+          image='system-images;android-35;google_apis_playstore;x86_64'
+          (yes || true) | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" emulator platform-tools "$image" > /dev/null
+          echo no | "$ANDROID_HOME/cmdline-tools/latest/bin/avdmanager" create avd -n play -k "$image" -d pixel_5
+          "$ANDROID_HOME/emulator/emulator" -avd play -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader_indirect -memory 4096 -cores 4 > /dev/null 2>&1 &
+          export PATH="$ANDROID_HOME/platform-tools:$PATH"
+          timeout 420 adb wait-for-device shell 'while [ "$(getprop sys.boot_completed)" != 1 ]; do sleep 2; done'
+          adb shell settings put global verifier_verify_adb_installs 1
+          adb shell settings put global package_verifier_enable 1
+          adb shell settings put global package_verifier_user_consent 1
+          sleep 240
+          for apk in protect/*.apk; do
+            name=${apk%.apk}
+            adb logcat -c
+            (timeout 150 adb install "$apk" > "$name.txt" 2>&1; echo "keluar $?" >> "$name.txt") &
+            for s in 1 2 3 4; do
+              sleep 15
+              adb exec-out screencap -p > "$name-$s.png"
+              adb shell uiautomator dump /sdcard/u.xml > /dev/null 2>&1 || true
+              adb shell cat /sdcard/u.xml | grep -oE '(text|package)="[^"]+"' | sort -u > "$name-$s.txt" || true
+            done
+            adb logcat -d | grep -iE 'verif|harmful|protect' | tail -80 > "$name-logcat.txt" || true
+            adb shell input keyevent HOME
+            sleep 5
+            adb uninstall id.nggr.gratisin || true
+            adb uninstall id.freegames.app || true
+          done
+          rm -f protect/a-3.6.apk protect/b-3.7.apk
+      - name: Simpan di branch hasil-uji
+        if: always()
+        run: |
+          cd hasil
+          git init -q -b hasil-uji
+          git add -A
+          git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -q -m "Hasil uji $SHA"
+          git push -q --force "https://x-access-token:$GH_TOKEN@github.com/$GH_REPO" hasil-uji
