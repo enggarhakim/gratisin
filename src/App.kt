@@ -1,7 +1,10 @@
 package id.nggr.gratisin
 
 import android.content.Context
+import android.content.Intent
 import android.content.SharedPreferences
+import android.net.Uri
+import android.provider.Settings
 import android.util.Log
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateMapOf
@@ -67,6 +70,8 @@ internal object App {
     private lateinit var context: Context
     private lateinit var disk: SharedPreferences
     lateinit var version: String private set
+    var build = 0
+        private set
     var started by mutableStateOf(false)
         private set
 
@@ -77,6 +82,8 @@ internal object App {
     var accent by mutableStateOf("mint")
         private set
     var font by mutableStateOf("ubuntu")
+        private set
+    var textSize by mutableStateOf("normal")
         private set
     var pageSize by mutableStateOf(15)
         private set
@@ -135,6 +142,7 @@ internal object App {
         context = c.applicationContext
         disk = context.getSharedPreferences("settings", Context.MODE_PRIVATE)
         version = Updater.installed(context)
+        build = Updater.build(context)
         read()
     }
     private fun read() {
@@ -142,12 +150,13 @@ internal object App {
         mode = disk.getString("mode", "system")!!
         accent = disk.getString("accent", "mint")!!.takeIf { it in ACCENTS } ?: "mint"
         font = disk.getString("font", "ubuntu")!!.takeIf { it in FONTS } ?: "ubuntu"
+        textSize = disk.getString("text", "normal")!!.takeIf { it in SIZES } ?: "normal"
         pageSize = disk.getInt("size", 15)
         order = disk.getString("order", "")!!.split('|').filter { it in CATEGORIES }
         auto = disk.getBoolean("auto", true)
     }
     private fun put(key: String, value: Any) = disk.edit().apply {
-        when (value) { is Int -> putInt(key, value); is Boolean -> putBoolean(key, value); else -> putString(key, value.toString()) }
+        when (value) { is Int -> putInt(key, value); is Long -> putLong(key, value); is Boolean -> putBoolean(key, value); else -> putString(key, value.toString()) }
     }.apply()
 
     /** Up to 3.7 the settings lived in a WebView. True until they were copied. */
@@ -172,13 +181,14 @@ internal object App {
             withContext(Dispatchers.IO) { Catalog.saved(context) }?.let(::show)
             load()
         }
-        if (auto) checkUpdate()
+        if (auto || disk.contains("allow")) checkUpdate()
         val seen = disk.getString("seen", "")
         put("seen", version)
         if (!disk.getBoolean("toured", false)) startTour() else if (seen != version) open(Page.NEWS)
     }
     /** Called each time the app comes back to the front, and every minute while it is open. */
     fun refreshOld() {
+        proceed()
         val now = System.currentTimeMillis()
         if (loadedAt > 0 && now - loadedAt > 600_000) load()
         if (started && auto && checkedAt > 0 && now - checkedAt > 10_800_000) checkUpdate()
@@ -279,6 +289,7 @@ internal object App {
     fun changeMode(v: String) { mode = v; put("mode", v) }
     fun changeAccent(v: String) { accent = v; put("accent", v) }
     fun changeFont(v: String) { font = v; put("font", v) }
+    fun changeText(v: String) { textSize = v; put("text", v) }
     fun changeSize(v: Int) { pageSize = v; current = 0; put("size", v) }
     fun changeOrder(v: List<String>) {
         order = if (v == CATEGORIES.keys.toList()) emptyList() else v
@@ -297,8 +308,40 @@ internal object App {
                 checkedAt = System.currentTimeMillis()
             } catch (e: Exception) { Log.w("Gratisin", "Update check failed: $e"); offline = true }
             checking = false
+            proceed()
         }
     }
     /** A newer version whose APK is ready. */
     val ready get() = release?.takeIf { it.newer && it.url.isNotEmpty() }
+
+    var step by mutableStateOf(Step.IDLE)
+        private set
+    var percent by mutableStateOf(0)
+        private set
+    var reason by mutableStateOf("")
+        private set
+    fun report(step: Step, percent: Int = 0, reason: String = "") { this.step = step; this.percent = percent; this.reason = reason }
+
+    fun showUpdate() { topic = "update"; page = Page.SETTINGS }
+    /** Installs the new version from inside the app. Android first wants to know whether Gratisin may install apps. */
+    fun update() {
+        val next = ready ?: return
+        if (step == Step.DOWNLOAD) return
+        if (!Updater.permitted(context)) {
+            put("allow", System.currentTimeMillis())
+            report(Step.ALLOW)
+            Links.start(context, Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES, Uri.parse("package:" + context.packageName)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+            return
+        }
+        disk.edit().remove("allow").apply()
+        report(Step.DOWNLOAD)
+        scope.launch { withContext(Dispatchers.IO) { Updater.install(context, next) } }
+    }
+    /** Goes on after the person allowed installs. Android may restart the app when that permission changes. */
+    private fun proceed() {
+        val asked = disk.getLong("allow", 0)
+        if (asked == 0L) return
+        if (System.currentTimeMillis() - asked > 600_000) { disk.edit().remove("allow").apply(); if (step == Step.ALLOW) report(Step.IDLE) }
+        else if (ready != null && Updater.permitted(context)) { showUpdate(); update() }
+    }
 }

@@ -53,9 +53,6 @@ import kotlinx.coroutines.withContext
 import org.json.JSONArray
 import org.json.JSONObject
 
-/** Opens the new APK in the phone's own browser. Android then asks before installing it. */
-internal fun download(c: Context) { Links.browser(c, Uri.parse(App.ready?.url ?: (Config.REPO + "/releases/latest"))) }
-
 private class Topic(val key: String, val icon: String, val id: String, val en: String)
 private val TOPICS = listOf(Topic("look", I.LOOK, "Tampilan", "Appearance"), Topic("list", I.LIST, "Daftar promo", "Offer list"), Topic("notice", I.BELL, "Notifikasi", "Notifications"),
     Topic("update", I.DOWN, "Pembaruan aplikasi", "App updates"), Topic("sources", I.CLOUD, "Sumber data", "Data sources"), Topic("more", I.MORE, "Lainnya", "More"))
@@ -109,6 +106,8 @@ private fun Appearance() {
                 .clickable { App.changeFont(key) }.semantics { selected = active }.padding(horizontal = 11.dp, vertical = 9.dp), color = if (active) look.on else look.ink, font = family(assets, key))
         }
     }
+    title(t("Ukuran huruf", "Text size"))
+    Choice(listOf("small" to t("Kecil", "Small"), "normal" to "Normal", "large" to t("Besar", "Large"), "largest" to t("Ekstra", "Extra")), App.textSize, Modifier.fillMaxWidth(), true) { App.changeText(it) }
     title(t("Bahasa", "Language"))
     Choice(listOf(false to "Indonesia", true to "English"), App.english, Modifier.fillMaxWidth(), true) { App.setLanguage(it) }
     Box(Modifier.size(14.dp))
@@ -154,17 +153,36 @@ private fun Notices() {
 private fun Updates() {
     val context = LocalContext.current
     val ready = App.ready
+    val installed = t("Versi ", "Version ") + App.version + " (build " + App.build + ") · "
     Entry(t("Cek otomatis", "Check automatically"), t("Kamu dikabari begitu ada versi baru", "You are told when a new version is out"), { App.changeAuto(!App.auto) }, end = { Toggle(App.auto) })
-    Entry(if (ready != null) t("Unduh versi ", "Download version ") + ready.version else t("Cek pembaruan", "Check for updates"), when {
+    Entry(t("Cek pembaruan", "Check for updates"), installed + when {
         App.checking -> t("Mengecek…", "Checking…")
         App.offline -> t("Belum bisa mengecek. Coba lagi nanti", "Could not check. Try again later")
-        ready != null -> t("Dibuka di browser ponsel. Setelah selesai, buka berkasnya untuk memasang. Pengaturanmu tetap ada", "Opens in your phone’s browser. When it is done, open the file to install. Your settings stay")
+        ready != null -> t("Versi ${ready.version} sudah tersedia", "Version ${ready.version} is available")
         App.release?.newer == true -> t("Versi ${App.release?.version} sedang disiapkan. Coba lagi beberapa menit lagi", "Version ${App.release?.version} is being prepared. Try again in a few minutes")
         App.checkedAt > 0 -> t("Sudah versi terbaru · dicek ", "Up to date · checked ") + App.clock(App.checkedAt)
         else -> t("Belum pernah dicek", "Not checked yet")
-    }, { if (ready != null) download(context) else App.checkUpdate() }, end = { Icon(if (ready != null) I.OUT else I.NEXT, look.muted) })
-    Entry(t("Buka halaman rilis", "Open the release page"), t("Semua versi Gratisin di GitHub", "Every Gratisin version on GitHub"),
-        { Links.browser(context, Uri.parse(Config.REPO + "/releases/latest")) }, end = { Icon(I.OUT, look.muted) })
+    }, { App.checkUpdate() }, end = { Icon(I.REFRESH, look.muted) })
+    if (ready != null) {
+        Entry(t("Perbarui dalam aplikasi", "Update in the app"), when (App.step) {
+            Step.IDLE -> t("Diunduh dan dipasang dari sini. Pengaturanmu tetap ada", "Downloads and installs from here. Your settings stay")
+            Step.ALLOW -> t("Izinkan Gratisin memasang aplikasi, lalu kembali ke sini. Pembaruannya lanjut sendiri", "Allow Gratisin to install apps, then come back here. The update continues by itself")
+            Step.DOWNLOAD -> t("Mengunduh… ", "Downloading… ") + App.percent + "%"
+            Step.CONFIRM -> t("Selesai diunduh. Setujui pemasangannya", "Downloaded. Confirm the installation")
+            Step.CANCELED -> t("Pemasangan dibatalkan. Ketuk untuk mencoba lagi", "Installation canceled. Tap to try again")
+            Step.FAILED -> when (App.reason) {
+                "network" -> t("Unduhan terputus. Cek internetmu, lalu coba lagi", "The download was interrupted. Check your connection and try again")
+                "checksum" -> t("Berkas unduhan tidak cocok dengan rilisnya, jadi tidak dipasang. Coba lagi nanti", "The download does not match the release, so it was not installed. Try again later")
+                "storage" -> t("Penyimpanan ponsel penuh. Kosongkan sedikit, lalu coba lagi", "Your phone is out of storage. Free some space, then try again")
+                "signature" -> t("Gratisin yang terpasang bukan dari halaman rilis GitHub. Copot dulu, lalu pasang APK dari GitHub", "The installed Gratisin did not come from the GitHub releases. Uninstall it, then install the APK from GitHub")
+                "blocked" -> t("Pemasangan diblokir ponsel. Pakai Unduh dari GitHub di bawah", "Your phone blocked the installation. Use Download from GitHub below")
+                else -> t("Gagal memasang. Coba lagi, atau pakai Unduh dari GitHub di bawah", "Could not install. Try again, or use Download from GitHub below")
+            }
+        }, { App.update() }, end = { Icon(I.DOWN, look.accent) })
+        Entry(t("Unduh dari GitHub", "Download from GitHub"), t("Dibuka di browser ponsel. Setelah selesai, buka berkasnya untuk memasang", "Opens in your phone’s browser. When it is done, open the file to install"),
+            { Links.browser(context, Uri.parse(ready.url)) }, end = { Icon(I.OUT, look.accent) })
+    }
+    Entry(t("Yang baru", "What’s new"), t("Perubahan di tiap versi", "Changes in each version"), { App.open(Page.NEWS) })
 }
 
 @Composable
@@ -209,7 +227,6 @@ private fun More() {
         val text = t("Gratisin mengumpulkan game dan aplikasi yang sedang gratis. Unduh di ", "Gratisin collects games and apps that are free right now. Get it at ") + Config.REPO + "/releases/latest"
         Links.start(context, Intent.createChooser(Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, text), null))
     })
-    Entry(t("Yang baru", "What’s new"), t("Versi ", "Version ") + App.version, { App.open(Page.NEWS) })
     Entry(t("Panduan singkat", "Quick guide"), onClick = { App.startTour() })
     Entry(t("Kebijakan privasi", "Privacy policy"), onClick = { App.open(Page.PRIVACY) })
     Entry(t("Tentang Gratisin", "About Gratisin"), onClick = { App.open(Page.ABOUT) })

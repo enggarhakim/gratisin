@@ -126,7 +126,6 @@ internal fun FeedScreen(list: LazyListState) {
 
 @Composable
 private fun Header() {
-    val context = LocalContext.current
     Row(Modifier.fillMaxWidth().padding(top = 8.dp, bottom = 6.dp), verticalAlignment = Alignment.CenterVertically) {
         Column(Modifier.weight(1f)) {
             Txt("Gratisin", size = 1.4f, bold = true)
@@ -136,9 +135,9 @@ private fun Header() {
         IconButton(I.REFRESH, t("Muat ulang", "Refresh"), Modifier.spot("refresh"), !App.busy) { App.load() }
     }
     val ready = App.ready
-    if (ready != null && App.auto) Txt(t("Versi ${ready.version} sudah tersedia. Ketuk untuk mengunduh.", "Version ${ready.version} is available. Tap to download."),
+    if (ready != null && App.auto) Txt(t("Versi ${ready.version} sudah tersedia. Ketuk untuk memperbarui.", "Version ${ready.version} is available. Tap to update."),
         Modifier.padding(bottom = 10.dp).fillMaxWidth().clip(RoundedCornerShape(8.dp)).border(1.dp, look.accent, RoundedCornerShape(8.dp))
-            .clickable(role = Role.Button) { download(context) }.padding(10.dp), .9f, look.accent)
+            .clickable(role = Role.Button) { App.showUpdate() }.padding(10.dp), .9f, look.accent)
 }
 
 @Composable

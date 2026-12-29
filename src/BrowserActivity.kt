@@ -79,6 +79,9 @@ class BrowserActivity : ComponentActivity() {
 
     @SuppressLint("SetJavaScriptEnabled")
     private fun browser() = WebView(this).apply {
+        // Without this Compose adds the view as WRAP_CONTENT, and WebView then tells pages that the screen is 0 high:
+        // pages that fill the screen can no longer be scrolled or tapped.
+        layoutParams = ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT)
         settings.apply {
             javaScriptEnabled = true
             domStorageEnabled = true

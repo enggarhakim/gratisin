@@ -51,6 +51,10 @@ def scroll():
     adb('shell', 'input', 'swipe', '500', '1700', '500', '700', '400')
     time.sleep(1)
 
+def page():
+    """Teks di halaman web beserta letaknya, tanpa bilah atas milik Gratisin."""
+    return [(t, box[1]) for t, box in nodes() if t and box[1] > 350 and box[3] > box[1]][:12]
+
 def report():
     crash = adb('logcat', '-d', '-b', 'crash')
     print('--- CRASH\n' + crash)
@@ -121,9 +125,27 @@ try:
     print('--- BROWSER', activity(), '\n' + '\n'.join(texts()[:15]))
     if 'BrowserActivity' not in activity():
         sys.exit('Browser internal tidak terbuka')
+    # Halaman web harus bergerak saat digeser. Di 4.0 WebView memberi halaman tinggi layar nol, jadi halamannya macet.
+    before = page()
+    scroll()
+    scroll()
+    after = page()
+    shot('5-browser-digeser')
+    print('--- GESER', before, after)
+    if not after or before == after:
+        sys.exit('Halaman di browser internal tidak bisa digeser')
     tap(r'^Tutup$')
     tap(r'^Pengaturan$')
     shot('6-pengaturan')
+    tap(r'^Tampilan$')
+    small = wait(r'^Jenis huruf$')[1]
+    tap(r'^Ekstra$')
+    large = wait(r'^Jenis huruf$')[1]
+    shot('6-huruf-ekstra')
+    if large[3] - large[1] <= small[3] - small[1]:
+        sys.exit('Ukuran huruf tidak berubah')
+    tap(r'^Normal$')
+    tap(r'^Tutup$')
     tap(r'^Notifikasi$')
     tap(r'^Coba notifikasi')
     time.sleep(3)
@@ -135,27 +157,55 @@ try:
     adb('shell', 'input', 'keyevent', 'BACK')
     tap(r'^Tutup$')
     tap(r'^Pembaruan aplikasi$')
-    wait(r'Sudah versi terbaru')
+    built, code = re.search(r'versionName="([^"]+)" android:versionCode="([^"]+)"', open('AndroidManifest.xml', encoding='utf-8').read()).groups()
+    wait(re.escape(f'Versi {built} (build {code})') + '.*Sudah versi terbaru')
+    shot('8-pembaruan')
+    if any(re.search('halaman rilis', x) for x in texts()):
+        sys.exit('Tombol halaman rilis masih ada')
+    tap(r'^Yang baru')
+    wait('^Versi ' + re.escape(built) + '$')
+    shot('9-yang-baru')
+    tap(r'^Kembali$')
     tap(r'^Tutup$')
     tap(r'^Sumber data$')
     wait(r'Tersambung$')
     shot('9-sumber')
     print('--- SUMBER\n' + '\n'.join(texts()))
     print('--- JALUR', 'langsung' if 'Feed unavailable' in adb('logcat', '-d') else 'server')
-    tap(r'^Tutup$')
-    tap(r'^Lainnya$')
-    built = re.search(r'versionName="([^"]+)"', open('AndroidManifest.xml', encoding='utf-8').read()).group(1)
-    tap(r'^Yang baru')
-    wait('^Versi ' + re.escape(built) + '$')
-    shot('9-yang-baru')
-    # Versi buatan yang lebih tua harus menawarkan rilis terbaru dan membukanya di browser ponsel.
+    # Versi buatan yang lebih tua harus menawarkan rilis terbaru lewat dua jalur.
     adb('uninstall', APP)
     print(adb('install', sys.argv[3]))
     start()
     tap('^Lewati$')
     print('--- PEMBARUAN', tap(r'^Versi .* sudah tersedia'))
-    time.sleep(6)
+    wait(r'^Unduh dari GitHub$')
     shot('10-pembaruan')
+    # Jalur pertama: Android meminta izin sekali, lalu unduhannya lanjut sendiri sampai layar pemasangan.
+    tap(r'^Perbarui dalam aplikasi$')
+    time.sleep(3)
+    shot('11-izin')
+    print('--- IZIN', activity())
+    if 'settings' not in activity().lower():
+        sys.exit('Halaman izin memasang aplikasi tidak terbuka')
+    adb('shell', 'appops', 'set', APP, 'REQUEST_INSTALL_PACKAGES', 'allow')
+    adb('shell', 'input', 'keyevent', 'BACK')
+    time.sleep(2)
+    if APP not in activity():
+        start()
+    for _ in range(30):
+        if 'packageinstaller' in activity().lower():
+            break
+        time.sleep(2)
+    shot('12-pasang')
+    print('--- PASANG', activity())
+    if 'packageinstaller' not in activity().lower():
+        print(texts())
+        sys.exit('Layar pemasangan Android tidak muncul')
+    adb('shell', 'input', 'keyevent', 'BACK')
+    # Jalur kedua: browser ponsel.
+    tap(r'^Unduh dari GitHub$')
+    time.sleep(6)
+    shot('13-github')
     print(activity())
     if APP in activity():
         sys.exit('Browser ponsel tidak terbuka')

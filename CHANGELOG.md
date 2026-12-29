@@ -1,5 +1,14 @@
 # Riwayat perubahan
 
+## 4.1
+
+- Browser di dalam aplikasi diperbaiki. Halaman yang tidak bisa digulir atau diketuk di 4.0 sekarang berfungsi lagi.
+- Kalau ada versi baru, kamu bisa memilih: perbarui dalam aplikasi atau unduh dari GitHub.
+- Izin memasang aplikasi dipakai lagi, khusus untuk memperbarui dalam aplikasi. Android menanyakannya saat pertama kali dipakai.
+- Cek pembaruan menampilkan versi dan nomor build yang terpasang.
+- Yang baru pindah ke Pembaruan aplikasi, dan tombol halaman rilis dihapus.
+- Pilihan ukuran huruf di Tampilan: Kecil, Normal, Besar, dan Ekstra.
+
 ## 4.0
 
 - Tampilan ditulis ulang dengan Kotlin dan Jetpack Compose. Pengaturan dari 3.7 ikut pindah.

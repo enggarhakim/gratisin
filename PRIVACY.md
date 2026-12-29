@@ -28,7 +28,7 @@ Halaman toko dan giveaway mengikuti kebijakan privasi masing-masing. Gratisin ti
 
 ## Izin Android
 
-Internet untuk memuat promo, notifikasi untuk memberi tahu promo baru, dan berjalan setelah ponsel dinyalakan untuk menjaga jadwal pemeriksaan. Gratisin tidak meminta izin memasang aplikasi.
+Internet untuk memuat promo, notifikasi untuk memberi tahu promo baru, dan berjalan setelah ponsel dinyalakan untuk menjaga jadwal pemeriksaan. Izin memasang aplikasi hanya dipakai kalau kamu memilih **Perbarui dalam aplikasi**.
 
 ## Pertanyaan
 

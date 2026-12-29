@@ -5,6 +5,7 @@ import android.util.Log
 import org.json.JSONObject
 import java.io.ByteArrayOutputStream
 import java.io.IOException
+import java.io.InputStream
 import java.net.HttpURLConnection
 import java.net.URL
 import java.net.URLEncoder
@@ -35,6 +36,12 @@ internal object Remote {
 
     fun bytes(url: String): ByteArray = read(connect(url))
     fun get(url: String): String = String(bytes(url), Charsets.UTF_8)
+
+    /** Hands over a large file piece by piece, together with its size or -1. */
+    fun stream(url: String, take: (InputStream, Long) -> Unit) {
+        val c = connect(url)
+        try { c.inputStream.use { take(it, c.getHeaderField("Content-Length")?.toLongOrNull() ?: -1) } } finally { c.disconnect() }
+    }
 
     /** Where a GamerPower link leads. The destination itself is never contacted. */
     fun landing(url: String): String {

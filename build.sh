@@ -13,5 +13,5 @@ fi
 "$BT/apksigner" sign --ks "$KEYSTORE" --ks-pass env:KEYSTORE_PASSWORD --out gratisin.apk build/aligned.apk
 "$BT/apksigner" verify --verbose gratisin.apk
 extra=$("$BT/aapt2" dump permissions gratisin.apk | sed -n "s/^uses-permission: name='\([^']*\)'.*/\1/p" |
- grep -vxE 'android\.permission\.(INTERNET|POST_NOTIFICATIONS|RECEIVE_BOOT_COMPLETED|ACCESS_NETWORK_STATE)|id\.nggr\.gratisin\.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION' || true)
+ grep -vxE 'android\.permission\.(INTERNET|POST_NOTIFICATIONS|RECEIVE_BOOT_COMPLETED|ACCESS_NETWORK_STATE|REQUEST_INSTALL_PACKAGES)|id\.nggr\.gratisin\.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION' || true)
 if [ -n "$extra" ]; then echo "::error::Izin yang tidak diharapkan: $extra"; exit 1; fi
