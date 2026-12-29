@@ -13,6 +13,7 @@ Steam, Epic Games, Google Play, dan toko lain sering menggratiskan game atau apl
 - Promo untuk PC, konsol, Android, dan iOS.
 - Notifikasi kalau ada promo baru.
 - Deskripsi diterjemahkan otomatis ke bahasa Indonesia.
+- Ringan: APK-nya hanya sekitar 1,4 MB.
 - Tanpa akun, iklan, atau pelacak.
 
 ## Cara memasang
