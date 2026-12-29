@@ -190,7 +190,7 @@ try:
     adb('shell', 'appops', 'set', APP, 'REQUEST_INSTALL_PACKAGES', 'allow')
     adb('shell', 'input', 'keyevent', 'BACK')
     time.sleep(2)
-    if APP not in activity():
+    if not re.search(APP + '|packageinstaller', activity()):
         start()
     for _ in range(30):
         if 'packageinstaller' in activity().lower():
