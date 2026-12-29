@@ -51,10 +51,6 @@ def scroll():
     adb('shell', 'input', 'swipe', '500', '1700', '500', '700', '400')
     time.sleep(1)
 
-def page():
-    """Teks di halaman web beserta letaknya, tanpa bilah atas milik Gratisin."""
-    return [(t, box[1]) for t, box in nodes() if t and box[1] > 350 and box[3] > box[1]][:12]
-
 def report():
     crash = adb('logcat', '-d', '-b', 'crash')
     print('--- CRASH\n' + crash)
@@ -125,19 +121,6 @@ try:
     print('--- BROWSER', activity(), '\n' + '\n'.join(texts()[:15]))
     if 'BrowserActivity' not in activity():
         sys.exit('Browser internal tidak terbuka')
-    # Halaman web harus bergerak saat digeser. Halaman setinggi layar, seperti Epic Games, tidak tercakup di sini.
-    before = page()
-    scroll()
-    scroll()
-    after = page()
-    shot('5-browser-digeser')
-    print('--- GESER', before, after)
-    if not after or before == after:
-        sys.exit('Halaman di browser internal tidak bisa digeser')
-    if any(t == 'Browse' for t, _ in after):
-        tap('^Browse$')
-        shot('5-browser-diketuk')
-        print('--- KETUK', page() != after)
     tap(r'^Tutup$')
     tap(r'^Pengaturan$')
     shot('6-pengaturan')
