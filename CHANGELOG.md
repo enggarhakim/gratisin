@@ -3,6 +3,7 @@
 ## 4.0
 
 - Tampilan ditulis ulang dengan Kotlin dan Jetpack Compose. Pengaturan dari 3.7 ikut pindah.
+- Ukuran APK turun dari 1,7 MB menjadi 1,4 MB.
 - Izin memasang aplikasi dihapus, karena izin itu bisa membuat Google Play Protect menandai Gratisin. Versi baru sekarang diunduh lewat browser ponsel, lalu berkasnya kamu buka untuk memasang.
 - Izin pengecualian baterai juga dihapus. Tombol Penghemat baterai sekarang membuka daftarnya di pengaturan Android.
 - Kode Gratisin sekarang memakai lisensi MIT.

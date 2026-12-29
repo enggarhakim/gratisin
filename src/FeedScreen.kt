@@ -285,10 +285,10 @@ private fun OfferSection(o: Offer) {
         }
         var original by remember(o) { mutableStateOf(false) }
         val done = words?.takeIf { !original }
+        if (words?.first != null || words?.second != null)
+            Txt(if (original) "Lihat terjemahan" else "Diterjemahkan otomatis. Lihat teks asli", Modifier.clickable { original = !original }.padding(top = 14.dp, bottom = 4.dp), .8f, look.accent)
         Body(t("Deskripsi", "Description"), done?.first ?: o.description)
         Body(t("Cara klaim", "How to claim"), done?.second ?: o.instructions)
-        if (words?.first != null || words?.second != null)
-            Txt(if (original) "Lihat terjemahan" else "Diterjemahkan otomatis. Lihat teks asli", Modifier.clickable { original = !original }.padding(vertical = 12.dp), .8f, look.accent)
     }
 }
 private fun translated(c: Context, o: Offer, text: String): String? = if (text.isEmpty()) null else try {

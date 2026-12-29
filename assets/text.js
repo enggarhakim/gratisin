@@ -2,6 +2,7 @@
 const RELEASES=[
  ['4.0',[
   ['Tampilan ditulis ulang dengan Kotlin dan Jetpack Compose. Pengaturan dari 3.7 ikut pindah.','The interface was rewritten in Kotlin and Jetpack Compose. Settings from 3.7 carry over.'],
+  ['Ukuran APK turun dari 1,7 MB menjadi 1,4 MB.','The APK shrank from 1.7 MB to 1.4 MB.'],
   ['Izin memasang aplikasi dihapus, karena izin itu bisa membuat Google Play Protect menandai Gratisin. Versi baru sekarang diunduh lewat browser ponsel, lalu berkasnya kamu buka untuk memasang.','Gratisin no longer asks to install apps, because that permission can make Google Play Protect flag it. New versions now download in your phone’s browser, and you open the file to install.'],
   ['Izin pengecualian baterai juga dihapus. Tombol Penghemat baterai sekarang membuka daftarnya di pengaturan Android.','The battery exemption permission is gone too. Battery optimization now opens the list in Android settings.'],
   ['Kode Gratisin sekarang memakai lisensi MIT.','Gratisin’s code now uses the MIT license.']]],
