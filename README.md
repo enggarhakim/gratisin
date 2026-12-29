@@ -92,7 +92,7 @@ Hasilnya `gratisin.apk`, ditandatangani dengan kunci uji di `build/test.jks`. Ka
 
 1. Naikkan versi di `AndroidManifest.xml` (nama dan kode), `Cargo.toml`, dan `Cargo.lock`.
 2. Tulis perubahannya di `CHANGELOG.md` dan di `RELEASES` dalam `assets/text.js`. Actions menolak build kalau keduanya tidak sama.
-3. Gabungkan ke `main`, lalu buka **Actions → APK → Run workflow**. Rilis terbit bersama APK dan catatannya.
+3. Gabungkan ke `main`, lalu buka **Actions → APK → Run workflow**. APK-nya dipasang dulu di emulator dengan Google Play. Kalau tidak diblokir Play Protect, rilis terbit bersama APK dan catatannya.
 
 Jangan membuat rilis dari halaman Releases, karena rilisnya akan terbit sebelum APK-nya siap.
 
