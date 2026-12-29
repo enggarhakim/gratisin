@@ -46,7 +46,7 @@ jobs:
       group: hasil
       cancel-in-progress: true
     runs-on: ubuntu-24.04
-    timeout-minutes: 70
+    timeout-minutes: 80
     env:
       GH_TOKEN: ${{ github.token }}
       GH_REPO: ${{ github.repository }}
@@ -64,44 +64,51 @@ jobs:
           gh run download "$id" || true
       - name: Uji Play Protect
         continue-on-error: true
-        timeout-minutes: 30
+        timeout-minutes: 35
         run: |
           cd hasil
-          ls apk/*.apk
           mkdir -p protect
-          gh release download v3.6.0 --pattern '*.apk' --output protect/a-3.6.apk
-          gh release download v3.7.0 --pattern '*.apk' --output protect/b-3.7.apk
-          cp apk/*.apk protect/c-baru.apk
+          exec > protect/langkah.txt 2>&1
+          set +e -x
+          gh release download v3.6.0 --pattern '*.apk' --output /tmp/a-3.6.apk
+          gh release download v3.7.0 --pattern '*.apk' --output /tmp/b-3.7.apk
+          cp apk/*.apk /tmp/c-baru.apk
+          df -h /
           sudo chmod 666 /dev/kvm
           export ANDROID_AVD_HOME="$RUNNER_TEMP/avd"
           mkdir -p "$ANDROID_AVD_HOME"
           image='system-images;android-35;google_apis_playstore;x86_64'
-          (yes || true) | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" emulator platform-tools "$image" > /dev/null
-          echo no | "$ANDROID_HOME/cmdline-tools/latest/bin/avdmanager" create avd -n play -k "$image" -d pixel_5
-          "$ANDROID_HOME/emulator/emulator" -avd play -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader_indirect -memory 4096 -cores 4 > /dev/null 2>&1 &
+          (yes || true) | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" emulator platform-tools "$image" | tail -3
+          echo no | "$ANDROID_HOME/cmdline-tools/latest/bin/avdmanager" create avd -n play -k "$image" -d pixel_5 --force
+          "$ANDROID_HOME/emulator/emulator" -avd play -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader_indirect -memory 4096 -cores 4 > protect/emulator.txt 2>&1 &
           export PATH="$ANDROID_HOME/platform-tools:$PATH"
-          timeout 420 adb wait-for-device shell 'while [ "$(getprop sys.boot_completed)" != 1 ]; do sleep 2; done'
+          for i in $(seq 1 90); do
+            [ "$(timeout 10 adb shell getprop sys.boot_completed | tr -d '\r')" = 1 ] && break
+            sleep 5
+          done
+          adb devices
           adb shell settings put global verifier_verify_adb_installs 1
           adb shell settings put global package_verifier_enable 1
           adb shell settings put global package_verifier_user_consent 1
           sleep 240
-          for apk in protect/*.apk; do
-            name=${apk%.apk}
+          adb shell dumpsys package com.android.vending | grep -m1 versionName
+          for apk in /tmp/a-3.6.apk /tmp/b-3.7.apk /tmp/c-baru.apk; do
+            name=protect/$(basename "${apk%.apk}")
             adb logcat -c
             (timeout 150 adb install "$apk" > "$name.txt" 2>&1; echo "keluar $?" >> "$name.txt") &
             for s in 1 2 3 4; do
               sleep 15
-              adb exec-out screencap -p > "$name-$s.png"
-              adb shell uiautomator dump /sdcard/u.xml > /dev/null 2>&1 || true
-              adb shell cat /sdcard/u.xml | grep -oE '(text|package)="[^"]+"' | sort -u > "$name-$s.txt" || true
+              timeout 20 adb exec-out screencap -p > "$name-$s.png"
+              timeout 30 adb shell uiautomator dump /sdcard/u.xml > /dev/null 2>&1
+              timeout 20 adb shell cat /sdcard/u.xml | grep -oE '(text|package)="[^"]+"' | sort -u > "$name-$s.txt"
             done
-            adb logcat -d | grep -iE 'verif|harmful|protect' | tail -80 > "$name-logcat.txt" || true
+            timeout 60 adb logcat -d | grep -iE 'verif|harmful|protect' | tail -120 > "$name-logcat.txt"
             adb shell input keyevent HOME
             sleep 5
-            adb uninstall id.nggr.gratisin || true
-            adb uninstall id.freegames.app || true
+            adb uninstall id.nggr.gratisin
+            adb uninstall id.freegames.app
           done
-          rm -f protect/a-3.6.apk protect/b-3.7.apk
+          exit 0
       - name: Simpan di branch hasil-uji
         if: always()
         run: |
