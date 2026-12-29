@@ -125,7 +125,7 @@ try:
     print('--- BROWSER', activity(), '\n' + '\n'.join(texts()[:15]))
     if 'BrowserActivity' not in activity():
         sys.exit('Browser internal tidak terbuka')
-    # Halaman web harus bergerak saat digeser. Di 4.0 WebView memberi halaman tinggi layar nol, jadi halamannya macet.
+    # Halaman web harus bergerak saat digeser. Halaman setinggi layar, seperti Epic Games, tidak tercakup di sini.
     before = page()
     scroll()
     scroll()
