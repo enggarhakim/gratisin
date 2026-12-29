@@ -1,0 +1,143 @@
+diff --git a/.github/uji_emulator.py b/.github/uji_emulator.py
+--- a/.github/uji_emulator.py
++++ b/.github/uji_emulator.py
+@@ -57 +57 @@ def report():
+-    print('--- WEB\n' + '\n'.join(re.findall(r'.*chromium.*CONSOLE.*', adb('logcat', '-d'))))
++    print('--- CATATAN\n' + '\n'.join(re.findall(r'.* Gratisin *: .*', adb('logcat', '-d'))))
+@@ -69,0 +70,9 @@ for _ in range(40):
++def pixel(x, y):
++    # screencap tanpa -p: 16 bita kepala, lalu RGBA.
++    raw = subprocess.run(['adb', 'exec-out', 'screencap'], capture_output=True).stdout
++    at = 16 + (y * int.from_bytes(raw[:4], 'little') + x) * 4
++    return tuple(raw[at:at + 3])
++
++def start():
++    adb('shell', 'am', 'start', '-W', '-n', APP + '/.MainActivity')
++
+@@ -70,0 +80,9 @@ try:
++    # Pengaturan 3.7 disimpan di halaman web dan harus ikut pindah.
++    print(adb('install', sys.argv[2]))
++    start()
++    tap('^Lewati$')
++    tap('^Pengaturan$')
++    tap('^Tampilan$')
++    tap('^Terang$')
++    time.sleep(5)
++    adb('shell', 'am', 'force-stop', APP)
+@@ -71,0 +90,9 @@ try:
++    start()
++    wait('^Yang baru$')
++    shot('0-pindahan')
++    print('--- PINDAHAN', pixel(4, 1200))
++    if min(pixel(4, 1200)) < 200:
++        sys.exit('Tema terang dari 3.7 tidak ikut pindah')
++    adb('uninstall', APP)
++
++    print(adb('install', sys.argv[1]))
+@@ -74 +101 @@ try:
+-    adb('shell', 'am', 'start', '-W', '-n', APP + '/.MainActivity')
++    start()
+@@ -124,20 +151,11 @@ try:
+-    if len(sys.argv) > 2:
+-        # Versi buatan yang lebih tua harus menemukan rilis terbaru dan sampai ke layar pemasangan Android.
+-        adb('uninstall', APP)
+-        print(adb('install', sys.argv[2]))
+-        adb('shell', 'appops', 'set', APP, 'REQUEST_INSTALL_PACKAGES', 'allow')
+-        adb('shell', 'am', 'start', '-W', '-n', APP + '/.MainActivity')
+-        tap('^Lewati$')
+-        offered = tap(r'^Versi .* sudah tersedia')
+-        for _ in range(30):
+-            if 'packageinstaller' in activity():
+-                break
+-            time.sleep(2)
+-        shot('10-pembaruan')
+-        print('--- PEMBARUAN', activity())
+-        if offered.startswith('Versi 3.6 '):
+-            # Rilis 3.6 masih memakai ID id.freegames.app, jadi Android menolaknya. Berlaku sampai 3.7 dirilis.
+-            print('--- PEMBARUAN dilewati, rilis terbaru masih memakai ID lama')
+-        elif 'packageinstaller' not in activity():
+-            print(texts())
+-            sys.exit('Layar pemasangan tidak muncul')
++    # Versi buatan yang lebih tua harus menawarkan rilis terbaru dan membukanya di browser ponsel.
++    adb('uninstall', APP)
++    print(adb('install', sys.argv[3]))
++    start()
++    tap('^Lewati$')
++    print('--- PEMBARUAN', tap(r'^Versi .* sudah tersedia'))
++    time.sleep(6)
++    shot('10-pembaruan')
++    print(activity())
++    if APP in activity():
++        sys.exit('Browser ponsel tidak terbuka')
+diff --git a/CHANGELOG.md b/CHANGELOG.md
+--- a/CHANGELOG.md
++++ b/CHANGELOG.md
+@@ -3 +3 @@
+-## Belum dirilis
++## 4.0
+@@ -5,4 +5,4 @@
+-- Kode Gratisin sekarang memakai lisensi MIT. Font, ikon, dan pustaka pihak lain dicatat di [THIRD-PARTY.md](THIRD-PARTY.md).
+-- README ditulis ulang supaya lebih mudah dipahami, dengan cara memasang, cara mengambil promo, dan tanya jawab.
+-- Panduan perantara menjelaskan bahwa jadwal cadangan data promo tidak wajib dipasang.
+-- Salinan `UFL.txt` di folder `assets` dihapus dari repo karena selalu dibuat ulang saat APK dibuat.
++- Tampilan ditulis ulang dengan Kotlin dan Jetpack Compose. Pengaturan dari 3.7 ikut pindah.
++- Izin memasang aplikasi dihapus, karena izin itu bisa membuat Google Play Protect menandai Gratisin. Versi baru sekarang diunduh lewat browser ponsel, lalu berkasnya kamu buka untuk memasang.
++- Izin pengecualian baterai juga dihapus. Tombol Penghemat baterai sekarang membuka daftarnya di pengaturan Android.
++- Kode Gratisin sekarang memakai lisensi MIT.
+diff --git a/Cargo.lock b/Cargo.lock
+--- a/Cargo.lock
++++ b/Cargo.lock
+@@ -35 +35 @@ name = "gratisin"
+-version = "3.7.0"
++version = "4.0.0"
+diff --git a/Cargo.toml b/Cargo.toml
+--- a/Cargo.toml
++++ b/Cargo.toml
+@@ -3 +3 @@ name = "gratisin"
+-version = "3.7.0"
++version = "4.0.0"
+diff --git a/PRIVACY.md b/PRIVACY.md
+--- a/PRIVACY.md
++++ b/PRIVACY.md
+@@ -3 +3 @@
+-Berlaku sejak 27 Desember 2026.
++Berlaku sejak 29 Desember 2026.
+@@ -31 +31 @@
+-Internet untuk memuat promo, notifikasi untuk memberi tahu promo baru, berjalan setelah ponsel dinyalakan untuk menjaga jadwal pemeriksaan, pengecualian baterai kalau kamu memintanya, dan izin memasang aplikasi untuk memasang versi baru Gratisin.
++Internet untuk memuat promo, notifikasi untuk memberi tahu promo baru, dan berjalan setelah ponsel dinyalakan untuk menjaga jadwal pemeriksaan. Gratisin tidak meminta izin memasang aplikasi.
+diff --git a/README.md b/README.md
+--- a/README.md
++++ b/README.md
+@@ -26 +26 @@
+-Versi berikutnya bisa dipasang dari **Pengaturan → Pembaruan aplikasi** di dalam Gratisin.
++Untuk memperbarui, buka **Pengaturan → Pembaruan aplikasi** di dalam Gratisin. APK terbaru diunduh lewat browser ponsel, lalu buka berkasnya untuk memasang. Pengaturanmu tetap ada.
+@@ -82 +82 @@
+-Siapkan Linux x86_64, JDK 17 atau lebih baru, Rust 1.85.1, Android SDK 34, Build Tools 34.0.0, NDK r27c, `curl`, dan `zip`. Isi `ANDROID_HOME` dan `ANDROID_NDK_HOME` dengan folder SDK dan NDK.
++Aplikasinya ditulis dengan Kotlin dan Jetpack Compose. Siapkan JDK 17, Gradle 8.14.3, Android SDK 36, Build Tools 35.0.0, dan Python 3 dengan `fonttools`. Isi `ANDROID_HOME` dengan folder SDK. Rust 1.85.1 hanya dipakai untuk mengumpulkan data promo.
+@@ -85,2 +85 @@
+-rustup target add aarch64-linux-android armv7-linux-androideabi x86_64-linux-android
+-cargo test --locked --lib
++pip install fonttools==4.67.0
+diff --git a/THIRD-PARTY.md b/THIRD-PARTY.md
+--- a/THIRD-PARTY.md
++++ b/THIRD-PARTY.md
+@@ -13,0 +14,2 @@
++| [Jetpack Compose dan AndroidX](https://developer.android.com/jetpack) | Pustaka Android | Apache 2.0 |
++| [Kotlin](https://kotlinlang.org) | Pustaka Android | Apache 2.0 |
+diff --git a/assets/text.js b/assets/text.js
+--- a/assets/text.js
++++ b/assets/text.js
+@@ -2,0 +3,5 @@
++ ['4.0',[
++  ['Tampilan ditulis ulang dengan Kotlin dan Jetpack Compose. Pengaturan dari 3.7 ikut pindah.','The interface was rewritten in Kotlin and Jetpack Compose. Settings from 3.7 carry over.'],
++  ['Izin memasang aplikasi dihapus, karena izin itu bisa membuat Google Play Protect menandai Gratisin. Versi baru sekarang diunduh lewat browser ponsel, lalu berkasnya kamu buka untuk memasang.','Gratisin no longer asks to install apps, because that permission can make Google Play Protect flag it. New versions now download in your phone’s browser, and you open the file to install.'],
++  ['Izin pengecualian baterai juga dihapus. Tombol Penghemat baterai sekarang membuka daftarnya di pengaturan Android.','The battery exemption permission is gone too. Battery optimization now opens the list in Android settings.'],
++  ['Kode Gratisin sekarang memakai lisensi MIT.','Gratisin’s code now uses the MIT license.']]],
+@@ -77 +82 @@
+- [['Izin Android','Android permissions'],['Internet untuk memuat promo, notifikasi untuk memberi tahu promo baru, berjalan setelah ponsel dinyalakan untuk menjaga jadwal pemeriksaan, pengecualian baterai kalau kamu memintanya, dan izin memasang aplikasi untuk memasang versi baru Gratisin.','Internet to load offers, notifications for new offers, start after boot to keep the check scheduled, a battery exemption if you ask for it, and permission to install apps, used only for new Gratisin versions.']],
++ [['Izin Android','Android permissions'],['Internet untuk memuat promo, notifikasi untuk memberi tahu promo baru, dan berjalan setelah ponsel dinyalakan untuk menjaga jadwal pemeriksaan. Gratisin tidak meminta izin memasang aplikasi.','Internet to load offers, notifications for new offers, and start after boot to keep the check scheduled. Gratisin does not ask for permission to install apps.']],
+@@ -100,2 +105,2 @@
+-  ['serde_json','https://github.com/serde-rs/json','MIT / Apache 2.0'],
+-  ['jni-rs','https://github.com/jni-rs/jni-rs','MIT / Apache 2.0']]]
++  ['Jetpack Compose','https://developer.android.com/jetpack/compose','Apache 2.0'],
++  ['Kotlin','https://kotlinlang.org','Apache 2.0']]]
