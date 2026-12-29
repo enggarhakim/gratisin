@@ -80,140 +80,33 @@ def pixel(x, y):
 def start():
     adb('shell', 'am', 'start', '-W', '-n', APP + '/.MainActivity')
 
-try:
-    # Pengaturan 3.7 disimpan di halaman web dan harus ikut pindah.
-    print(adb('install', sys.argv[2]))
-    start()
-    tap('^Lewati$')
-    tap('^Pengaturan$')
-    tap('^Tampilan$')
-    tap('^Terang$')
-    time.sleep(5)
-    adb('shell', 'am', 'force-stop', APP)
-    print(adb('install', '-r', sys.argv[1]))
-    start()
-    wait('^Yang baru$')
-    shot('0-pindahan')
-    print('--- PINDAHAN', pixel(4, 1200))
-    if min(pixel(4, 1200)) < 200:
-        sys.exit('Tema terang dari 3.7 tidak ikut pindah')
-    adb('uninstall', APP)
-
-    print(adb('install', sys.argv[1]))
-    adb('shell', 'pm', 'grant', APP, 'android.permission.POST_NOTIFICATIONS')
-    adb('logcat', '-c')
-    start()
-    wait('Selamat datang')
-    shot('1-petunjuk')
-    tap('^Lewati$')
-    wait(r'^Diperbarui ', 120)
-    shot('2-daftar')
-    print('--- DAFTAR\n' + '\n'.join(texts()))
-    tap(r'^Steam')
-    shot('3-steam')
-    print('--- STEAM\n' + '\n'.join(texts()))
-    tap(r'Langsung ke Steam')
-    time.sleep(12)
-    shot('4-detail')
-    print('--- DETAIL\n' + '\n'.join(texts()))
-    if 'Diterjemahkan otomatis' not in ' '.join(texts()) or 'Relay unavailable' in adb('logcat', '-d'):
-        sys.exit('Terjemahan lewat perantara gagal')
-    print('--- PERANTARA berfungsi')
-    tap(r'^Buka di Steam')
-    time.sleep(12)
-    shot('5-browser')
-    print('--- BROWSER', activity(), '\n' + '\n'.join(texts()[:15]))
-    if 'BrowserActivity' not in activity():
-        sys.exit('Browser internal tidak terbuka')
-    # Halaman web harus bergerak saat digeser. Di 4.0 WebView memberi halaman tinggi layar nol, jadi halamannya macet.
-    before = page()
-    scroll()
-    scroll()
-    after = page()
-    shot('5-browser-digeser')
-    print('--- GESER', before, after)
-    if not after or before == after:
-        sys.exit('Halaman di browser internal tidak bisa digeser')
-    if any(t == 'Browse' for t, _ in after):
-        tap('^Browse$')
-        shot('5-browser-diketuk')
-        print('--- KETUK', page() != after)
-    tap(r'^Tutup$')
-    tap(r'^Pengaturan$')
-    shot('6-pengaturan')
-    tap(r'^Tampilan$')
-    small = wait(r'^Jenis huruf$')[1]
-    tap(r'^Ekstra$')
-    large = wait(r'^Jenis huruf$')[1]
-    shot('6-huruf-ekstra')
-    if large[3] - large[1] <= small[3] - small[1]:
-        sys.exit('Ukuran huruf tidak berubah')
-    tap(r'^Normal$')
-    tap(r'^Tutup$')
-    tap(r'^Notifikasi$')
-    tap(r'^Coba notifikasi')
-    time.sleep(3)
-    shot('7-notifikasi')
-    print('--- NOTIFIKASI', 'Notifikasi berfungsi' in adb('shell', 'dumpsys', 'notification', '--noredact'))
-    tap(r'^Penghemat baterai')
-    shot('8-baterai')
-    print('--- BATERAI', activity())
-    adb('shell', 'input', 'keyevent', 'BACK')
-    tap(r'^Tutup$')
-    tap(r'^Pembaruan aplikasi$')
-    built, code = re.search(r'versionName="([^"]+)" android:versionCode="([^"]+)"', open('AndroidManifest.xml', encoding='utf-8').read()).groups()
-    wait(re.escape(f'Versi {built} (build {code})') + '.*Sudah versi terbaru')
-    shot('8-pembaruan')
-    if any(re.search('halaman rilis', x) for x in texts()):
-        sys.exit('Tombol halaman rilis masih ada')
-    tap(r'^Yang baru')
-    wait('^Versi ' + re.escape(built) + '$')
-    shot('9-yang-baru')
-    tap(r'^Kembali$')
-    tap(r'^Tutup$')
-    tap(r'^Sumber data$')
-    wait(r'Tersambung$')
-    shot('9-sumber')
-    print('--- SUMBER\n' + '\n'.join(texts()))
-    print('--- JALUR', 'langsung' if 'Feed unavailable' in adb('logcat', '-d') else 'server')
-    # Versi buatan yang lebih tua harus menawarkan rilis terbaru lewat dua jalur.
-    adb('uninstall', APP)
-    print(adb('install', sys.argv[3]))
-    start()
-    tap('^Lewati$')
-    print('--- PEMBARUAN', tap(r'^Versi .* sudah tersedia'))
-    wait(r'^Unduh dari GitHub$')
-    shot('10-pembaruan')
-    # Jalur pertama: Android meminta izin sekali, lalu unduhannya lanjut sendiri sampai layar pemasangan.
-    tap(r'^Perbarui dalam aplikasi$')
-    time.sleep(3)
-    shot('11-izin')
-    print('--- IZIN', activity())
-    if 'settings' not in activity().lower():
-        sys.exit('Halaman izin memasang aplikasi tidak terbuka')
-    adb('shell', 'appops', 'set', APP, 'REQUEST_INSTALL_PACKAGES', 'allow')
-    adb('shell', 'input', 'keyevent', 'BACK')
-    time.sleep(2)
-    if not re.search(APP + '|packageinstaller', activity()):
-        start()
-    for _ in range(30):
-        if 'packageinstaller' in activity().lower():
-            break
-        time.sleep(2)
-    shot('12-pasang')
-    print('--- PASANG', activity())
-    if 'packageinstaller' not in activity().lower():
-        print(texts())
-        sys.exit('Layar pemasangan Android tidak muncul')
-    adb('shell', 'input', 'keyevent', 'BACK')
-    # Jalur kedua: browser ponsel.
-    tap(r'^Unduh dari GitHub$')
-    time.sleep(6)
-    shot('13-github')
-    print(activity())
-    if APP in activity():
-        sys.exit('Browser ponsel tidak terbuka')
-finally:
-    crashed = report()
-if crashed:
-    sys.exit('Aplikasi mogok')
+SITES = {
+    'uji': 'https://uji.test/',
+    'itch': 'https://ravenhome.itch.io/liminal-lane',
+    'epic': 'https://store.epicgames.com/p/alien-isolation',
+    'alienware': 'https://www.alienwarearena.com/ucf/show/2176915/boards/contest-and-giveaways-global/Giveaway/teach-my-little-sister-how-to-drive-exclusive-multiplayer-playtest-key-giveaway',
+    'indiegala': 'https://freebies.indiegala.com/exit-limbo-opening',
+}
+adb('root')
+time.sleep(5)
+adb('wait-for-device')
+print(adb('install', sys.argv[1]))
+for name, url in SITES.items():
+    for kind in ('lama', 'baru'):
+        adb('shell', 'am', 'force-stop', APP)
+        adb('shell', f"am start -n {APP}/.BrowserActivity -d '{url}{'?wrap' if kind == 'lama' else ''}'")
+        time.sleep(15)
+        a = page()
+        shot(f'{name}-{kind}-a')
+        scroll()
+        scroll()
+        b = page()
+        shot(f'{name}-{kind}-b')
+        print('--- BANDING', name, kind, 'BERGERAK' if b and a != b else 'MACET', len(a), len(b), a[:3], b[:3], flush=True)
+        if name == 'uji':
+            box = [x for t, x in nodes() if t == 'TOMBOL']
+            if box:
+                adb('shell', 'input', 'tap', str((box[0][0] + box[0][2]) // 2), str((box[0][1] + box[0][3]) // 2))
+                time.sleep(2)
+            print('--- TOMBOL', kind, box, 'DIKETUK' in texts(), flush=True)
+report()

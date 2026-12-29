@@ -74,14 +74,14 @@ class BrowserActivity : ComponentActivity() {
                 }
             }
         }
-        view.loadUrl(start.toString())
+        if (start.host == "uji.test") view.loadDataWithBaseURL("https://uji.test/", String(android.util.Base64.decode("PCFET0NUWVBFIGh0bWw+PG1ldGEgY2hhcnNldD11dGYtOD48bWV0YSBuYW1lPXZpZXdwb3J0IGNvbnRlbnQ9IndpZHRoPWRldmljZS13aWR0aCxpbml0aWFsLXNjYWxlPTEiPjx0aXRsZT5Vamk8L3RpdGxlPgo8c3R5bGU+aHRtbCxib2R5e21hcmdpbjowO2hlaWdodDoxMDAlO292ZXJmbG93OmhpZGRlbn1tYWlue2hlaWdodDoxMDB2aDtvdmVyZmxvdy15OmF1dG99cHtwYWRkaW5nOjIwcHg7bWFyZ2luOjB9YnV0dG9ue3Bvc2l0aW9uOmZpeGVkO2JvdHRvbTo4MHB4O2xlZnQ6NDBweDtwYWRkaW5nOjIwcHh9PC9zdHlsZT4KPG1haW4gaWQ9bT48cCBpZD1pPmluZm88L3A+PC9tYWluPjxidXR0b24gb25jbGljaz0idGhpcy50ZXh0Q29udGVudD0nRElLRVRVSyciPlRPTUJPTDwvYnV0dG9uPgo8c2NyaXB0PmZvcihsZXQgbj0xO248ODA7bisrKXtjb25zdCBwPWRvY3VtZW50LmNyZWF0ZUVsZW1lbnQoJ3AnKTtwLnRleHRDb250ZW50PSdCYXJpcyAnK247bS5hcHBlbmQocCl9c2V0VGltZW91dCgoKT0+e2kudGV4dENvbnRlbnQ9J3RpbmdnaSBsYXlhciAnK2lubmVySGVpZ2h0KycsIHRpbmdnaSBpc2kgJyttLmNsaWVudEhlaWdodH0sMzAwMCk8L3NjcmlwdD4K", 0)), "text/html", "utf-8", null) else view.loadUrl(start.toString())
     }
 
     @SuppressLint("SetJavaScriptEnabled")
     private fun browser() = WebView(this).apply {
         // Without this Compose adds the view as WRAP_CONTENT, and WebView then tells pages that the screen is 0 high:
         // pages that fill the screen can no longer be scrolled or tapped.
-        layoutParams = ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT)
+        if (intent.data?.query != "wrap") layoutParams = ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT)
         settings.apply {
             javaScriptEnabled = true
             domStorageEnabled = true
