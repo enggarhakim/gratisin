@@ -1,5 +1,12 @@
 # Riwayat perubahan
 
+## 4.2
+
+- Menu Pengaturan sekarang berupa kotak ikon dengan nama di bawahnya, dalam empat kelompok: Tampilan, Promo, Aplikasi, dan Bantuan.
+- Tema, Huruf, dan Bahasa punya kotak sendiri, tidak lagi menumpuk di satu tempat.
+- Menu Lainnya dihapus. Bagikan, Tentang, Panduan, Lapor & saran, dan Privasi langsung terlihat di Pengaturan.
+- Kotak Pembaruan diberi titik merah kalau ada versi baru.
+
 ## 4.1
 
 - Browser di dalam aplikasi diperbaiki. Halaman yang tidak bisa digulir atau diketuk di 4.0 sekarang berfungsi lagi.

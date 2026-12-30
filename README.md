@@ -24,7 +24,7 @@ Butuh Android 6 atau lebih baru.
 2. Buka berkas itu. Kalau Android meminta izin memasang aplikasi dari browser, izinkan.
 3. Ketuk **Pasang**. Selesai.
 
-Untuk memperbarui, buka **Pengaturan → Pembaruan aplikasi** di dalam Gratisin. Kalau ada versi baru, pilih **Perbarui dalam aplikasi** atau **Unduh dari GitHub**. Pengaturanmu tetap ada.
+Untuk memperbarui, buka **Pengaturan → Pembaruan** di dalam Gratisin. Kalau ada versi baru, pilih **Perbarui dalam aplikasi** atau **Unduh dari GitHub**. Pengaturanmu tetap ada.
 
 > **Masih memakai versi 3.6 atau yang lebih lama?** Pasang versi terbaru dengan cara di atas, lalu copot Gratisin atau Freegames yang lama. ID aplikasinya berganti sejak 3.7, jadi versi lama tidak bisa memperbarui sendiri dan pengaturannya tidak ikut pindah.
 
@@ -50,7 +50,7 @@ Harga itu perkiraan dari dolar ke rupiah.
 Buka menu, lalu pilih **Buka di browser lain**.
 
 **Ada masalah atau ide?**
-Kirim dari **Pengaturan → Lainnya → Lapor masalah atau beri saran**, atau lewat [GitHub Issues](https://github.com/enggarhakim/gratisin/issues).
+Kirim dari **Pengaturan → Lapor & saran**, atau lewat [GitHub Issues](https://github.com/enggarhakim/gratisin/issues).
 
 ## Sumber data
 
