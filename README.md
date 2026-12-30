@@ -1,6 +1,6 @@
 <p align="center"><img src=".github/ikon.svg" width="96" alt="Ikon Gratisin"></p>
 <h1 align="center">Gratisin</h1>
-<p align="center">Aplikasi Android untuk menemukan game dan aplikasi berbayar yang sedang digratiskan.</p>
+<p align="center">Cari game dan aplikasi berbayar yang lagi digratiskan, langsung dari Android.</p>
 <p align="center">
 <a href="https://github.com/enggarhakim/gratisin/releases/latest"><img src="https://img.shields.io/github/v/release/enggarhakim/gratisin?label=versi" alt="Versi terbaru"></a>
 <a href="https://github.com/enggarhakim/gratisin/actions/workflows/data.yml"><img src="https://github.com/enggarhakim/gratisin/actions/workflows/data.yml/badge.svg" alt="Status data promo"></a>
@@ -8,46 +8,65 @@
 </p>
 <p align="center"><b><a href="https://github.com/enggarhakim/gratisin/releases/latest">Unduh APK terbaru</a></b> · <a href="CHANGELOG.md">Yang baru</a> · <a href="PRIVACY.md">Privasi</a> · <a href="https://github.com/enggarhakim/gratisin/issues">Lapor masalah</a></p>
 
-Steam, Epic Games, Google Play, dan toko lain sering menggratiskan game atau aplikasi selama beberapa hari. Gratisin mengumpulkannya di satu daftar, lengkap dengan batas waktu dan tautan untuk mengambilnya.
+Steam, Epic Games, Google Play, dan toko lain sering menggratiskan game atau aplikasi, kadang cuma beberapa hari. Gratisin mengumpulkannya di satu daftar, lengkap dengan batas waktu dan tautan klaimnya.
+
+<p align="center">
+<img src=".github/layar/daftar.png" width="24%" alt="Daftar promo di tab Gratis">
+<img src=".github/layar/pengaturan.png" width="24%" alt="Menu Pengaturan">
+<img src=".github/layar/tema.png" width="24%" alt="Pilihan tema dan warna aksen">
+<img src=".github/layar/sumber.png" width="24%" alt="Status sumber data">
+</p>
 
 - Promo untuk PC, konsol, Android, dan iOS.
-- Notifikasi kalau ada promo baru.
-- Deskripsi diterjemahkan otomatis ke bahasa Indonesia.
-- Ringan: APK-nya hanya sekitar 1,4 MB.
-- Tanpa akun, iklan, atau pelacak.
+- Ada notifikasi kalau muncul promo baru.
+- Deskripsinya otomatis diterjemahkan ke bahasa Indonesia.
+- Tema, warna, dan huruf bisa kamu ganti sendiri.
+- Tanpa akun, iklan, atau pelacak. Ukuran APK-nya cuma sekitar 1,4 MB.
 
 ## Cara memasang
 
-Butuh Android 6 atau lebih baru.
+Butuh Android 6 ke atas.
 
 1. Buka [halaman rilis](https://github.com/enggarhakim/gratisin/releases/latest) dari ponsel, lalu unduh berkas `.apk` di bagian **Assets**.
-2. Buka berkas itu. Kalau Android meminta izin memasang aplikasi dari browser, izinkan.
-3. Ketuk **Pasang**. Selesai.
+2. Buka berkasnya. Kalau Android minta izin memasang aplikasi dari browser, izinkan.
+3. Ketuk **Pasang**.
 
-Untuk memperbarui, buka **Pengaturan → Pembaruan** di dalam Gratisin. Kalau ada versi baru, pilih **Perbarui dalam aplikasi** atau **Unduh dari GitHub**. Pengaturanmu tetap ada.
+Versi berikutnya bisa dipasang dari **Pengaturan → Pembaruan**, dan pengaturanmu tetap ada. Kalau kotaknya bertitik merah, berarti ada versi baru.
 
-> **Masih memakai versi 3.6 atau yang lebih lama?** Pasang versi terbaru dengan cara di atas, lalu copot Gratisin atau Freegames yang lama. ID aplikasinya berganti sejak 3.7, jadi versi lama tidak bisa memperbarui sendiri dan pengaturannya tidak ikut pindah.
+> **Masih pakai versi 3.6 ke bawah?** Pasang versi terbaru dengan cara di atas, lalu copot Gratisin atau Freegames yang lama. ID aplikasinya berganti sejak 3.7, jadi versi lama tidak bisa memperbarui sendiri dan pengaturannya tidak ikut pindah.
 
 ## Cara mengambil promo
 
-1. Pilih toko atau perangkat di tab **Gratis**. Angka di dalam kurung adalah jumlah promonya.
-2. Buka promonya dan cek kapan berakhir.
-3. Lihat jalur klaimnya. **Langsung ke Steam** berarti tinggal ambil di Steam. **Untuk Steam · lewat alienwarearena.com** berarti kamu mengambil kodenya di situs itu dulu.
-4. Pastikan harga di toko memang nol sebelum menekan tombol beli atau pasang. Promo bisa berakhir lebih cepat atau tidak berlaku di Indonesia.
+1. Pilih toko atau perangkat di tab **Gratis**. Angka dalam kurung itu jumlah promonya.
+2. Buka promonya, lalu cek kapan berakhir.
+3. Lihat jalur klaimnya. **Langsung ke Steam** berarti tinggal ambil di Steam. **Untuk Steam · lewat alienwarearena.com** berarti kodenya diambil di situs itu dulu.
+4. Pastikan harganya memang nol sebelum menekan tombol beli atau pasang. Promo bisa habis lebih cepat atau tidak berlaku di Indonesia.
+
+## Isi Pengaturan
+
+| Kelompok | Isi |
+|---|---|
+| Tampilan | Tema dan warna, huruf, bahasa |
+| Promo | Jumlah promo per halaman, urutan kategori, notifikasi, status sumber data |
+| Aplikasi | Pembaruan, bagikan, tentang |
+| Bantuan | Panduan, lapor & saran, privasi |
 
 ## Tanya jawab
 
-**Apakah benar-benar gratis?**
-Gratisin gratis. Promonya diberikan oleh toko atau situs masing-masing, dan sebagian meminta kamu membuat akun di sana.
+**Beneran gratis?**
+Gratisin gratis. Promonya dari toko atau situs masing-masing, dan sebagian minta kamu bikin akun di sana.
 
 **Seberapa sering daftarnya diperbarui?**
-Server mencoba mengumpulkan promo sekitar setiap setengah jam, tetapi jadwalnya kadang terlambat beberapa jam. Kalau datanya sudah lebih dari 6 jam, aplikasi mengambil langsung dari GamerPower. Waktu terakhir tiap sumber bisa dilihat di **Pengaturan → Sumber data**.
+Server mencoba mengumpulkan promo tiap setengah jam, tapi kadang telat beberapa jam. Kalau datanya sudah lebih dari 6 jam, aplikasi mengambil langsung dari GamerPower. Waktu terakhir tiap sumber ada di **Pengaturan → Sumber data**.
 
-**Kenapa harga yang dicoret berbeda dengan di toko?**
-Harga itu perkiraan dari dolar ke rupiah.
+**Kok harga yang dicoret beda dengan di toko?**
+Itu harga perkiraan, dihitung dari dolar ke rupiah.
 
 **Tidak bisa masuk akun di browser dalam aplikasi?**
-Buka menu, lalu pilih **Buka di browser lain**.
+Buka menunya, lalu pilih **Buka di browser lain**.
+
+**Notifikasinya telat?**
+Buka **Pengaturan → Notifikasi → Penghemat baterai**, lalu matikan untuk Gratisin.
 
 **Ada masalah atau ide?**
 Kirim dari **Pengaturan → Lapor & saran**, atau lewat [GitHub Issues](https://github.com/enggarhakim/gratisin/issues).
