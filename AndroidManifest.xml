@@ -1,4 +1,4 @@
-<manifest xmlns:android="http://schemas.android.com/apk/res/android" android:versionName="4.1" android:versionCode="15">
+<manifest xmlns:android="http://schemas.android.com/apk/res/android" android:versionName="4.2" android:versionCode="16">
 <!-- build.sh menolak APK yang meminta izin lain. REQUEST_INSTALL_PACKAGES hanya untuk memasang rilis Gratisin sendiri. Play Protect bisa mencurigainya, jadi tiap rilis diuji dulu oleh .github/uji_playprotect.sh. -->
 <uses-permission android:name="android.permission.INTERNET"/>
 <uses-permission android:name="android.permission.POST_NOTIFICATIONS"/>

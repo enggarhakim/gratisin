@@ -123,8 +123,9 @@ try:
         sys.exit('Browser internal tidak terbuka')
     tap(r'^Tutup$')
     tap(r'^Pengaturan$')
+    wait(r'^Lapor & saran$')
     shot('6-pengaturan')
-    tap(r'^Tampilan$')
+    tap(r'^Huruf$')
     small = wait(r'^Jenis huruf$')[1]
     tap(r'^Ekstra$')
     large = wait(r'^Jenis huruf$')[1]
@@ -143,7 +144,7 @@ try:
     print('--- BATERAI', activity())
     adb('shell', 'input', 'keyevent', 'BACK')
     tap(r'^Tutup$')
-    tap(r'^Pembaruan aplikasi$')
+    tap(r'^Pembaruan$')
     built, code = re.search(r'versionName="([^"]+)" android:versionCode="([^"]+)"', open('AndroidManifest.xml', encoding='utf-8').read()).groups()
     wait(re.escape(f'Versi {built} (build {code})') + '.*Sudah versi terbaru')
     shot('8-pembaruan')

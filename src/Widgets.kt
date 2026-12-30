@@ -87,6 +87,13 @@ internal object I {
     const val BELL = "M6 16V11a6 6 0 0 1 12 0v5l2 2H4zM10 21h4"
     const val DOWN = "M12 4v11M7 10.5l5 5 5-5M5 20h14"
     const val MORE = "M5 12h.01M12 12h.01M19 12h.01"
+    const val FONT = "M3 19 8.5 5 14 19M5 14h7M21 12v7M21 15.5a2.8 3.5 0 1 1-5.6 0a2.8 3.5 0 0 1 5.6 0"
+    const val GLOBE = "M21 12a9 9 0 1 1-18 0a9 9 0 0 1 18 0M3 12h18M12 3c4 4 4 14 0 18M12 3c-4 4-4 14 0 18"
+    const val SHARE = "M20.6 5.5a2.6 2.6 0 1 1-5.2 0a2.6 2.6 0 0 1 5.2 0M8.6 12a2.6 2.6 0 1 1-5.2 0a2.6 2.6 0 0 1 5.2 0M20.6 18.5a2.6 2.6 0 1 1-5.2 0a2.6 2.6 0 0 1 5.2 0M8.3 10.8 15.7 6.7M8.3 13.2l7.4 4.1"
+    const val INFO = "M21 12a9 9 0 1 1-18 0a9 9 0 0 1 18 0M12 11v5M12 8h.01"
+    const val BOOK = "M12 6c-2-1.5-5-2-9-2v14c4 0 7 .5 9 2 2-1.5 5-2 9-2V4c-4 0-7 .5-9 2zM12 6v14"
+    const val CHAT = "M4 4h16v12h-9l-5 4v-4H4zM12 7.5v3M12 13h.01"
+    const val SHIELD = "M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6zM8.8 12l2.3 2.3 4.2-4.4"
     const val SETTINGS = "M4 7h9M19 7h1M4 17h1M11 17h9M18.6 7a2.6 2.6 0 1 1-5.2 0a2.6 2.6 0 0 1 5.2 0M10.6 17a2.6 2.6 0 1 1-5.2 0a2.6 2.6 0 0 1 5.2 0"
 }
 

@@ -1,5 +1,10 @@
 // Longer texts. Each pair is [Indonesia, English].
 const RELEASES=[
+ ['4.2',[
+  ['Menu Pengaturan sekarang berupa kotak ikon dengan nama di bawahnya, dalam empat kelompok: Tampilan, Promo, Aplikasi, dan Bantuan.','Settings now shows icon squares with their names below, in four groups: Appearance, Offers, App, and Help.'],
+  ['Tema, Huruf, dan Bahasa punya kotak sendiri, tidak lagi menumpuk di satu tempat.','Theme, Text, and Language each have their own square instead of sharing one long list.'],
+  ['Menu Lainnya dihapus. Bagikan, Tentang, Panduan, Lapor & saran, dan Privasi langsung terlihat di Pengaturan.','The More menu is gone. Share, About, Guide, Feedback, and Privacy are right there in Settings.'],
+  ['Kotak Pembaruan diberi titik merah kalau ada versi baru.','The Updates square gets a red dot when a new version is out.']]],
  ['4.1',[
   ['Browser di dalam aplikasi diperbaiki. Halaman yang tidak bisa digulir atau diketuk di 4.0 sekarang berfungsi lagi.','Fixed the built-in browser. Pages that could not be scrolled or tapped in 4.0 work again.'],
   ['Kalau ada versi baru, kamu bisa memilih: perbarui dalam aplikasi atau unduh dari GitHub.','When a new version is out, you can choose to update in the app or download it from GitHub.'],
