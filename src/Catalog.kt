@@ -239,13 +239,17 @@ class Catalog : JobService() {
         fun post(c: Context, id: Int, text: String): Boolean {
             @Suppress("DEPRECATION")
             val b = if (Build.VERSION.SDK_INT < 26) Notification.Builder(c) else {
-                val name = if (prefs(c).getBoolean("en", false)) "New offers" else "Promo baru"
-                manager(c).createNotificationChannel(NotificationChannel("offers", name, NotificationManager.IMPORTANCE_DEFAULT))
-                Notification.Builder(c, "offers")
+                // Channels of their own, so Android can silence offers without silencing app updates.
+                val en = prefs(c).getBoolean("en", false)
+                val (channel, name) = if (id == Updater.UPDATE) "updates" to (if (en) "App updates" else "Pembaruan aplikasi") else "offers" to (if (en) "New offers" else "Promo baru")
+                manager(c).createNotificationChannel(NotificationChannel(channel, name, NotificationManager.IMPORTANCE_DEFAULT))
+                Notification.Builder(c, channel)
             }
+            val open = Intent(c, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP)
+                .putExtra(Updater.OPEN, id == Updater.UPDATE)
             return try {
                 manager(c).notify(id, b.setSmallIcon(R.drawable.notice).setContentTitle("Gratisin").setContentText(text).setAutoCancel(true)
-                    .setContentIntent(PendingIntent.getActivity(c, 0, Intent(c, MainActivity::class.java), PendingIntent.FLAG_IMMUTABLE)).build())
+                    .setContentIntent(PendingIntent.getActivity(c, id, open, PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)).build())
                 true
             } catch (e: SecurityException) { false }
         }

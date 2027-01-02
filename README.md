@@ -18,9 +18,9 @@ Steam, Epic Games, Google Play, dan toko lain sering menggratiskan game atau apl
 </p>
 
 - Promo untuk PC, konsol, Android, dan iOS.
-- Ada notifikasi kalau muncul promo baru.
+- Ada notifikasi kalau muncul promo atau versi baru.
 - Deskripsinya otomatis diterjemahkan ke bahasa Indonesia.
-- Tema, warna, dan huruf bisa kamu ganti sendiri.
+- Tema, warna, huruf, dan ukurannya bisa kamu atur sendiri.
 - Tanpa akun, iklan, atau pelacak. Ukuran APK-nya cuma sekitar 1,3 MB.
 
 ## Cara memasang
@@ -31,7 +31,7 @@ Butuh Android 6 ke atas.
 2. Buka berkasnya. Kalau Android minta izin memasang aplikasi dari browser, izinkan.
 3. Ketuk **Pasang**.
 
-Versi berikutnya bisa dipasang dari **Pengaturan → Pembaruan**, dan pengaturanmu tetap ada. Kalau kotaknya bertitik merah, berarti ada versi baru.
+Versi berikutnya bisa dipasang dari **Pengaturan → Pembaruan**, dan pengaturanmu tetap ada. Kalau ada versi baru, menunya bertitik merah dan kamu dapat notifikasi.
 
 > **Masih pakai versi 3.6 ke bawah?** Pasang versi terbaru dengan cara di atas, lalu copot Gratisin atau Freegames yang lama. ID aplikasinya berganti sejak 3.7, jadi versi lama tidak bisa memperbarui sendiri dan pengaturannya tidak ikut pindah.
 
@@ -46,10 +46,12 @@ Versi berikutnya bisa dipasang dari **Pengaturan → Pembaruan**, dan pengaturan
 
 | Kelompok | Isi |
 |---|---|
-| Tampilan | Tema dan warna, huruf, bahasa |
-| Promo | Jumlah promo per halaman, urutan kategori, notifikasi, status sumber data |
+| Tampilan | Tema dan warna, jenis huruf, slider ukuran huruf dan tampilan, bahasa |
+| Promo | Jumlah promo per halaman, urutan kategori, notifikasi promo dan versi baru, status sumber data |
 | Aplikasi | Pembaruan, bagikan, tentang |
 | Bantuan | Panduan, lapor & saran, privasi |
+
+Di bagian paling bawah ada nomor versi dan lisensi. Ketuk versinya untuk melihat yang baru.
 
 ## Tanya jawab
 

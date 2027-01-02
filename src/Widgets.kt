@@ -8,11 +8,15 @@ import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.gestures.awaitEachGesture
+import androidx.compose.foundation.gestures.awaitFirstDown
+import androidx.compose.foundation.gestures.awaitHorizontalTouchSlopOrCancellation
+import androidx.compose.foundation.gestures.horizontalDrag
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -28,6 +32,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -42,12 +47,17 @@ import androidx.compose.ui.graphics.drawscope.Fill
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.scale
 import androidx.compose.ui.graphics.vector.PathParser
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.semantics.ProgressBarRangeInfo
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.progressBarRangeInfo
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.setProgress
+import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
@@ -58,12 +68,14 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.em
 import androidx.compose.ui.unit.sp
+import id.nggr.gratisin.App.t
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.sync.Semaphore
 import kotlinx.coroutines.sync.withPermit
 import kotlinx.coroutines.withContext
 import java.io.File
 import java.util.UUID
+import kotlin.math.roundToInt
 
 /** Outline icons, drawn on a 24 by 24 grid. */
 internal object I {
@@ -88,6 +100,8 @@ internal object I {
     const val BELL = "M6 16V11a6 6 0 0 1 12 0v5l2 2H4zM10 21h4"
     const val DOWN = "M12 4v11M7 10.5l5 5 5-5M5 20h14"
     const val MORE = "M5 12h.01M12 12h.01M19 12h.01"
+    const val MINUS = "M6 12h12"
+    const val PLUS = "M6 12h12M12 6v12"
     const val FONT = "M3 19 8.5 5 14 19M5 14h7M21 12v7M21 15.5a2.8 3.5 0 1 1-5.6 0a2.8 3.5 0 0 1 5.6 0"
     const val GLOBE = "M21 12a9 9 0 1 1-18 0a9 9 0 0 1 18 0M3 12h18M12 3c4 4 4 14 0 18M12 3c-4 4-4 14 0 18"
     const val SHARE = "M20.6 5.5a2.6 2.6 0 1 1-5.2 0a2.6 2.6 0 0 1 5.2 0M8.6 12a2.6 2.6 0 1 1-5.2 0a2.6 2.6 0 0 1 5.2 0M20.6 18.5a2.6 2.6 0 1 1-5.2 0a2.6 2.6 0 0 1 5.2 0M8.3 10.8 15.7 6.7M8.3 13.2l7.4 4.1"
@@ -116,7 +130,7 @@ internal fun Txt(text: String, modifier: Modifier = Modifier, size: Float = 1f, 
     BasicText(text, modifier, style(size, color).merge(TextStyle(fontWeight = if (bold) FontWeight(600) else null, textAlign = align, fontFamily = font,
         textDecoration = if (strike) TextDecoration.LineThrough else null)), maxLines = lines, overflow = TextOverflow.Ellipsis)
 @Composable
-internal fun style(size: Float = 1f, color: Color = look.ink) = TextStyle(color = color, fontSize = (14.4f * size * SIZES.getValue(App.textSize)).sp, fontFamily = look.font, lineHeight = 1.4.em)
+internal fun style(size: Float = 1f, color: Color = look.ink) = TextStyle(color = color, fontSize = (14.4f * size * App.textSize / 100f).sp, fontFamily = look.font, lineHeight = 1.4.em)
 
 @Composable
 internal fun IconButton(path: String, name: String, modifier: Modifier = Modifier, enabled: Boolean = true, onClick: () -> Unit) =
@@ -151,18 +165,65 @@ internal fun Entry(title: String, note: String = "", onClick: (() -> Unit)? = nu
     Line()
 }
 
-/** A row of choices of which one is active. */
+/** A row of choices of which one is active. Wide ones continue on a second row when large text does not fit. */
 @Composable
 internal fun <T> Choice(options: List<Pair<T, String>>, value: T, modifier: Modifier = Modifier, wide: Boolean = false, onPick: (T) -> Unit) =
-    Row(modifier.clip(RoundedCornerShape(7.dp)).border(1.dp, look.line, RoundedCornerShape(7.dp))) {
+    FlowRow(modifier.clip(RoundedCornerShape(7.dp)).border(1.dp, look.line, RoundedCornerShape(7.dp))) {
         for ((v, name) in options) Pill(name, v == value, if (wide) Modifier.weight(1f) else Modifier) { onPick(v) }
     }
 @Composable
-private fun RowScope.Pill(name: String, active: Boolean, modifier: Modifier, onClick: () -> Unit) =
+private fun Pill(name: String, active: Boolean, modifier: Modifier, onClick: () -> Unit) =
     Box(modifier.background(if (active) look.accent else Color.Transparent).clickable(onClick = onClick).semantics { selected = active }
         .heightIn(min = 38.dp).padding(horizontal = 9.dp), Alignment.Center) {
         Txt(name, size = .86f, color = if (active) look.on else look.ink, lines = 1)
     }
+
+/** Picks a percentage in steps of five, by dragging, tapping, or with the buttons at both ends. onPick runs while dragging, onDone when the finger lifts. */
+@Composable
+internal fun Slider(name: String, value: Int, range: IntRange, onPick: (Int) -> Unit, onDone: (Int) -> Unit = {}) {
+    val now by rememberUpdatedState(value)
+    val pick by rememberUpdatedState(onPick)
+    val done by rememberUpdatedState(onDone)
+    fun set(v: Int) { val next = v.coerceIn(range); if (next != now) pick(next); done(next) }
+    val accent = look.accent
+    val rest = look.line
+    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+        IconButton(I.MINUS, name + t(", kecilkan", ", smaller"), enabled = value > range.first) { set(value - STEP) }
+        Canvas(Modifier.weight(1f).height(44.dp).semantics {
+            contentDescription = name
+            stateDescription = "$value%"
+            progressBarRangeInfo = ProgressBarRangeInfo(value.toFloat(), range.first.toFloat()..range.last.toFloat(), (range.last - range.first) / STEP - 1)
+            setProgress { set((it / STEP).roundToInt() * STEP); true }
+        }.pointerInput(range) {
+            fun at(x: Float): Int {
+                val edge = KNOB.toPx()
+                val part = ((x - edge) / (size.width - 2 * edge)).coerceIn(0f, 1f)
+                return range.first + ((range.last - range.first) * part / STEP).roundToInt() * STEP
+            }
+            awaitEachGesture {
+                val down = awaitFirstDown()
+                // A vertical move scrolls the page instead.
+                val drag = awaitHorizontalTouchSlopOrCancellation(down.id) { change, _ -> change.consume() }
+                var last = now
+                if (drag != null) {
+                    last = at(drag.position.x); pick(last)
+                    horizontalDrag(drag.id) { it.consume(); val next = at(it.position.x); if (next != last) { last = next; pick(next) } }
+                    done(last)
+                } else if (currentEvent.changes.all { !it.pressed && !it.isConsumed }) { last = at(down.position.x); pick(last); done(last) }
+            }
+        }) {
+            val edge = KNOB.toPx()
+            val y = center.y
+            val x = edge + (size.width - 2 * edge) * (value - range.first) / (range.last - range.first)
+            drawLine(rest, Offset(edge, y), Offset(size.width - edge, y), 4.dp.toPx(), StrokeCap.Round)
+            drawLine(accent, Offset(edge, y), Offset(x, y), 4.dp.toPx(), StrokeCap.Round)
+            drawCircle(accent, edge, Offset(x, y))
+        }
+        IconButton(I.PLUS, name + t(", besarkan", ", larger"), enabled = value < range.last) { set(value + STEP) }
+    }
+}
+private const val STEP = 5
+private val KNOB = 10.dp
 
 @Composable
 internal fun Toggle(on: Boolean) = Box(Modifier.size(44.dp, 26.dp).clip(CircleShape).background(if (on) look.accent else look.line).padding(3.dp)) {

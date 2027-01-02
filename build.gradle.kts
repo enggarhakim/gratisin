@@ -10,7 +10,7 @@ plugins {
 val packed = layout.buildDirectory.dir("aset")
 val packAssets = tasks.register<Exec>("packAssets") {
     inputs.dir("assets")
-    inputs.files("tools/assets.py", "UFL.txt")
+    inputs.files("tools/assets.py", "LICENSE")
     outputs.dir(packed)
     commandLine("python3", "tools/assets.py", packed.get().asFile.path)
 }

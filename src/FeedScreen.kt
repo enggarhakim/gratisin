@@ -213,10 +213,10 @@ private fun Sort() {
             Icon("M6 9l6 6 6-6", look.muted, 15.dp)
         }
         if (open) Popup(onDismissRequest = { open = false }, properties = PopupProperties(focusable = true)) {
-            Column(Modifier.clip(RoundedCornerShape(8.dp)).background(look.card).border(1.dp, look.line, RoundedCornerShape(8.dp)).width(230.dp)) {
+            Sized { Column(Modifier.clip(RoundedCornerShape(8.dp)).background(look.card).border(1.dp, look.line, RoundedCornerShape(8.dp)).width(230.dp)) {
                 for ((v, name) in options) Txt(name, Modifier.clickable { App.sort = v; App.current = 0; open = false }.fillMaxWidth().padding(13.dp),
                     color = if (v == App.sort) look.accent else look.ink, bold = v == App.sort)
-            }
+            } }
         }
     }
 }

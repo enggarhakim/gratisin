@@ -4,6 +4,7 @@ import android.content.Context
 import android.content.Intent
 import android.content.SharedPreferences
 import android.net.Uri
+import android.os.Build
 import android.provider.Settings
 import android.util.Log
 import androidx.compose.runtime.getValue
@@ -64,7 +65,7 @@ internal class Soon(val title: String, val image: String, val start: Long, val e
 /** The report form, kept while the person looks at other pages. */
 internal class Draft { val kind = mutableStateOf("bug"); val title = mutableStateOf(""); val text = mutableStateOf(""); val email = mutableStateOf("") }
 
-internal enum class Page { FEED, DETAILS, SETTINGS, NEWS, PRIVACY, ABOUT, REPORT }
+internal enum class Page { FEED, DETAILS, SETTINGS, PRIVACY, ABOUT, LICENSES, REPORT }
 
 /** State of the whole app. It lives as long as the process, so rotating the phone loses nothing. */
 internal object App {
@@ -85,9 +86,13 @@ internal object App {
         private set
     var accent by mutableStateOf("mint")
         private set
-    var font by mutableStateOf("ubuntu")
+    var font by mutableStateOf("inter")
         private set
-    var textSize by mutableStateOf("normal")
+    /** Percent of the normal text size. */
+    var textSize by mutableStateOf(100)
+        private set
+    /** Percent of the normal size of everything on the screen. */
+    var display by mutableStateOf(100)
         private set
     var pageSize by mutableStateOf(15)
         private set
@@ -98,7 +103,10 @@ internal object App {
 
     var page by mutableStateOf(Page.FEED)
     private var from = Page.FEED
+    /** The part of the settings that is open, or null for the list of all parts. */
     var topic by mutableStateOf<String?>(null)
+    /** Whether the popup with the changes in each version is open. */
+    var news by mutableStateOf(false)
     var tour by mutableStateOf(-1)
         private set
     val spots = mutableStateMapOf<String, Rect>()
@@ -156,8 +164,11 @@ internal object App {
         english = disk.getString("lang", "id") == "en"
         mode = disk.getString("mode", "system")!!
         accent = disk.getString("accent", "mint")!!.takeIf { it in ACCENTS } ?: "mint"
-        font = disk.getString("font", "ubuntu")!!.takeIf { it in FONTS } ?: "ubuntu"
-        textSize = disk.getString("text", "normal")!!.takeIf { it in SIZES } ?: "normal"
+        font = disk.getString("font", "inter")!!.takeIf { it in FONTS } ?: "inter"
+        // Up to 4.3 the text size was one of four names.
+        val named = when (disk.getString("text", "")) { "small" -> 90; "large" -> 110; "largest" -> 125; else -> 100 }
+        textSize = disk.getInt("textPercent", named).coerceIn(TEXT_SIZES)
+        display = disk.getInt("display", 100).coerceIn(DISPLAY_SIZES)
         pageSize = disk.getInt("size", 15)
         order = disk.getString("order", "")!!.split('|').filter { it in CATEGORIES }
         auto = disk.getBoolean("auto", true)
@@ -191,7 +202,7 @@ internal object App {
         if (auto || disk.contains("allow")) checkUpdate()
         val seen = disk.getString("seen", "")
         put("seen", version)
-        if (!disk.getBoolean("toured", false)) startTour() else if (seen != version) open(Page.NEWS)
+        if (!disk.getBoolean("toured", false)) startTour() else if (seen != version) news = true
     }
     /** Called each time the app comes back to the front, and every minute while it is open. */
     fun refreshOld() {
@@ -291,7 +302,7 @@ internal object App {
         page = next
     }
     fun detail(card: Card) { shown = card; open(Page.DETAILS) }
-    fun back() { page = if (page == Page.DETAILS || page == Page.SETTINGS) Page.FEED else from }
+    fun back() { if (page == Page.SETTINGS && topic != null) topic = null else page = if (page == Page.DETAILS || page == Page.SETTINGS) Page.FEED else from }
     fun startTour() { topic = null; page = Page.FEED; tour = 0 }
     fun nextStep(last: Boolean) { if (last) { tour = -1; put("toured", true) } else tour++ }
 
@@ -300,7 +311,8 @@ internal object App {
     fun changeMode(v: String) { mode = v; put("mode", v) }
     fun changeAccent(v: String) { accent = v; put("accent", v) }
     fun changeFont(v: String) { font = v; put("font", v) }
-    fun changeText(v: String) { textSize = v; put("text", v) }
+    fun changeText(v: Int) { textSize = v; put("textPercent", v) }
+    fun changeDisplay(v: Int) { display = v; put("display", v) }
     fun changeSize(v: Int) { pageSize = v; current = 0; put("size", v) }
     fun changeOrder(v: List<String>) {
         order = if (v == CATEGORIES.keys.toList()) emptyList() else v
@@ -333,7 +345,15 @@ internal object App {
         private set
     fun report(step: Step, percent: Int = 0, reason: String = "") { this.step = step; this.percent = percent; this.reason = reason }
 
-    fun showUpdate() { topic = "update"; page = Page.SETTINGS }
+    fun showUpdate() { news = false; topic = "update"; page = Page.SETTINGS }
+    /** The person tapped the notification about a new version, which this process may not have looked up yet. */
+    fun openedFromNotice() { if (tour >= 0) return; showUpdate(); if (ready == null) checkUpdate() }
+    /** True once: Android 13 and later show no update notification until the person allows it. */
+    fun asksForNotices(): Boolean {
+        if (Build.VERSION.SDK_INT < 33 || !auto || tour >= 0 || news || Catalog.allowed(context) || disk.getBoolean("asked", false)) return false
+        put("asked", true)
+        return true
+    }
     /** Installs the new version from inside the app. Android first wants to know whether Gratisin may install apps. */
     fun update() {
         val next = ready ?: return

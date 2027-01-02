@@ -1,5 +1,15 @@
 # Riwayat perubahan
 
+## 4.4
+
+- Pengaturan sekarang tersusun ke bawah dalam satu daftar: Tampilan, Promo, Aplikasi, dan Bantuan. Pilihan yang aktif langsung terlihat di sebelah kanan.
+- Tiap menu dibuka di halamannya sendiri, tidak lagi menumpuk di atas Pengaturan.
+- Ukuran huruf dan ukuran tampilan diatur dengan slider, lengkap dengan contohnya.
+- Versi dan lisensi ada di bagian paling bawah Pengaturan. Ketuk versinya untuk melihat yang baru.
+- Notifikasi versi baru bisa dinyalakan di menu Notifikasi, terpisah dari notifikasi promo. Ketuk notifikasinya untuk langsung membuka Pembaruan.
+- Di Android 13 ke atas, Gratisin meminta izin notifikasi sekali supaya kabar versi baru bisa muncul.
+- Font Ubuntu derivative Gratisin dihapus. Kalau kamu memakainya, hurufnya berganti ke Inter.
+
 ## 4.3
 
 - Aplikasi lebih ringan saat dibuka. Daftar promo tidak lagi ikut dibaca sebelum layar pertama muncul.

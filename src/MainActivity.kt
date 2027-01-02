@@ -1,13 +1,16 @@
 package id.nggr.gratisin
 
 import android.annotation.SuppressLint
+import android.content.Intent
 import android.os.Bundle
 import android.util.Log
 import android.webkit.WebView
 import android.webkit.WebViewClient
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.BackHandler
+import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.compose.setContent
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -22,6 +25,7 @@ import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
@@ -60,7 +64,13 @@ class MainActivity : ComponentActivity() {
         App.init(this)
         Catalog.schedule(this)
         if (App.started || !App.needsImport) App.start() else importSettings()
+        if (state == null) opened(intent)
         setContent { Themed(this) { if (App.started) Root() } }
+    }
+    override fun onNewIntent(intent: Intent) { super.onNewIntent(intent); opened(intent) }
+    /** Recent apps hands over the old intent again, which is not a tap on the notification. */
+    private fun opened(i: Intent) {
+        if (App.started && i.getBooleanExtra(Updater.OPEN, false) && i.flags and Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY == 0) App.openedFromNotice()
     }
     override fun onResume() {
         super.onResume()
@@ -103,6 +113,9 @@ class MainActivity : ComponentActivity() {
 @Composable
 private fun Root() {
     val list = rememberLazyListState()
+    val settings = rememberScrollState()
+    val ask = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { MainActivity.resumes++ }
+    LaunchedEffect(App.tour, App.news) { if (App.asksForNotices()) ask.launch("android.permission.POST_NOTIFICATIONS") }
     // The list also stays current while the app is left open.
     LaunchedEffect(Unit) { while (true) { delay(60_000); App.refreshOld() } }
     Box(Modifier.fillMaxSize().background(look.bg).safeDrawingPadding(), Alignment.TopCenter) {
@@ -111,10 +124,10 @@ private fun Root() {
                 when (App.page) {
                     Page.FEED -> FeedScreen(list)
                     Page.DETAILS -> App.shown?.let { DetailScreen(it) }
-                    Page.SETTINGS -> SettingsScreen()
-                    Page.NEWS -> NewsScreen()
+                    Page.SETTINGS -> SettingsScreen(settings)
                     Page.PRIVACY -> PrivacyScreen()
                     Page.ABOUT -> AboutScreen()
+                    Page.LICENSES -> LicensesScreen()
                     Page.REPORT -> ReportScreen()
                 }
             }
@@ -127,6 +140,7 @@ private fun Root() {
         }
     }
     BackHandler(App.page != Page.FEED) { App.back() }
+    if (App.news) News()
     if (App.tour >= 0) Tour()
 }
 

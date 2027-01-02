@@ -17,6 +17,10 @@ internal enum class Step { IDLE, ALLOW, DOWNLOAD, CONFIRM, CANCELED, FAILED }
 
 /** Finds new releases on GitHub and hands the APK to Android's installer, which asks the person to confirm. */
 internal object Updater {
+    /** Number of the notification about a new version, and the extra that says it was tapped. */
+    const val UPDATE = 44
+    const val OPEN = "update"
+
     /** url is empty while the APK of a published release is still being built. digest is "sha256:" and 64 hex digits. */
     class Release(val version: String, val url: String, val digest: String, val newer: Boolean)
 
@@ -54,9 +58,9 @@ internal object Updater {
         try {
             val r = check(c)
             if (!r.newer || r.url.isEmpty() || r.version == p.getString("announced", "")) return
-            val text = if (p.getBoolean("en", false)) "Version ${r.version} is available. Open Gratisin to update."
-                else "Versi ${r.version} sudah tersedia. Buka Gratisin untuk memperbarui."
-            if (Catalog.allowed(c) && Catalog.post(c, 44, text)) p.edit().putString("announced", r.version).apply()
+            val text = if (p.getBoolean("en", false)) "Version ${r.version} is available. Tap to update."
+                else "Versi ${r.version} sudah tersedia. Ketuk untuk memperbarui."
+            if (Catalog.allowed(c) && Catalog.post(c, UPDATE, text)) p.edit().putString("announced", r.version).apply()
         } catch (e: Exception) { Log.w("Gratisin", "Update check failed: $e") }
     }
 
