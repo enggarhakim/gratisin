@@ -206,7 +206,7 @@ def hash_text(text):
 
 def alert(name, error):
     """Kabari pengembang lewat perantara email yang juga dipakai formulir laporan."""
-    with open(os.path.join(HERE, '..', 'src', 'Config.java'), encoding='utf-8') as f:
+    with open(os.path.join(HERE, '..', 'src', 'Config.kt'), encoding='utf-8') as f:
         relay = re.search(r'RELAY = "([^"]*)"', f.read()).group(1)
     if not relay or os.environ.get('ALERTS') != '1':
         return
