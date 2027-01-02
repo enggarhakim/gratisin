@@ -1,5 +1,15 @@
 // Longer texts. Each pair is [Indonesia, English].
 const RELEASES=[
+ ['4.4',[
+  ['Tampilan baru bergaya liquid glass: menu bawah mengambang dan memburamkan isi di belakangnya, begitu juga kartu, tombol, dan pop-up. Di Android 11 ke bawah tampilannya tanpa efek buram.','New liquid glass look: the bottom menu floats and blurs what is behind it, with matching cards, buttons, and popups. Android 11 and earlier get it without the blur.'],
+  ['Pengaturan sekarang tersusun ke bawah dalam satu daftar: Tampilan, Promo, Aplikasi, dan Bantuan. Pilihan yang aktif langsung terlihat di sebelah kanan.','Settings is now one list from top to bottom: Appearance, Offers, App, and Help. What you chose shows on the right.'],
+  ['Tiap menu dibuka di halamannya sendiri, tidak lagi menumpuk di atas Pengaturan.','Each item opens on its own page instead of on top of Settings.'],
+  ['Ukuran huruf dan ukuran tampilan diatur dengan slider, lengkap dengan contohnya.','Text size and display size have sliders, with a sample below them.'],
+  ['Transparansi kacanya juga bisa diatur dengan slider, di menu Tema.','A slider in the Theme menu also sets how transparent the glass is.'],
+  ['Versi dan lisensi ada di bagian paling bawah Pengaturan. Ketuk versinya untuk melihat yang baru.','The version and license are at the very bottom of Settings. Tap the version to see what’s new.'],
+  ['Notifikasi versi baru bisa dinyalakan di menu Notifikasi, terpisah dari notifikasi promo. Ketuk notifikasinya untuk langsung membuka Pembaruan.','New version notifications can be turned on under Notifications, separately from offers. Tapping one goes straight to Updates.'],
+  ['Di Android 13 ke atas, Gratisin meminta izin notifikasi sekali supaya kabar versi baru bisa muncul.','On Android 13 and later, Gratisin asks once to send notifications so you hear about new versions.'],
+  ['Font Ubuntu derivative Gratisin dan Atkinson Hyperlegible dihapus. Kalau kamu memakai salah satunya, hurufnya berganti ke Inter.','The Ubuntu derivative Gratisin and Atkinson Hyperlegible fonts are gone. If you used one of them, the text switches to Inter.']]],
  ['4.3',[
   ['Aplikasi lebih ringan saat dibuka. Daftar promo tidak lagi ikut dibaca sebelum layar pertama muncul.','The app has less to do when it opens. The offer list is no longer read before the first screen appears.'],
   ['Daftar promo hanya diunduh kalau isinya berubah, dan gambar di daftar memakai versi yang lebih kecil.','The offer list is only downloaded when it changed, and the list uses smaller pictures.'],
@@ -98,7 +108,7 @@ const PRIVACY=[
  [['Terjemahan','Translation'],['Kalau bahasa aplikasi Indonesia, teks deskripsi promo yang kamu buka dikirim ke Google lewat Google Apps Script milik pengembang, atau ke MyMemory. Yang dikirim hanya teks promo.','When the app is in Indonesian, the text of offers you open is sent to Google through the developer’s Google Apps Script, or to MyMemory. Only the offer text is sent.']],
  [['Laporan masalah','Problem reports'],['Isi formulir, versi aplikasi, versi Android, model ponsel, dan alamat email yang kamu isi dikirim ke email pengembang lewat Google Apps Script. Kalau cara itu gagal, laporan disiapkan di aplikasi email kamu. Data ini hanya dipakai untuk menangani laporan. Jangan menulis kata sandi.','The form text, app version, Android version, phone model, and any email address you enter are sent to the developer’s email through Google Apps Script. If that fails, the report is prepared in your own email app. This data is used only to handle the report. Leave out passwords.']],
  [['Browser internal','Built-in browser'],['Halaman toko dan giveaway mengikuti kebijakan privasi masing-masing. Gratisin tidak membaca isi halaman atau data login kamu di sana.','Store and giveaway pages follow their own privacy policies. Gratisin does not read those pages or your sign-in details.']],
- [['Izin Android','Android permissions'],['Internet untuk memuat promo, notifikasi untuk memberi tahu promo baru, dan berjalan setelah ponsel dinyalakan untuk menjaga jadwal pemeriksaan. Izin memasang aplikasi hanya dipakai kalau kamu memilih Perbarui dalam aplikasi.','Internet to load offers, notifications for new offers, and start after boot to keep the check scheduled. Permission to install apps is only used when you choose Update in the app.']],
+ [['Izin Android','Android permissions'],['Internet untuk memuat promo, notifikasi untuk memberi tahu promo dan versi baru, dan berjalan setelah ponsel dinyalakan untuk menjaga jadwal pemeriksaan. Izin memasang aplikasi hanya dipakai kalau kamu memilih Perbarui dalam aplikasi.','Internet to load offers, notifications for new offers and versions, and start after boot to keep the check scheduled. Permission to install apps is only used when you choose Update in the app.']],
  [['Pertanyaan','Questions'],['Kirim lewat menu Lapor masalah atau beri saran.','Send them through Report a problem or suggestion.']]
 ];
 const ABOUT=[
@@ -110,11 +120,12 @@ const ABOUT=[
   ['CheapCharts','https://www.cheapcharts.com/us/itunes/apps/currently-free',['Aplikasi dan game iOS','iOS apps and games']],
   ['LootScraper','https://github.com/eikowagenknecht/lootscraper',['Cadangan kalau GamerPower bermasalah','Backup when GamerPower has problems']],
   ['Rates By Exchange Rate API','https://www.exchangerate-api.com',['Kurs dolar ke rupiah','US dollar to rupiah rate']],
-  ['MyMemory','https://mymemory.translated.net/',['Terjemahan','Translation']]]],
+  ['MyMemory','https://mymemory.translated.net/',['Terjemahan','Translation']]]]
+];
+const LICENSES=[
+ [['Gratisin','Gratisin'],[['MIT License','/LICENSE','Copyright (c) 2026 Enggar Hakim']]],
  [['Font','Fonts'],[
-  ['Ubuntu derivative Gratisin','/UFL.txt','Ubuntu Font Licence 1.0'],
   ['Inter','/Inter-OFL.txt','SIL Open Font License 1.1'],
-  ['Atkinson Hyperlegible Next','/Atkinson-OFL.txt','SIL Open Font License 1.1'],
   ['Plus Jakarta Sans','/Jakarta-OFL.txt','SIL Open Font License 1.1'],
   ['Cousine','/Cousine-OFL.txt','SIL Open Font License 1.1']]],
  [['Ikon toko','Store icons'],[

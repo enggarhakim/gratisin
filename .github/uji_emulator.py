@@ -87,8 +87,12 @@ try:
     time.sleep(5)
     adb('shell', 'am', 'force-stop', APP)
     print(adb('install', '-r', sys.argv[1]))
+    # Tanpa ini pertanyaan izin notifikasi menutupi layar setelah Yang baru ditutup.
+    adb('shell', 'pm', 'grant', APP, 'android.permission.POST_NOTIFICATIONS')
     start()
     wait('^Yang baru$')
+    tap('^Tutup$')
+    time.sleep(2)
     shot('0-pindahan')
     print('--- PINDAHAN', pixel(4, 1200))
     if min(pixel(4, 1200)) < 200:
@@ -125,15 +129,24 @@ try:
     tap(r'^Pengaturan$')
     wait(r'^Lapor & saran$')
     shot('6-pengaturan')
+    tap(r'^Tema$')
+    for name, change in (('bening', 'besarkan'), ('pekat', 'kecilkan')):
+        for _ in range(10 if change == 'besarkan' else 20):
+            tap(r'^Transparansi kaca, ' + change + '$')
+        shot('6-kaca-' + name)
+    tap(r'^Kembalikan ke 50%$')
+    tap(r'^Kembali$')
     tap(r'^Huruf$')
     small = wait(r'^Jenis huruf$')[1]
-    tap(r'^Ekstra$')
+    for _ in range(4):
+        tap(r'^Ukuran huruf, besarkan$')
+    tap(r'^Ukuran tampilan, besarkan$')
     large = wait(r'^Jenis huruf$')[1]
-    shot('6-huruf-ekstra')
+    shot('6-huruf-besar')
     if large[3] - large[1] <= small[3] - small[1]:
         sys.exit('Ukuran huruf tidak berubah')
-    tap(r'^Normal$')
-    tap(r'^Tutup$')
+    tap(r'^Kembalikan ke 100%$')
+    tap(r'^Kembali$')
     tap(r'^Notifikasi$')
     tap(r'^Coba notifikasi')
     time.sleep(3)
@@ -143,20 +156,24 @@ try:
     shot('8-baterai')
     print('--- BATERAI', activity())
     adb('shell', 'input', 'keyevent', 'BACK')
-    tap(r'^Tutup$')
+    tap(r'^Kembali$')
     tap(r'^Pembaruan$')
     built, code = re.search(r'versionName="([^"]+)" android:versionCode="([^"]+)"', open('AndroidManifest.xml', encoding='utf-8').read()).groups()
     wait(re.escape(f'Versi {built} (build {code})') + '.*Sudah versi terbaru')
     shot('8-pembaruan')
     if any(re.search('halaman rilis', x) for x in texts()):
         sys.exit('Tombol halaman rilis masih ada')
-    tap(r'^Yang baru')
-    wait('^Versi ' + re.escape(built) + '$')
-    shot('9-yang-baru')
     tap(r'^Kembali$')
+    scroll()
+    tap('^Versi ' + re.escape(built) + '$')
+    wait('^Yang baru$')
+    shot('9-yang-baru')
     tap(r'^Tutup$')
+    tap(r'^Lisensi$')
+    wait(r'^MIT License$')
+    tap(r'^Kembali$')
     tap(r'^Sumber data$')
-    wait(r'Tersambung$')
+    wait(r'^Tersambung')
     shot('9-sumber')
     print('--- SUMBER\n' + '\n'.join(texts()))
     print('--- JALUR', 'langsung' if 'Feed unavailable' in adb('logcat', '-d') else 'server')
@@ -165,6 +182,29 @@ try:
     print(adb('install', sys.argv[3]))
     start()
     tap('^Lewati$')
+    # Versi baru harus dikabarkan lewat notifikasi, juga kalau notifikasi promo tidak dinyalakan.
+    # Izinnya ditanyakan sendiri setelah petunjuk ditutup.
+    time.sleep(3)
+    shot('10-izin-notifikasi')
+    if 'permissioncontroller' not in activity().lower():
+        sys.exit('Izin notifikasi tidak ditanyakan')
+    adb('shell', 'pm', 'grant', APP, 'android.permission.POST_NOTIFICATIONS')
+    time.sleep(2)
+    # Pertanyaannya bisa tertutup sendiri begitu izinnya diberikan. Tombol kembali lalu akan menutup aplikasinya.
+    if 'permissioncontroller' in activity().lower():
+        adb('shell', 'input', 'keyevent', 'BACK')
+    adb('shell', 'cmd', 'jobscheduler', 'run', '-f', APP, '42')
+    for _ in range(20):
+        if 'sudah tersedia' in adb('shell', 'dumpsys', 'notification', '--noredact'):
+            break
+        time.sleep(3)
+    else:
+        sys.exit('Notifikasi versi baru tidak muncul')
+    # Mengetuk notifikasinya harus langsung membuka halaman Pembaruan.
+    adb('shell', 'input', 'keyevent', 'HOME')
+    adb('shell', 'cmd', 'statusbar', 'expand-notifications')
+    time.sleep(3)
+    shot('10-notifikasi-versi')
     print('--- PEMBARUAN', tap(r'^Versi .* sudah tersedia'))
     wait(r'^Unduh dari GitHub$')
     shot('10-pembaruan')

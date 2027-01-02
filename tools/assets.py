@@ -13,7 +13,7 @@ CHARS = [*range(0x20, 0x180), *range(0x2010, 0x2028), 0x2030, 0x2039, 0x203A, 0x
 
 out = sys.argv[1]
 os.makedirs(out, exist_ok=True)
-for name in ('Ubuntu', 'Inter', 'Atkinson', 'Jakarta', 'Cousine'):
+for name in ('Inter', 'Jakarta', 'Cousine'):
     font = TTFont(f'{ASSETS}/{name}.ttf')
     options = Options()
     options.hinting = False
@@ -24,13 +24,7 @@ for name in ('Ubuntu', 'Inter', 'Atkinson', 'Jakarta', 'Cousine'):
     if 'fvar' in font:
         axes = {a.axisTag for a in font['fvar'].axes}
         font = instantiateVariableFont(font, {'wght': (400, 400, 700), **({'opsz': 14} if 'opsz' in axes else {})})
-    if name == 'Ubuntu':
-        # Ubuntu Font Licence mengharuskan nama ini untuk versi yang diubah.
-        for record in font['name'].names:
-            if record.nameID in (1, 3, 4, 6):
-                text = 'Ubuntu derivative Gratisin'
-                record.string = text.replace(' ', '') if record.nameID == 6 else text
     font.save(f'{out}/{name}.ttf')
     print(name, os.path.getsize(f'{out}/{name}.ttf'))
-for file in ('text.js', 'icons.js', 'Inter-OFL.txt', 'Atkinson-OFL.txt', 'Jakarta-OFL.txt', 'Cousine-OFL.txt', '../UFL.txt'):
+for file in ('text.js', 'icons.js', 'Inter-OFL.txt', 'Jakarta-OFL.txt', 'Cousine-OFL.txt', '../LICENSE'):
     shutil.copy(f'{ASSETS}/{file}', out)

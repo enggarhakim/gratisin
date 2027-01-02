@@ -6,26 +6,32 @@ import android.net.Uri
 import android.os.Build
 import android.os.PowerManager
 import android.provider.Settings
+import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
-import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
@@ -39,16 +45,13 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
-import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.semantics.stateDescription
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.window.Dialog
 import id.nggr.gratisin.App.pick
 import id.nggr.gratisin.App.t
 import kotlinx.coroutines.Dispatchers
@@ -58,112 +61,161 @@ import org.json.JSONArray
 import org.json.JSONObject
 
 @Composable
-internal fun Scroll(content: @Composable ColumnScope.() -> Unit) =
-    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 16.dp).padding(bottom = 20.dp), content = content)
+internal fun Scroll(state: ScrollState = rememberScrollState(), content: @Composable ColumnScope.() -> Unit) =
+    Column(Modifier.fillMaxSize().verticalScroll(state).padding(horizontal = 16.dp).padding(bottom = 20.dp + barSpace()), content = content)
 
-/** One square on the settings page. fresh puts a dot on it. */
-private class Tile(val icon: String, val name: String, val fresh: Boolean = false, val open: () -> Unit)
-
-/** Squares in groups. A square opens its options in a popup, or goes straight to its page. */
+/** All settings in one column. A row opens its own page, so nothing lies on top of anything else. */
 @Composable
-internal fun SettingsScreen() {
-    val context = LocalContext.current
-    fun popup(key: String): () -> Unit = { App.topic = key }
-    Scroll {
-        Txt(t("Pengaturan", "Settings"), Modifier.padding(top = 14.dp, bottom = 12.dp), 1.4f, bold = true)
-        Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-            Group(t("Tampilan", "Appearance"),
-                Tile(I.LOOK, t("Tema", "Theme"), open = popup("theme")),
-                Tile(I.FONT, t("Huruf", "Text"), open = popup("text")),
-                Tile(I.GLOBE, t("Bahasa", "Language"), open = popup("language")))
-            Group(t("Promo", "Offers"),
-                Tile(I.LIST, t("Daftar promo", "Offer list"), open = popup("list")),
-                Tile(I.BELL, t("Notifikasi", "Notifications"), open = popup("notice")),
-                Tile(I.CLOUD, t("Sumber data", "Data sources"), open = popup("sources")))
-            Group(t("Aplikasi", "App"),
-                Tile(I.DOWN, t("Pembaruan", "Updates"), App.ready != null, popup("update")),
-                Tile(I.SHARE, t("Bagikan", "Share")) { share(context) },
-                Tile(I.INFO, t("Tentang", "About")) { App.open(Page.ABOUT) })
-            Group(t("Bantuan", "Help"),
-                Tile(I.BOOK, t("Panduan", "Guide")) { App.startTour() },
-                Tile(I.CHAT, t("Lapor & saran", "Feedback")) { App.open(Page.REPORT) },
-                Tile(I.SHIELD, t("Privasi", "Privacy")) { App.open(Page.PRIVACY) })
-        }
-    }
+internal fun SettingsScreen(scroll: ScrollState) {
     when (App.topic) {
-        "theme" -> Options(t("Tema dan warna", "Theme and color")) { Theme() }
-        "text" -> Options(t("Huruf", "Text")) { Letters() }
-        "language" -> Options(t("Bahasa", "Language")) { Language() }
-        "list" -> Options(t("Daftar promo", "Offer list")) { Listing() }
-        "notice" -> Options(t("Notifikasi", "Notifications")) { Notices() }
-        "sources" -> Options(t("Sumber data", "Data sources")) { Sources() }
-        "update" -> Options(t("Pembaruan aplikasi", "App updates")) { Updates() }
+        "theme" -> Opened(t("Tema dan warna", "Theme and color")) { Theme() }
+        "text" -> Opened(t("Huruf dan ukuran", "Text and size")) { Letters() }
+        "language" -> Opened(t("Bahasa", "Language")) { Language() }
+        "list" -> Opened(t("Daftar promo", "Offer list")) { Listing() }
+        "notice" -> Opened(t("Notifikasi", "Notifications")) { Notices() }
+        "sources" -> Opened(t("Sumber data", "Data sources")) { Sources() }
+        "update" -> Opened(t("Pembaruan", "Updates")) { Updates() }
+        else -> Parts(scroll)
     }
 }
 
 @Composable
-private fun Group(title: String, vararg tiles: Tile) = Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(look.card).padding(horizontal = 8.dp).padding(top = 12.dp, bottom = 6.dp)) {
-    Txt(title, Modifier.padding(start = 8.dp, bottom = 4.dp), .86f, look.muted, bold = true)
-    Row(Modifier.fillMaxWidth()) { for (x in tiles) Square(x, Modifier.weight(1f)) }
-}
+private fun Opened(title: String, content: @Composable () -> Unit) = Scroll { TopBar(title); content() }
 
 @Composable
-private fun Square(tile: Tile, modifier: Modifier) {
-    val news = t("Ada versi baru", "New version available")
-    Column(modifier.clip(RoundedCornerShape(12.dp)).clickable(role = Role.Button, onClick = tile.open).semantics { if (tile.fresh) stateDescription = news }.padding(horizontal = 2.dp, vertical = 8.dp),
-        Arrangement.spacedBy(7.dp), Alignment.CenterHorizontally) {
-        Box {
-            Box(Modifier.size(58.dp).clip(RoundedCornerShape(16.dp)).background(look.accent.copy(alpha = .15f)), Alignment.Center) { Icon(tile.icon, look.accent, 26.dp) }
-            if (tile.fresh) Box(Modifier.align(Alignment.TopEnd).offset(4.dp, (-4).dp).size(14.dp).clip(CircleShape).background(look.card).padding(2.dp).clip(CircleShape).background(look.bad))
+private fun Parts(scroll: ScrollState) {
+    val context = LocalContext.current
+    fun part(key: String): () -> Unit = { App.topic = key }
+    Scroll(scroll) {
+        Txt(t("Pengaturan", "Settings"), Modifier.padding(top = 14.dp, bottom = 2.dp), 1.4f, bold = true)
+        Group(t("Tampilan", "Appearance")) {
+            Part(I.LOOK, t("Tema", "Theme"), modes().first { it.first == App.mode }.second, onClick = part("theme"))
+            Part(I.FONT, t("Huruf", "Text"), "${App.textSize}%", onClick = part("text"))
+            Part(I.GLOBE, t("Bahasa", "Language"), if (App.english) "English" else "Indonesia", last = true, onClick = part("language"))
         }
-        Txt(tile.name, size = .86f, lines = 2, align = TextAlign.Center)
+        Group(t("Promo", "Offers")) {
+            Part(I.LIST, t("Daftar promo", "Offer list"), "${App.pageSize}" + t(" per halaman", " per page"), onClick = part("list"))
+            val on = remember(MainActivity.resumes) { Catalog.enabled(context) || App.auto && Catalog.allowed(context) }
+            Part(I.BELL, t("Notifikasi", "Notifications"), if (on) t("Nyala", "On") else t("Mati", "Off"), onClick = part("notice"))
+            Part(I.CLOUD, t("Sumber data", "Data sources"), last = true, onClick = part("sources"))
+        }
+        Group(t("Aplikasi", "App")) {
+            Part(I.DOWN, t("Pembaruan", "Updates"), App.ready?.let { t("Ada versi ", "Version ") + it.version }.orEmpty(), App.ready != null, onClick = part("update"))
+            Part(I.SHARE, t("Bagikan", "Share")) { share(context) }
+            Part(I.INFO, t("Tentang", "About"), last = true) { App.open(Page.ABOUT) }
+        }
+        Group(t("Bantuan", "Help")) {
+            Part(I.BOOK, t("Panduan", "Guide")) { App.startTour() }
+            Part(I.CHAT, t("Lapor & saran", "Feedback")) { App.open(Page.REPORT) }
+            Part(I.SHIELD, t("Privasi", "Privacy"), last = true) { App.open(Page.PRIVACY) }
+        }
+        FlowRow(Modifier.fillMaxWidth().padding(top = 14.dp), Arrangement.Center, Arrangement.Center) {
+            Foot(t("Versi ", "Version ") + App.version) { App.news = true }
+            Foot(t("Lisensi", "License")) { App.open(Page.LICENSES) }
+        }
     }
 }
 
 @Composable
-private fun Options(title: String, content: @Composable () -> Unit) = Dialog({ App.topic = null }) {
-    val shape = RoundedCornerShape(16.dp)
-    Column(Modifier.fillMaxWidth().heightIn(max = (LocalConfiguration.current.screenHeightDp * .82f).dp).clip(shape).background(look.bg).border(1.dp, look.line, shape)) {
-        Row(Modifier.padding(start = 16.dp, end = 4.dp), verticalAlignment = Alignment.CenterVertically) {
-            Txt(title, Modifier.weight(1f), 1.05f, bold = true)
-            IconButton(I.CLOSE, t("Tutup", "Close")) { App.topic = null }
+private fun Foot(text: String, onClick: () -> Unit) = Box(Modifier.heightIn(min = 44.dp).clip(PILL).clickable(role = Role.Button, onClick = onClick).padding(horizontal = 14.dp), Alignment.Center) {
+    Txt(text, size = .86f, color = look.accent)
+}
+
+@Composable
+private fun Group(title: String, rows: @Composable () -> Unit) {
+    Txt(title, Modifier.padding(start = 4.dp, top = 14.dp, bottom = 6.dp), .86f, look.muted, bold = true)
+    Column(Modifier.fillMaxWidth().glass(CARD)) { rows() }
+}
+
+/** One row of the settings list. value says what is chosen now. fresh makes it stand out. */
+@Composable
+private fun Part(icon: String, name: String, value: String = "", fresh: Boolean = false, last: Boolean = false, onClick: () -> Unit) {
+    Row(Modifier.clickable(role = Role.Button, onClick = onClick).fillMaxWidth().heightIn(min = 50.dp).padding(horizontal = 14.dp, vertical = 8.dp),
+        Arrangement.spacedBy(12.dp), Alignment.CenterVertically) {
+        Icon(icon, look.accent)
+        // The value moves below the name when large text leaves no room beside it.
+        FlowRow(Modifier.weight(1f), Arrangement.SpaceBetween, Arrangement.Center, itemVerticalAlignment = Alignment.CenterVertically) {
+            Txt(name, Modifier.padding(end = 10.dp))
+            if (value.isNotEmpty()) Row(horizontalArrangement = Arrangement.spacedBy(7.dp), verticalAlignment = Alignment.CenterVertically) {
+                if (fresh) Box(Modifier.size(8.dp).clip(CircleShape).background(look.bad))
+                Txt(value, size = .86f, color = look.muted)
+            }
         }
-        Line()
-        Column(Modifier.verticalScroll(rememberScrollState()).padding(horizontal = 16.dp)) { content() }
+        Icon(I.NEXT, look.muted, 16.dp)
     }
+    if (!last) Box(Modifier.padding(start = 46.dp)) { Line() }
 }
 
 @Composable
 private fun Label(text: String) = Txt(text, Modifier.padding(top = 12.dp, bottom = 6.dp))
 
+private fun modes() = listOf("system" to t("Sistem", "System"), "light" to t("Terang", "Light"), "dim" to t("Redup", "Dim"), "oled" to "OLED")
+
 @Composable
 private fun Theme() {
     Label(t("Tema", "Theme"))
-    Choice(listOf("system" to t("Sistem", "System"), "light" to t("Terang", "Light"), "dim" to t("Redup", "Dim"), "oled" to "OLED"), App.mode, Modifier.fillMaxWidth(), true) { App.changeMode(it) }
+    Choice(modes(), App.mode, Modifier.fillMaxWidth(), true) { App.changeMode(it) }
     Label(t("Warna aksen", "Accent color"))
-    Row(Modifier.fillMaxWidth(), Arrangement.SpaceBetween) {
+    FlowRow(Modifier.fillMaxWidth(), Arrangement.SpaceBetween, Arrangement.spacedBy(6.dp)) {
         for ((name, colors) in ACCENTS) Box(Modifier.size(34.dp).clip(CircleShape).border(2.dp, if (name == App.accent) look.ink else Color.Transparent, CircleShape)
             .clickable { App.changeAccent(name) }.semantics { contentDescription = name; selected = name == App.accent }, Alignment.Center) {
             Box(Modifier.size(22.dp).clip(CircleShape).background(Color(if (look.light) colors.second else colors.first)))
+        }
+    }
+    Size(t("Transparansi kaca", "Glass transparency"), App.clear) { Slider(it, App.clear, CLEAR, { v -> App.changeClear(v) }) }
+    Sample()
+    if (App.clear != 50) Txt(t("Kembalikan ke 50%", "Reset to 50%"), Modifier.clickable(role = Role.Button) { App.changeClear(50) }.padding(vertical = 12.dp), color = look.accent)
+    Box(Modifier.size(14.dp))
+}
+
+/** A pane of glass over colored dots, which show how much comes through. */
+@Composable
+private fun Sample() {
+    val dots = rememberBackdrop()
+    Box(Modifier.padding(vertical = 8.dp).fillMaxWidth().clip(CARD), Alignment.Center) {
+        Row(Modifier.fillMaxWidth().behindGlass(dots).background(look.bg).padding(vertical = 14.dp), Arrangement.SpaceEvenly) {
+            for (colors in ACCENTS.values.take(6)) Box(Modifier.size(44.dp, 64.dp).clip(CircleShape).background(Color(if (look.light) colors.second else colors.first)))
+        }
+        Box(Modifier.padding(horizontal = 22.dp).fillMaxWidth().floating(dots, 24.dp, 10.dp, .70f, .25f).padding(14.dp), Alignment.Center) { Txt(t("Contoh kaca", "Glass sample")) }
+    }
+}
+
+@Composable
+private fun Letters() {
+    val assets = LocalContext.current.assets
+    // Applied when the finger lifts: the slider itself changes size too.
+    var display by remember(App.display) { mutableStateOf(App.display) }
+    Size(t("Ukuran huruf", "Text size"), App.textSize) { Slider(it, App.textSize, TEXT_SIZES, { v -> App.changeText(v) }) }
+    Size(t("Ukuran tampilan", "Display size"), display) { Slider(it, display, DISPLAY_SIZES, { v -> display = v }, { v -> App.changeDisplay(v) }) }
+    Box(Modifier.padding(vertical = 8.dp).fillMaxWidth().glass(CARD)) {
+        Sized(display) {
+            Row(Modifier.padding(14.dp), Arrangement.spacedBy(11.dp), Alignment.CenterVertically) {
+                Art("", I.GAME, 160, Modifier.size(54.dp))
+                Column(Modifier.weight(1f)) {
+                    Txt(t("Contoh promo", "Sample offer"), bold = true)
+                    Txt(t("Langsung ke Steam", "Opens Steam"), size = .8f, color = look.muted)
+                    Txt("Rp0", size = .84f, color = look.accent, bold = true)
+                }
+            }
+        }
+    }
+    if (App.textSize != 100 || App.display != 100) Txt(t("Kembalikan ke 100%", "Reset to 100%"),
+        Modifier.clickable(role = Role.Button) { App.changeText(100); App.changeDisplay(100) }.padding(vertical = 12.dp), color = look.accent)
+    Label(t("Jenis huruf", "Font"))
+    FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+        for ((key, font) in FONTS) {
+            val active = key == App.font
+            Txt(font.first, Modifier.glass(color = if (active) look.accent else look.glass)
+                .clickable { App.changeFont(key) }.semantics { selected = active }.padding(horizontal = 13.dp, vertical = 9.dp), color = if (active) look.on else look.ink, font = family(assets, key))
         }
     }
     Box(Modifier.size(14.dp))
 }
 
 @Composable
-private fun Letters() {
-    val assets = LocalContext.current.assets
-    Label(t("Jenis huruf", "Font"))
-    FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-        for ((key, font) in FONTS) {
-            val active = key == App.font
-            Txt(font.first, Modifier.clip(RoundedCornerShape(7.dp)).background(if (active) look.accent else Color.Transparent).border(1.dp, if (active) look.accent else look.line, RoundedCornerShape(7.dp))
-                .clickable { App.changeFont(key) }.semantics { selected = active }.padding(horizontal = 11.dp, vertical = 9.dp), color = if (active) look.on else look.ink, font = family(assets, key))
-        }
-    }
-    Label(t("Ukuran huruf", "Text size"))
-    Choice(listOf("small" to t("Kecil", "Small"), "normal" to "Normal", "large" to t("Besar", "Large"), "largest" to t("Ekstra", "Extra")), App.textSize, Modifier.fillMaxWidth(), true) { App.changeText(it) }
-    Box(Modifier.size(14.dp))
+private fun Size(name: String, percent: Int, slider: @Composable (String) -> Unit) {
+    Row(Modifier.fillMaxWidth().padding(top = 12.dp), Arrangement.SpaceBetween) { Txt(name, Modifier.weight(1f)); Txt("$percent%", color = look.muted) }
+    slider(name)
 }
 
 @Composable
@@ -184,25 +236,37 @@ private fun Listing() {
 @Composable
 private fun Notices() {
     val context = LocalContext.current
-    var on by remember(MainActivity.resumes) { mutableStateOf(Catalog.enabled(context)) }
-    var blocked by remember { mutableStateOf(false) }
+    val allowed = remember(MainActivity.resumes) { Catalog.allowed(context) }
+    var offers by remember(MainActivity.resumes) { mutableStateOf(Catalog.enabled(context)) }
+    var blocked by remember { mutableStateOf<String?>(null) }
     var result by remember { mutableStateOf<Boolean?>(null) }
-    var testing by remember { mutableStateOf(false) }
+    var wanted by remember { mutableStateOf("") }
     fun apply() {
-        if (testing) result = Catalog.test(context) else { Catalog.toggle(context, true); on = Catalog.enabled(context); blocked = !on }
+        val ok = Catalog.allowed(context)
+        when (wanted) {
+            "test" -> result = Catalog.test(context)
+            "offers" -> { Catalog.toggle(context, true); offers = Catalog.enabled(context) }
+            "version" -> App.changeAuto(true)
+        }
+        blocked = if (ok) null else wanted
+        MainActivity.resumes++
     }
     val ask = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { apply() }
-    fun request(test: Boolean) {
-        testing = test
+    fun request(what: String) {
+        wanted = what
         if (Build.VERSION.SDK_INT < 33 || Catalog.allowed(context)) apply() else ask.launch("android.permission.POST_NOTIFICATIONS")
     }
-    Entry(t("Promo baru", "New offers"), if (blocked) t("Izinkan dulu notifikasi Gratisin di pengaturan Android", "Allow Gratisin notifications in Android settings first") else t("Dicek sekitar 6 jam sekali", "Checked about every 6 hours"),
-        { if (on) { Catalog.toggle(context, false); on = false } else request(false) }, end = { Toggle(on) })
+    fun note(what: String, text: String) = if (blocked == what && !allowed) t("Izinkan dulu notifikasi Gratisin di pengaturan Android", "Allow Gratisin notifications in Android settings first") else text
+    Entry(t("Promo baru", "New offers"), note("offers", t("Dicek sekitar 6 jam sekali", "Checked about every 6 hours")),
+        { if (offers) { Catalog.toggle(context, false); offers = false } else request("offers") }, end = { Toggle(offers) })
+    val version = App.auto && allowed
+    Entry(t("Versi baru Gratisin", "New Gratisin version"), note("version", t("Dicek sekitar 6 jam sekali, walaupun aplikasinya ditutup", "Checked about every 6 hours, even while the app is closed")),
+        { if (version) App.changeAuto(false) else request("version") }, end = { Toggle(version) })
     Entry(t("Coba notifikasi", "Try a notification"), when (result) {
         null -> t("Pastikan notifikasinya muncul di ponselmu", "Make sure notifications show up on your phone")
         true -> t("Sudah dikirim. Coba lihat panel notifikasi", "Sent. Check the notification panel")
         else -> t("Masih diblokir. Izinkan dulu di pengaturan Android", "Still blocked. Allow it in Android settings first")
-    }, { request(true) })
+    }, { request("test") })
     val free = remember(MainActivity.resumes) { (context.getSystemService(Context.POWER_SERVICE) as PowerManager).isIgnoringBatteryOptimizations(context.packageName) }
     Entry(t("Penghemat baterai", "Battery optimization"), if (free) t("Sudah dimatikan untuk Gratisin", "Already off for Gratisin")
         else t("Cari Gratisin di daftar, lalu matikan supaya notifikasi tidak telat", "Find Gratisin in the list and turn it off so notifications arrive on time"),
@@ -214,7 +278,6 @@ private fun Updates() {
     val context = LocalContext.current
     val ready = App.ready
     val installed = t("Versi ", "Version ") + App.version + " (build " + App.build + ") · "
-    Entry(t("Cek otomatis", "Check automatically"), t("Kamu dikabari begitu ada versi baru", "You are told when a new version is out"), { App.changeAuto(!App.auto) }, end = { Toggle(App.auto) })
     Entry(t("Cek pembaruan", "Check for updates"), installed + when {
         App.checking -> t("Mengecek…", "Checking…")
         App.offline -> t("Belum bisa mengecek. Coba lagi nanti", "Could not check. Try again later")
@@ -242,7 +305,6 @@ private fun Updates() {
         Entry(t("Unduh dari GitHub", "Download from GitHub"), t("Dibuka di browser ponsel. Setelah selesai, buka berkasnya untuk memasang", "Opens in your phone’s browser. When it is done, open the file to install"),
             { Links.browser(context, Uri.parse(ready.url)) }, end = { Icon(I.OUT, look.accent) })
     }
-    Entry(t("Yang baru", "What’s new"), t("Perubahan di tiap versi", "Changes in each version"), { App.open(Page.NEWS) })
 }
 
 @Composable
@@ -261,12 +323,9 @@ private fun Sources() {
             old -> look.bad to t("Lama tidak berubah", "No recent changes")
             else -> look.good to t("Tersambung", "Connected")
         }
-        Entry(name, if (h.has("synced")) t("Sinkron ", "Synced ") + App.clock(h.getLong("synced")) + (if (note.isEmpty()) "" else " · $note") else t("Belum pernah sinkron", "Never synced"),
+        Entry(name, "$state · " + if (h.has("synced")) t("sinkron ", "synced ") + App.clock(h.getLong("synced")) + (if (note.isEmpty()) "" else " · $note") else t("belum pernah sinkron", "never synced"),
             { Links.open(context, url) }, { Icon(icon, look.accent) }) {
-            Row(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
-                Box(Modifier.size(7.dp).clip(CircleShape).background(color))
-                Txt(state, size = .8f, color = look.muted)
-            }
+            Box(Modifier.size(9.dp).clip(CircleShape).background(color))
         }
     }
     source(I.CLOUD, t("Server data Gratisin", "Gratisin data server"), Config.REPO + "/tree/data", "Server", "")
@@ -298,12 +357,27 @@ private fun JSONArray.pairs(): List<Pair<Any, JSONArray>> = List(length()) { get
 @Composable
 private fun Heading(text: String) = Txt(text, Modifier.padding(top = 18.dp, bottom = 4.dp), 1.02f, bold = true)
 
+/** Opens from the version number in the settings, and by itself after an update. */
 @Composable
-internal fun NewsScreen() = Scroll {
-    TopBar(t("Yang baru", "What’s new"))
-    for ((version, lines) in texts("RELEASES").pairs()) {
-        Heading(t("Versi ", "Version ") + version)
-        for (i in 0 until lines.length()) Row(Modifier.padding(vertical = 3.dp), Arrangement.spacedBy(8.dp)) { Txt("•", color = look.muted); Txt(pick(lines.get(i))) }
+internal fun News(behind: Backdrop) {
+    BackHandler { App.news = false }
+    val close = t("Tutup", "Close")
+    Box(Modifier.fillMaxSize().background(Color.Black.copy(alpha = .28f)).pointerInput(Unit) { detectTapGestures { App.news = false } }.safeDrawingPadding().padding(20.dp), Alignment.Center) {
+        Column(Modifier.widthIn(max = 520.dp).fillMaxWidth().fillMaxHeight(.84f).pointerInput(Unit) { detectTapGestures { } }.floating(behind, 28.dp, 24.dp, .84f, .50f)) {
+            Row(Modifier.padding(start = 16.dp, end = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+                Txt(t("Yang baru", "What’s new"), Modifier.weight(1f), 1.05f, bold = true)
+                IconButton(I.CLOSE, close) { App.news = false }
+            }
+            Line()
+            val versions = texts("RELEASES").pairs()
+            LazyColumn(Modifier.padding(horizontal = 16.dp)) {
+                items(versions) { (version, lines) ->
+                    Heading(t("Versi ", "Version ") + version)
+                    for (i in 0 until lines.length()) Row(Modifier.padding(vertical = 3.dp), Arrangement.spacedBy(8.dp)) { Txt("•", color = look.muted); Txt(pick(lines.get(i))) }
+                }
+                item { Box(Modifier.size(16.dp)) }
+            }
+        }
     }
 }
 
@@ -322,7 +396,22 @@ internal fun AboutScreen() = Scroll {
         "Gratisin collects free game and app offers for Android. It is open source and made by Enggar Hakim."))
     Heading(t("Proyek", "Project"))
     Entry("GitHub", t("Versi ", "Version ") + App.version, { Links.open(context, Config.REPO) }, end = { Icon(I.OUT, look.muted) })
-    for ((title, rows) in texts("ABOUT").pairs()) {
+    Credits("ABOUT")
+}
+
+/** The licence of Gratisin itself, then those of the fonts, icons, and libraries in it. */
+@Composable
+internal fun LicensesScreen() = Scroll {
+    TopBar(t("Lisensi", "License"))
+    Txt(t("Kode Gratisin memakai lisensi MIT. Kamu boleh memakai, mengubah, dan membagikannya asalkan pemberitahuan hak ciptanya tetap disertakan.",
+        "Gratisin’s code uses the MIT license. You may use, change, and share it as long as the copyright notice stays included."))
+    Credits("LICENSES")
+}
+
+@Composable
+private fun Credits(name: String) {
+    val context = LocalContext.current
+    for ((title, rows) in texts(name).pairs()) {
         Heading(pick(title))
         for (i in 0 until rows.length()) {
             val row = rows.getJSONArray(i)
@@ -388,6 +477,6 @@ internal fun ReportScreen() = Scroll {
 @Composable
 private fun Field(label: String, value: String, single: Boolean = true, onChange: (String) -> Unit) {
     Txt(label, Modifier.padding(top = 12.dp, bottom = 4.dp), .86f, look.muted)
-    BasicTextField(value, onChange, Modifier.fillMaxWidth().heightIn(min = if (single) 44.dp else 130.dp).border(1.dp, look.line, RoundedCornerShape(8.dp)).padding(11.dp).semantics { contentDescription = label },
+    BasicTextField(value, onChange, Modifier.fillMaxWidth().heightIn(min = if (single) 44.dp else 130.dp).glass(CARD).padding(horizontal = 14.dp, vertical = 11.dp).semantics { contentDescription = label },
         textStyle = style(), singleLine = single, cursorBrush = SolidColor(look.accent))
 }

@@ -22,7 +22,6 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.foundation.verticalScroll
@@ -121,7 +120,7 @@ internal fun FeedScreen(list: LazyListState) {
                 }
             }
         }
-        item { Box(Modifier.height(20.dp)) }
+        item { Box(Modifier.height(20.dp + barSpace())) }
     }
 }
 
@@ -137,13 +136,13 @@ private fun Header() {
     }
     val ready = App.ready
     if (ready != null && App.auto) Txt(t("Versi ${ready.version} sudah tersedia. Ketuk untuk memperbarui.", "Version ${ready.version} is available. Tap to update."),
-        Modifier.padding(bottom = 10.dp).fillMaxWidth().clip(RoundedCornerShape(8.dp)).border(1.dp, look.accent, RoundedCornerShape(8.dp))
-            .clickable(role = Role.Button) { App.showUpdate() }.padding(10.dp), .9f, look.accent)
+        Modifier.padding(bottom = 10.dp).fillMaxWidth().glass(CARD, look.accent.copy(alpha = .14f))
+            .clickable(role = Role.Button) { App.showUpdate() }.padding(horizontal = 14.dp, vertical = 11.dp), .9f, look.accent)
 }
 
 @Composable
 private fun Search() = BasicTextField(App.query, { App.query = it; App.current = 0 }, Modifier.fillMaxWidth(), textStyle = style(), singleLine = true, cursorBrush = SolidColor(look.accent)) { field ->
-    Row(Modifier.fillMaxWidth().height(44.dp).border(1.dp, look.line, RoundedCornerShape(8.dp)).padding(horizontal = 10.dp), Arrangement.spacedBy(8.dp), Alignment.CenterVertically) {
+    Row(Modifier.fillMaxWidth().height(46.dp).glass().padding(horizontal = 14.dp), Arrangement.spacedBy(8.dp), Alignment.CenterVertically) {
         Icon(I.SEARCH, look.muted)
         Box(Modifier.weight(1f)) {
             if (App.query.isEmpty()) Txt(t("Cari game atau aplikasi", "Search games or apps"), color = look.muted, lines = 1)
@@ -183,7 +182,7 @@ private fun Stores(live: List<List<Offer>>) {
             }
         }
         drag?.let { c ->
-            Box(Modifier.offset { IntOffset(finger.x.roundToInt() - 40.dp.roundToPx(), finger.y.roundToInt() - 44.dp.roundToPx()) }.clip(RoundedCornerShape(6.dp)).background(look.card)) {
+            Box(Modifier.offset { IntOffset(finger.x.roundToInt() - 40.dp.roundToPx(), finger.y.roundToInt() - 44.dp.roundToPx()) }.clip(PILL).background(look.card)) {
                 Chip(c, App.CATEGORIES.getValue(c), count[c] ?: 0)
             }
         }
@@ -193,9 +192,8 @@ private fun Stores(live: List<List<Offer>>) {
 private fun Chip(category: String, name: String, count: Int, modifier: Modifier = Modifier) {
     val active = category == App.store
     val ink = if (active) look.on else if (count > 0) look.ink else look.muted
-    val shape = RoundedCornerShape(6.dp)
-    Row(modifier.clip(shape).background(if (active) look.accent else Color.Transparent).border(1.dp, if (active) look.accent else look.line, shape)
-        .clickable { App.store = category; App.current = 0 }.semantics { selected = active }.padding(horizontal = 9.dp, vertical = 8.dp),
+    Row(modifier.glass(color = if (active) look.accent else look.glass)
+        .clickable { App.store = category; App.current = 0 }.semantics { selected = active }.padding(horizontal = 11.dp, vertical = 8.dp),
         Arrangement.spacedBy(5.dp), Alignment.CenterVertically) {
         Mark(category, ink)
         Txt("$name ($count)", size = .84f, color = ink, lines = 1)
@@ -213,10 +211,10 @@ private fun Sort() {
             Icon("M6 9l6 6 6-6", look.muted, 15.dp)
         }
         if (open) Popup(onDismissRequest = { open = false }, properties = PopupProperties(focusable = true)) {
-            Column(Modifier.clip(RoundedCornerShape(8.dp)).background(look.card).border(1.dp, look.line, RoundedCornerShape(8.dp)).width(230.dp)) {
+            Sized { Column(Modifier.glass(CARD, look.card.copy(alpha = .97f)).width(230.dp)) {
                 for ((v, name) in options) Txt(name, Modifier.clickable { App.sort = v; App.current = 0; open = false }.fillMaxWidth().padding(13.dp),
                     color = if (v == App.sort) look.accent else look.ink, bold = v == App.sort)
-            }
+            } }
         }
     }
 }
@@ -259,7 +257,7 @@ internal fun TopBar(title: String) = Row(Modifier.offset(x = (-12).dp).padding(t
 }
 
 @Composable
-internal fun DetailScreen(card: Card) = Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 16.dp).padding(bottom = 20.dp)) {
+internal fun DetailScreen(card: Card) = Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 16.dp).padding(bottom = 20.dp + barSpace())) {
     val o = card.first
     TopBar("")
     if (o.mobile) Art(o.image, picture(o), 220, Modifier.size(72.dp)) else Art(o.image, picture(o), 800, Modifier.fillMaxWidth().aspectRatio(2.15f))
