@@ -34,6 +34,14 @@ internal object Remote {
         }
     } finally { c.disconnect() }
 
+    /** Text and its ETag, or null when the server says that it still has the version called tag. */
+    fun changed(url: String, tag: String?): Pair<String, String?>? {
+        val c = connect(url)
+        if (tag != null) c.setRequestProperty("If-None-Match", tag)
+        if (c.responseCode == 304) { c.disconnect(); return null }
+        return String(read(c), Charsets.UTF_8) to c.getHeaderField("ETag")
+    }
+
     fun bytes(url: String): ByteArray = read(connect(url))
     fun get(url: String): String = String(bytes(url), Charsets.UTF_8)
 

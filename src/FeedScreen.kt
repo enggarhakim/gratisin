@@ -20,7 +20,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListState
-import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
@@ -82,8 +82,9 @@ private fun Mark(category: String, color: Color) {
 
 @Composable
 internal fun FeedScreen(list: LazyListState) {
-    val live = App.live()
-    val cards = App.cards(live)
+    // busy is a key because offers also end while the list itself stays the same.
+    val live = remember(App.groups, App.busy) { App.live() }
+    val cards = remember(live, App.query, App.store, App.sort, App.order) { App.cards(live) }
     val pages = maxOf(1, (cards.size + App.pageSize - 1) / App.pageSize)
     val at = App.current.coerceIn(0, pages - 1)
     val scope = rememberCoroutineScope()
@@ -107,7 +108,7 @@ internal fun FeedScreen(list: LazyListState) {
             else -> ""
         }
         if (status.isNotEmpty()) item { Txt(status, Modifier.padding(vertical = 14.dp), .9f, look.muted); Line() }
-        itemsIndexed(cards.drop(at * App.pageSize).take(App.pageSize)) { _, card -> Item(card) }
+        items(cards.drop(at * App.pageSize).take(App.pageSize), { it.first.id }) { Item(it) }
         if (pages > 1) item { Row(Modifier.fillMaxWidth(), Arrangement.Center) { Pager(at, pages, turn) } }
         val next = if (App.store == "Epic Games Store" && App.query.isBlank()) App.soon.filter { it.end > System.currentTimeMillis() } else emptyList()
         if (next.isNotEmpty()) item {
@@ -238,7 +239,7 @@ private fun picture(o: Offer) = if (o.mobile) I.PHONE else I.GAME
 private fun Item(card: Card) {
     val o = card.first
     Row(Modifier.clickable { App.detail(card) }.fillMaxWidth().padding(vertical = 9.dp), Arrangement.spacedBy(11.dp), Alignment.CenterVertically) {
-        Art(o.image, picture(o), 160, Modifier.size(54.dp))
+        Art(o.thumbnail, picture(o), 160, Modifier.size(54.dp))
         Column(Modifier.weight(1f)) {
             Txt(o.name, bold = true, lines = 1)
             Txt((if (o.type == "DLC" || o.type == "Early Access") o.type + " · " else "") + App.route(o), size = .8f, color = look.muted, lines = 1)

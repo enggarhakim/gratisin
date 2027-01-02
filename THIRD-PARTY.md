@@ -4,7 +4,7 @@ Lisensi MIT di [LICENSE](LICENSE) berlaku untuk kode Gratisin. Bagian berikut mi
 
 | Karya | Dipakai untuk | Lisensi |
 |---|---|---|
-| Ubuntu | Font | [Ubuntu Font Licence 1.0](UFL.txt) |
+| Ubuntu, dikecilkan menjadi Ubuntu derivative Gratisin | Font | [Ubuntu Font Licence 1.0](UFL.txt) |
 | Inter | Font | [SIL Open Font License 1.1](assets/Inter-OFL.txt) |
 | Atkinson Hyperlegible Next | Font | [SIL Open Font License 1.1](assets/Atkinson-OFL.txt) |
 | Plus Jakarta Sans | Font | [SIL Open Font License 1.1](assets/Jakarta-OFL.txt) |

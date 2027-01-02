@@ -24,7 +24,7 @@ internal val ACCENTS = linkedMapOf(
     "mint" to (0xff91d8b6 to 0xff116b4e), "lime" to (0xffb9dd62 to 0xff4c6600), "cyan" to (0xff68d0e2 to 0xff006475), "blue" to (0xff93bdfc to 0xff1d58ad),
     "violet" to (0xffc4acfb to 0xff6440b0), "pink" to (0xfff29ac3 to 0xffa3306a), "orange" to (0xfffbab74 to 0xff944400), "amber" to (0xffefc452 to 0xff735400))
 /** name: label, file in assets */
-internal val FONTS = linkedMapOf("ubuntu" to ("Ubuntu" to "Ubuntu"), "inter" to ("Inter" to "Inter"), "atkinson" to ("Atkinson Hyperlegible" to "Atkinson"),
+internal val FONTS = linkedMapOf("ubuntu" to ("Ubuntu derivative Gratisin" to "Ubuntu"), "inter" to ("Inter" to "Inter"), "atkinson" to ("Atkinson Hyperlegible" to "Atkinson"),
     "jakarta" to ("Plus Jakarta Sans" to "Jakarta"), "cousine" to ("Cousine" to "Cousine"))
 
 /** name: scale of all text in the app */

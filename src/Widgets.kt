@@ -34,6 +34,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.asImageBitmap
@@ -97,9 +98,10 @@ internal object I {
     const val SETTINGS = "M4 7h9M19 7h1M4 17h1M11 17h9M18.6 7a2.6 2.6 0 1 1-5.2 0a2.6 2.6 0 0 1 5.2 0M10.6 17a2.6 2.6 0 1 1-5.2 0a2.6 2.6 0 0 1 5.2 0"
 }
 
+private val shapes = HashMap<String, Path>()
 @Composable
 internal fun Icon(path: String, color: Color = look.ink, size: Dp = 20.dp, box: Float = 24f, solid: Boolean = false) {
-    val shape = remember(path) { PathParser().parsePathString(Core.arcs(path)).toPath() }
+    val shape = shapes.getOrPut(path) { PathParser().parsePathString(Core.arcs(path)).toPath() }
     Canvas(Modifier.size(size)) {
         scale(this.size.width / box, Offset.Zero) {
             drawPath(shape, color, style = if (solid) Fill else Stroke(1.8f, cap = StrokeCap.Round, join = StrokeJoin.Round))
@@ -173,8 +175,9 @@ private object Pictures {
         override fun sizeOf(key: String, value: ImageBitmap) = value.width * value.height * 4
     }
     private val lines = Semaphore(6)
+    private val APPLE = Regex("^https://[\\w-]+\\.mzstatic\\.com/.*")
     private fun allowed(url: String) = listOf("https://www.gamerpower.com/offers/", "https://cdn1.epicgames.com/", "https://lh3.googleusercontent.com/").any { url.startsWith(it) } ||
-        Regex("^https://[\\w-]+\\.mzstatic\\.com/.*").matches(url)
+        APPLE.matches(url)
 
     fun known(url: String, width: Int): ImageBitmap? = memory.get("$width $url")
     suspend fun load(c: Context, url: String, width: Int): ImageBitmap? {
