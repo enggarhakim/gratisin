@@ -1,13 +1,14 @@
 // Longer texts. Each pair is [Indonesia, English].
 const RELEASES=[
  ['4.4',[
+  ['Tampilan baru bergaya liquid glass: menu bawah mengambang dan memburamkan isi di belakangnya, begitu juga kartu, tombol, dan pop-up. Di Android 11 ke bawah tampilannya tanpa efek buram.','New liquid glass look: the bottom menu floats and blurs what is behind it, with matching cards, buttons, and popups. Android 11 and earlier get it without the blur.'],
   ['Pengaturan sekarang tersusun ke bawah dalam satu daftar: Tampilan, Promo, Aplikasi, dan Bantuan. Pilihan yang aktif langsung terlihat di sebelah kanan.','Settings is now one list from top to bottom: Appearance, Offers, App, and Help. What you chose shows on the right.'],
   ['Tiap menu dibuka di halamannya sendiri, tidak lagi menumpuk di atas Pengaturan.','Each item opens on its own page instead of on top of Settings.'],
   ['Ukuran huruf dan ukuran tampilan diatur dengan slider, lengkap dengan contohnya.','Text size and display size have sliders, with a sample below them.'],
   ['Versi dan lisensi ada di bagian paling bawah Pengaturan. Ketuk versinya untuk melihat yang baru.','The version and license are at the very bottom of Settings. Tap the version to see what’s new.'],
   ['Notifikasi versi baru bisa dinyalakan di menu Notifikasi, terpisah dari notifikasi promo. Ketuk notifikasinya untuk langsung membuka Pembaruan.','New version notifications can be turned on under Notifications, separately from offers. Tapping one goes straight to Updates.'],
   ['Di Android 13 ke atas, Gratisin meminta izin notifikasi sekali supaya kabar versi baru bisa muncul.','On Android 13 and later, Gratisin asks once to send notifications so you hear about new versions.'],
-  ['Font Ubuntu derivative Gratisin dihapus. Kalau kamu memakainya, hurufnya berganti ke Inter.','The Ubuntu derivative Gratisin font is gone. If you used it, the text switches to Inter.']]],
+  ['Font Ubuntu derivative Gratisin dan Atkinson Hyperlegible dihapus. Kalau kamu memakai salah satunya, hurufnya berganti ke Inter.','The Ubuntu derivative Gratisin and Atkinson Hyperlegible fonts are gone. If you used one of them, the text switches to Inter.']]],
  ['4.3',[
   ['Aplikasi lebih ringan saat dibuka. Daftar promo tidak lagi ikut dibaca sebelum layar pertama muncul.','The app has less to do when it opens. The offer list is no longer read before the first screen appears.'],
   ['Daftar promo hanya diunduh kalau isinya berubah, dan gambar di daftar memakai versi yang lebih kecil.','The offer list is only downloaded when it changed, and the list uses smaller pictures.'],
@@ -124,7 +125,6 @@ const LICENSES=[
  [['Gratisin','Gratisin'],[['MIT License','/LICENSE','Copyright (c) 2026 Enggar Hakim']]],
  [['Font','Fonts'],[
   ['Inter','/Inter-OFL.txt','SIL Open Font License 1.1'],
-  ['Atkinson Hyperlegible Next','/Atkinson-OFL.txt','SIL Open Font License 1.1'],
   ['Plus Jakarta Sans','/Jakarta-OFL.txt','SIL Open Font License 1.1'],
   ['Cousine','/Cousine-OFL.txt','SIL Open Font License 1.1']]],
  [['Ikon toko','Store icons'],[

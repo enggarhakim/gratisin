@@ -87,6 +87,8 @@ try:
     time.sleep(5)
     adb('shell', 'am', 'force-stop', APP)
     print(adb('install', '-r', sys.argv[1]))
+    # Tanpa ini pertanyaan izin notifikasi menutupi layar setelah Yang baru ditutup.
+    adb('shell', 'pm', 'grant', APP, 'android.permission.POST_NOTIFICATIONS')
     start()
     wait('^Yang baru$')
     tap('^Tutup$')

@@ -46,6 +46,7 @@ import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.IntOffset
@@ -114,13 +115,15 @@ class MainActivity : ComponentActivity() {
 private fun Root() {
     val list = rememberLazyListState()
     val settings = rememberScrollState()
+    val page = rememberBackdrop()
+    val whole = rememberBackdrop()
     val ask = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { MainActivity.resumes++ }
     LaunchedEffect(App.tour, App.news) { if (App.asksForNotices()) ask.launch("android.permission.POST_NOTIFICATIONS") }
     // The list also stays current while the app is left open.
     LaunchedEffect(Unit) { while (true) { delay(60_000); App.refreshOld() } }
-    Box(Modifier.fillMaxSize().background(look.bg).safeDrawingPadding(), Alignment.TopCenter) {
-        Column(Modifier.widthIn(max = 690.dp).fillMaxSize()) {
-            Box(Modifier.weight(1f)) {
+    Box(Modifier.fillMaxSize().then(if (App.news) Modifier.behindGlass(whole).clearAndSetSemantics { } else Modifier), Alignment.TopCenter) {
+        Box(Modifier.fillMaxSize().behindGlass(page).glow().safeDrawingPadding(), Alignment.TopCenter) {
+            Box(Modifier.widthIn(max = 690.dp).fillMaxSize()) {
                 when (App.page) {
                     Page.FEED -> FeedScreen(list)
                     Page.DETAILS -> App.shown?.let { DetailScreen(it) }
@@ -131,8 +134,9 @@ private fun Root() {
                     Page.REPORT -> ReportScreen()
                 }
             }
-            Line()
-            Row(Modifier.fillMaxWidth()) {
+        }
+        Box(Modifier.align(Alignment.BottomCenter).safeDrawingPadding().onSizeChanged { barHeight = it.height }.padding(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 10.dp)) {
+            Row(Modifier.widthIn(max = 420.dp).fillMaxWidth().floating(page, 32.dp, 10.dp, .70f).padding(5.dp)) {
                 val feed = App.page == Page.FEED || App.page == Page.DETAILS
                 Tab(I.GIFT, t("Gratis", "Free"), feed, Modifier.weight(1f)) { App.page = Page.FEED }
                 Tab(I.SETTINGS, t("Pengaturan", "Settings"), !feed, Modifier.weight(1f).spot("prefs")) { App.topic = null; App.page = Page.SETTINGS }
@@ -140,15 +144,15 @@ private fun Root() {
         }
     }
     BackHandler(App.page != Page.FEED) { App.back() }
-    if (App.news) News()
+    if (App.news) News(whole)
     if (App.tour >= 0) Tour()
 }
 
 @Composable
 private fun Tab(icon: String, name: String, active: Boolean, modifier: Modifier, onClick: () -> Unit) =
-    Column(modifier.clickable(role = Role.Tab, onClick = onClick).semantics { selected = active }.padding(vertical = 7.dp), Arrangement.spacedBy(2.dp), Alignment.CenterHorizontally) {
-        Icon(icon, if (active) look.accent else look.muted)
-        Txt(name, size = .8f, color = if (active) look.accent else look.muted)
+    Column(modifier.clip(RoundedCornerShape(27.dp)).background(if (active) look.accent.copy(alpha = .16f) else Color.Transparent).clickable(role = Role.Tab, onClick = onClick).semantics { selected = active }.padding(vertical = 7.dp), Arrangement.spacedBy(2.dp), Alignment.CenterHorizontally) {
+        Icon(icon, if (active) look.accent else look.ink)
+        Txt(name, size = .8f, color = if (active) look.accent else look.ink)
     }
 
 /** The quick guide: one part of the screen at a time stays bright. */

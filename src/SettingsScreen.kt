@@ -6,28 +6,32 @@ import android.net.Uri
 import android.os.Build
 import android.os.PowerManager
 import android.provider.Settings
+import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
@@ -41,14 +45,13 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
-import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.window.Dialog
 import id.nggr.gratisin.App.pick
 import id.nggr.gratisin.App.t
 import kotlinx.coroutines.Dispatchers
@@ -59,7 +62,7 @@ import org.json.JSONObject
 
 @Composable
 internal fun Scroll(state: ScrollState = rememberScrollState(), content: @Composable ColumnScope.() -> Unit) =
-    Column(Modifier.fillMaxSize().verticalScroll(state).padding(horizontal = 16.dp).padding(bottom = 20.dp), content = content)
+    Column(Modifier.fillMaxSize().verticalScroll(state).padding(horizontal = 16.dp).padding(bottom = 20.dp + barSpace()), content = content)
 
 /** All settings in one column. A row opens its own page, so nothing lies on top of anything else. */
 @Composable
@@ -114,14 +117,14 @@ private fun Parts(scroll: ScrollState) {
 }
 
 @Composable
-private fun Foot(text: String, onClick: () -> Unit) = Box(Modifier.heightIn(min = 44.dp).clip(RoundedCornerShape(8.dp)).clickable(role = Role.Button, onClick = onClick).padding(horizontal = 14.dp), Alignment.Center) {
+private fun Foot(text: String, onClick: () -> Unit) = Box(Modifier.heightIn(min = 44.dp).clip(PILL).clickable(role = Role.Button, onClick = onClick).padding(horizontal = 14.dp), Alignment.Center) {
     Txt(text, size = .86f, color = look.accent)
 }
 
 @Composable
 private fun Group(title: String, rows: @Composable () -> Unit) {
     Txt(title, Modifier.padding(start = 4.dp, top = 14.dp, bottom = 6.dp), .86f, look.muted, bold = true)
-    Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp)).background(look.card)) { rows() }
+    Column(Modifier.fillMaxWidth().glass(CARD)) { rows() }
 }
 
 /** One row of the settings list. value says what is chosen now. fresh makes it stand out. */
@@ -169,7 +172,7 @@ private fun Letters() {
     var display by remember(App.display) { mutableStateOf(App.display) }
     Size(t("Ukuran huruf", "Text size"), App.textSize) { Slider(it, App.textSize, TEXT_SIZES, { v -> App.changeText(v) }) }
     Size(t("Ukuran tampilan", "Display size"), display) { Slider(it, display, DISPLAY_SIZES, { v -> display = v }, { v -> App.changeDisplay(v) }) }
-    Box(Modifier.padding(vertical = 8.dp).fillMaxWidth().clip(RoundedCornerShape(14.dp)).background(look.card)) {
+    Box(Modifier.padding(vertical = 8.dp).fillMaxWidth().glass(CARD)) {
         Sized(display) {
             Row(Modifier.padding(14.dp), Arrangement.spacedBy(11.dp), Alignment.CenterVertically) {
                 Art("", I.GAME, 160, Modifier.size(54.dp))
@@ -187,8 +190,8 @@ private fun Letters() {
     FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
         for ((key, font) in FONTS) {
             val active = key == App.font
-            Txt(font.first, Modifier.clip(RoundedCornerShape(7.dp)).background(if (active) look.accent else Color.Transparent).border(1.dp, if (active) look.accent else look.line, RoundedCornerShape(7.dp))
-                .clickable { App.changeFont(key) }.semantics { selected = active }.padding(horizontal = 11.dp, vertical = 9.dp), color = if (active) look.on else look.ink, font = family(assets, key))
+            Txt(font.first, Modifier.glass(color = if (active) look.accent else look.glass)
+                .clickable { App.changeFont(key) }.semantics { selected = active }.padding(horizontal = 13.dp, vertical = 9.dp), color = if (active) look.on else look.ink, font = family(assets, key))
         }
     }
     Box(Modifier.size(14.dp))
@@ -341,14 +344,14 @@ private fun Heading(text: String) = Txt(text, Modifier.padding(top = 18.dp, bott
 
 /** Opens from the version number in the settings, and by itself after an update. */
 @Composable
-internal fun News() = Dialog({ App.news = false }) {
-    Sized {
-        val shape = RoundedCornerShape(16.dp)
-        val height = LocalConfiguration.current.screenHeightDp * .8f * 100 / App.display
-        Column(Modifier.fillMaxWidth().heightIn(max = height.dp).clip(shape).background(look.bg).border(1.dp, look.line, shape)) {
+internal fun News(behind: Backdrop) {
+    BackHandler { App.news = false }
+    val close = t("Tutup", "Close")
+    Box(Modifier.fillMaxSize().background(Color.Black.copy(alpha = .28f)).pointerInput(Unit) { detectTapGestures { App.news = false } }.safeDrawingPadding().padding(20.dp), Alignment.Center) {
+        Column(Modifier.widthIn(max = 520.dp).fillMaxWidth().fillMaxHeight(.84f).pointerInput(Unit) { detectTapGestures { } }.floating(behind, 28.dp, 24.dp, .84f)) {
             Row(Modifier.padding(start = 16.dp, end = 4.dp), verticalAlignment = Alignment.CenterVertically) {
                 Txt(t("Yang baru", "What’s new"), Modifier.weight(1f), 1.05f, bold = true)
-                IconButton(I.CLOSE, t("Tutup", "Close")) { App.news = false }
+                IconButton(I.CLOSE, close) { App.news = false }
             }
             Line()
             val versions = texts("RELEASES").pairs()
@@ -459,6 +462,6 @@ internal fun ReportScreen() = Scroll {
 @Composable
 private fun Field(label: String, value: String, single: Boolean = true, onChange: (String) -> Unit) {
     Txt(label, Modifier.padding(top = 12.dp, bottom = 4.dp), .86f, look.muted)
-    BasicTextField(value, onChange, Modifier.fillMaxWidth().heightIn(min = if (single) 44.dp else 130.dp).border(1.dp, look.line, RoundedCornerShape(8.dp)).padding(11.dp).semantics { contentDescription = label },
+    BasicTextField(value, onChange, Modifier.fillMaxWidth().heightIn(min = if (single) 44.dp else 130.dp).glass(CARD).padding(horizontal = 14.dp, vertical = 11.dp).semantics { contentDescription = label },
         textStyle = style(), singleLine = single, cursorBrush = SolidColor(look.accent))
 }

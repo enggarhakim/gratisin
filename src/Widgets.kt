@@ -143,8 +143,8 @@ internal fun Line() = Box(Modifier.fillMaxWidth().height(1.dp).background(look.l
 
 @Composable
 internal fun MainButton(text: String, icon: String? = null, enabled: Boolean = true, onClick: () -> Unit) =
-    Row(Modifier.padding(top = 12.dp, bottom = 6.dp).fillMaxWidth().heightIn(min = 46.dp).clip(RoundedCornerShape(8.dp))
-        .background(look.accent.copy(alpha = if (enabled) 1f else .5f)).clickable(enabled, role = Role.Button, onClick = onClick).padding(10.dp),
+    Row(Modifier.padding(top = 12.dp, bottom = 6.dp).fillMaxWidth().heightIn(min = 48.dp)
+        .glass(CARD, look.accent.copy(alpha = if (enabled) 1f else .5f)).clickable(enabled, role = Role.Button, onClick = onClick).padding(10.dp),
         Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally), Alignment.CenterVertically) {
         Txt(text, color = look.on, bold = true)
         if (icon != null) Icon(icon, look.on)
@@ -168,12 +168,12 @@ internal fun Entry(title: String, note: String = "", onClick: (() -> Unit)? = nu
 /** A row of choices of which one is active. Wide ones continue on a second row when large text does not fit. */
 @Composable
 internal fun <T> Choice(options: List<Pair<T, String>>, value: T, modifier: Modifier = Modifier, wide: Boolean = false, onPick: (T) -> Unit) =
-    FlowRow(modifier.clip(RoundedCornerShape(7.dp)).border(1.dp, look.line, RoundedCornerShape(7.dp))) {
+    FlowRow(modifier.glass()) {
         for ((v, name) in options) Pill(name, v == value, if (wide) Modifier.weight(1f) else Modifier) { onPick(v) }
     }
 @Composable
 private fun Pill(name: String, active: Boolean, modifier: Modifier, onClick: () -> Unit) =
-    Box(modifier.background(if (active) look.accent else Color.Transparent).clickable(onClick = onClick).semantics { selected = active }
+    Box(modifier.clip(PILL).background(if (active) look.accent else Color.Transparent).clickable(onClick = onClick).semantics { selected = active }
         .heightIn(min = 38.dp).padding(horizontal = 9.dp), Alignment.Center) {
         Txt(name, size = .86f, color = if (active) look.on else look.ink, lines = 1)
     }
@@ -217,7 +217,10 @@ internal fun Slider(name: String, value: Int, range: IntRange, onPick: (Int) -> 
             val x = edge + (size.width - 2 * edge) * (value - range.first) / (range.last - range.first)
             drawLine(rest, Offset(edge, y), Offset(size.width - edge, y), 4.dp.toPx(), StrokeCap.Round)
             drawLine(accent, Offset(edge, y), Offset(x, y), 4.dp.toPx(), StrokeCap.Round)
-            drawCircle(accent, edge, Offset(x, y))
+            // A drop of glass around a solid core.
+            drawCircle(accent.copy(alpha = .30f), edge * 1.35f, Offset(x, y))
+            drawCircle(accent, edge * .8f, Offset(x, y))
+            drawCircle(Color.White.copy(alpha = .7f), edge * 1.35f, Offset(x, y), style = Stroke(1.dp.toPx()))
         }
         IconButton(I.PLUS, name + t(", besarkan", ", larger"), enabled = value < range.last) { set(value + STEP) }
     }
@@ -226,7 +229,7 @@ private const val STEP = 5
 private val KNOB = 10.dp
 
 @Composable
-internal fun Toggle(on: Boolean) = Box(Modifier.size(44.dp, 26.dp).clip(CircleShape).background(if (on) look.accent else look.line).padding(3.dp)) {
+internal fun Toggle(on: Boolean) = Box(Modifier.size(44.dp, 26.dp).clip(CircleShape).background(if (on) look.accent else look.line).border(1.dp, Color.White.copy(alpha = .18f), CircleShape).padding(3.dp)) {
     Box(Modifier.offset(x = if (on) 18.dp else 0.dp).size(20.dp).clip(CircleShape).background(if (on) look.on else look.ink))
 }
 
@@ -270,7 +273,7 @@ private object Pictures {
 internal fun Art(url: String, icon: String, width: Int, modifier: Modifier) {
     val context = LocalContext.current
     val picture by key(url) { produceState(Pictures.known(url, width)) { if (value == null) value = Pictures.load(context, url, width) } }
-    Box(modifier.clip(RoundedCornerShape(7.dp)).background(look.card), Alignment.Center) {
+    Box(modifier.clip(RoundedCornerShape(12.dp)).background(look.card), Alignment.Center) {
         picture?.let { Image(it, null, Modifier.fillMaxSize(), contentScale = ContentScale.Crop) } ?: Icon(icon, look.muted)
     }
 }

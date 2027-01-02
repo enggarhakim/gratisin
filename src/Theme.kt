@@ -26,7 +26,7 @@ internal val ACCENTS = linkedMapOf(
     "mint" to (0xff91d8b6 to 0xff116b4e), "lime" to (0xffb9dd62 to 0xff4c6600), "cyan" to (0xff68d0e2 to 0xff006475), "blue" to (0xff93bdfc to 0xff1d58ad),
     "violet" to (0xffc4acfb to 0xff6440b0), "pink" to (0xfff29ac3 to 0xffa3306a), "orange" to (0xfffbab74 to 0xff944400), "amber" to (0xffefc452 to 0xff735400))
 /** name: label, file in assets */
-internal val FONTS = linkedMapOf("inter" to ("Inter" to "Inter"), "atkinson" to ("Atkinson Hyperlegible" to "Atkinson"),
+internal val FONTS = linkedMapOf("inter" to ("Inter" to "Inter"),
     "jakarta" to ("Plus Jakarta Sans" to "Jakarta"), "cousine" to ("Cousine" to "Cousine"))
 
 /** Percentages the two size sliders offer, in steps of five. */
@@ -43,6 +43,8 @@ internal fun family(assets: AssetManager, name: String): FontFamily = families.g
 
 internal class Look(val light: Boolean, val bg: Color, val card: Color, val line: Color, val ink: Color, val muted: Color, val good: Color, val bad: Color,
     val accent: Color, val font: FontFamily) {
+    /** The color of glass that lies on the background. */
+    val glass = if (light) Color.White.copy(alpha = .55f) else Color.White.copy(alpha = .07f)
     val on = if (light) Color.White else Color(0xff17191c)
 }
 internal val LocalLook = compositionLocalOf<Look> { error("No look") }
