@@ -182,7 +182,10 @@ try:
     if 'permissioncontroller' not in activity().lower():
         sys.exit('Izin notifikasi tidak ditanyakan')
     adb('shell', 'pm', 'grant', APP, 'android.permission.POST_NOTIFICATIONS')
-    adb('shell', 'input', 'keyevent', 'BACK')
+    time.sleep(2)
+    # Pertanyaannya bisa tertutup sendiri begitu izinnya diberikan. Tombol kembali lalu akan menutup aplikasinya.
+    if 'permissioncontroller' in activity().lower():
+        adb('shell', 'input', 'keyevent', 'BACK')
     adb('shell', 'cmd', 'jobscheduler', 'run', '-f', APP, '42')
     for _ in range(20):
         if 'sudah tersedia' in adb('shell', 'dumpsys', 'notification', '--noredact'):
@@ -190,6 +193,11 @@ try:
         time.sleep(3)
     else:
         sys.exit('Notifikasi versi baru tidak muncul')
+    # Mengetuk notifikasinya harus langsung membuka halaman Pembaruan.
+    adb('shell', 'input', 'keyevent', 'HOME')
+    adb('shell', 'cmd', 'statusbar', 'expand-notifications')
+    time.sleep(3)
+    shot('10-notifikasi-versi')
     print('--- PEMBARUAN', tap(r'^Versi .* sudah tersedia'))
     wait(r'^Unduh dari GitHub$')
     shot('10-pembaruan')
