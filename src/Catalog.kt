@@ -19,6 +19,7 @@ import android.os.SystemClock
 import android.util.Log
 import org.json.JSONArray
 import org.json.JSONObject
+import java.io.File
 import java.io.IOException
 import java.util.concurrent.Callable
 import java.util.concurrent.ExecutionException
@@ -34,7 +35,8 @@ class Catalog : JobService() {
     override fun onStartJob(params: JobParameters): Boolean {
         active = params
         thread {
-            try { load(this, enabled(this)) } catch (e: Exception) { Log.w("Gratisin", "Refresh failed: $e") }
+            // Without notifications nobody sees the result: the list is refreshed when the app opens.
+            if (enabled(this)) try { load(this, true) } catch (e: Exception) { Log.w("Gratisin", "Refresh failed: $e") }
             Updater.announce(this)
             Handler(Looper.getMainLooper()).post { if (active === params) { active = null; jobFinished(params, false) } }
         }
@@ -51,9 +53,37 @@ class Catalog : JobService() {
         private fun SharedPreferences.json(key: String) = JSONObject(getString(key, null) ?: "{}")
         private fun SharedPreferences.save(key: String, value: Any) = edit().putString(key, value.toString()).apply()
 
-        /** Adds the page each GamerPower link opens. Known answers are kept, so later refreshes only check new offers. */
-        private fun resolve(p: SharedPreferences, items: JSONArray): JSONArray {
+        // The lists are files of their own. Preferences are read before the first frame, so those stay small.
+        private const val SERVER = "server.json"
+        /** What was shown last, only while that is not the gathered list itself. */
+        private const val MIXED = "mixed.json"
+        private val FILES = Any()
+
+        private fun read(c: Context, name: String): JSONObject? = synchronized(FILES) {
+            try { JSONObject(File(c.filesDir, name).readText()) } catch (e: Exception) { null }
+        }
+        /** The old file stays when writing fails. */
+        private fun write(c: Context, name: String, text: String): Boolean = synchronized(FILES) {
+            val part = File(c.filesDir, "$name.part")
+            try { part.writeText(text); part.renameTo(File(c.filesDir, name)) } catch (e: IOException) { part.delete(); false }
+        }
+        /** Up to 4.2 the lists were kept in the preferences. */
+        private fun move(c: Context) = synchronized(FILES) {
+            val p = prefs(c)
+            if (p.contains("central") || p.contains("shown") || p.contains("source0")) {
+                p.getString("central", null)?.let { write(c, SERVER, it) }
+                p.getString("shown", null)?.let { write(c, MIXED, it) }
+                p.edit().remove("central").remove("shown").remove("source0").apply()
+            }
+        }
+
+        /** Adds the page each GamerPower link opens. Known answers are kept, so later refreshes only check new offers. last is the gathered list, which knows most of them. */
+        private fun resolve(p: SharedPreferences, items: JSONArray, last: JSONObject?): JSONArray {
             val known = p.json("links")
+            for (group in last?.optJSONArray("items")?.objects().orEmpty()) for (o in group.optJSONArray("offers")?.objects().orEmpty()) {
+                val url = o.str("open_giveaway_url") ?: continue
+                if (!known.has(url)) o.str("link")?.let { known.put(url, it) }
+            }
             val kept = JSONObject()
             val pool = Executors.newFixedThreadPool(8)
             val pending = HashMap<String, Future<String>>()
@@ -106,32 +136,36 @@ class Catalog : JobService() {
             }
         }
 
-        /** The list gathered on GitHub. */
-        private fun central(p: SharedPreferences): JSONObject {
+        /** The list gathered on GitHub. Only downloaded when it changed. */
+        private fun central(c: Context, p: SharedPreferences): JSONObject {
             val now = System.currentTimeMillis()
-            val feed = JSONObject(Remote.get(Config.FEED + "?t=" + now / 300000))
+            val last = read(c, SERVER)
+            val fresh = Remote.changed(Config.FEED, if (last == null) null else p.getString("etag", null))
+            val feed = if (fresh == null) last!! else JSONObject(fresh.first)
             val made = feed.getLong("generated")
             if (feed.getInt("v") != 1 || feed.getJSONArray("items").length() == 0) throw IOException("Feed is empty")
             feed.getJSONObject("status").put("Server", JSONObject().put("ok", true).put("tried", now).put("synced", made).put("changed", made))
-            p.save("central", feed)
+            // The tag may only describe the file that is really there.
+            if (fresh != null && write(c, SERVER, feed.toString())) p.edit().putString("etag", fresh.second).apply()
             return feed
         }
 
         /** Straight from GamerPower, for when the gathered list is unavailable or late. late is that list, or null. */
-        private fun direct(p: SharedPreferences, late: JSONObject?): JSONObject {
+        private fun direct(c: Context, p: SharedPreferences, late: JSONObject?): JSONObject {
+            val last = read(c, SERVER)
             val pool = Executors.newFixedThreadPool(2)
             val rate = pool.submit(Callable { exchange(p) })
             val offers = pool.submit(Callable {
-                resolve(p, Core.gamerpower(Remote.get("https://www.gamerpower.com/api/giveaways")) ?: throw IOException("Unreadable list"))
+                resolve(p, Core.gamerpower(Remote.get("https://www.gamerpower.com/api/giveaways")) ?: throw IOException("Unreadable list"), last)
             })
             pool.shutdown()
             val failed = JSONArray()
             val list = try {
-                offers.get(48, TimeUnit.SECONDS).also { p.save("source0", it); mark(p, "GamerPower", it.toString()) }
+                offers.get(48, TimeUnit.SECONDS).also { mark(p, "GamerPower", it.toString()) }
             } catch (e: Exception) {
                 failed.put("GamerPower")
                 mark(p, "GamerPower", null)
-                JSONArray(p.getString("source0", "[]"))
+                JSONArray()
             }
             val fx = try { rate.get(2500, TimeUnit.MILLISECONDS) } catch (e: Exception) { p.json("fx") }
             pool.shutdownNow()
@@ -139,8 +173,7 @@ class Catalog : JobService() {
             val status = p.json("status")
             if (late != null) status.put("Server", late.getJSONObject("status").getJSONObject("Server"))
             // Nothing fresh at all: the last gathered list is more complete than the last direct one.
-            val last = p.getString("central", null)?.let { JSONObject(it) }
-            if (failed.length() > 0 && last != null) return last.put("status", status).put("failed", failed)
+            if (failed.length() > 0) (last ?: read(c, MIXED))?.let { return it.put("status", status).put("failed", failed) }
             // The other sources are only on the gathered list, so keep their last offers for two days.
             val times = JSONObject()
             val rest = JSONArray()
@@ -161,24 +194,26 @@ class Catalog : JobService() {
         }
 
         @Synchronized fun load(c: Context, notify: Boolean): JSONObject {
+            move(c)
             val p = prefs(c)
-            var feed = try { central(p) } catch (e: Exception) { Log.w("Gratisin", "Feed unavailable: $e"); null }
+            var feed = try { central(c, p) } catch (e: Exception) { Log.w("Gratisin", "Feed unavailable: $e"); null }
             val gathered = feed != null && System.currentTimeMillis() - feed.getLong("generated") < LATE
-            if (feed == null || !gathered) feed = direct(p, feed)
+            if (feed == null || !gathered) feed = direct(c, p, feed)
             val before = p.getStringSet("products", null)
             val current = feed.getJSONArray("items").objects().mapTo(HashSet()) { it.getString("key") }
             val fresh = if (before == null) 0 else current.count { it !in before }
             if (current.isNotEmpty()) {
                 // An incomplete list must not make the missing offers look new next time.
                 if (before != null && (feed.getJSONArray("failed").length() > 0 || !gathered)) current += before
-                p.edit().putStringSet("products", current).putString("shown", feed.toString()).apply()
+                p.edit().putStringSet("products", current).apply()
+                if (gathered) synchronized(FILES) { File(c.filesDir, MIXED).delete() } else write(c, MIXED, feed.toString())
             }
             if (notify && fresh > 0) post(c, 42, "$fresh " + if (p.getBoolean("en", false)) "new offers to explore" else "promo gratis baru")
             return feed
         }
 
         /** What load() returned last, for showing before the first refresh. */
-        fun saved(c: Context): JSONObject? = try { prefs(c).getString("shown", null)?.let { JSONObject(it) } } catch (e: Exception) { null }
+        fun saved(c: Context): JSONObject? { move(c); return read(c, MIXED) ?: read(c, SERVER) }
 
         private fun manager(c: Context) = c.getSystemService(NOTIFICATION_SERVICE) as NotificationManager
         fun allowed(c: Context): Boolean {
@@ -189,7 +224,7 @@ class Catalog : JobService() {
         fun enabled(c: Context) = prefs(c).getBoolean("on", false) && allowed(c)
         fun toggle(c: Context, on: Boolean) = prefs(c).edit().putBoolean("on", on && allowed(c)).apply()
 
-        /** Refreshes and looks for app updates about every six hours, also without notifications. */
+        /** Looks for app updates about every six hours, and for new offers when notifications are on. */
         fun schedule(c: Context) {
             val jobs = c.getSystemService(JOB_SCHEDULER_SERVICE) as JobScheduler
             if (jobs.allPendingJobs.any { it.id == 42 }) return

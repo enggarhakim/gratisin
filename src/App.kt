@@ -32,13 +32,15 @@ internal class Offer(o: JSONObject) {
     val store = o.str("store")
     val link = o.str("link") ?: o.str("open_giveaway_url").orEmpty()
     val image = o.str("image") ?: o.str("thumbnail").orEmpty()
+    /** A smaller picture for the list. */
+    val thumbnail = o.str("thumbnail")?.ifEmpty { null } ?: image
     val publisher = o.str("publisher").orEmpty()
     val description = o.str("description").orEmpty().trim()
     val instructions = o.str("instructions").orEmpty().trim()
     val tags = o.optJSONArray("tags")?.let { a -> List(a.length()) { a.getString(it) } }.orEmpty()
-    val dollars = Regex("""^\$(\d+(?:\.\d+)?)$""").find(o.str("worth").orEmpty().trim())?.groupValues?.get(1)?.toDouble() ?: 0.0
+    val dollars = PRICE.find(o.str("worth").orEmpty().trim())?.groupValues?.get(1)?.toDouble() ?: 0.0
     /** Last day as yyyy-MM-dd, or empty. */
-    val ends = o.str("end_date").orEmpty().let { if (Regex("^20\\d\\d-\\d\\d-\\d\\d").containsMatchIn(it)) it.take(10) else "" }
+    val ends = o.str("end_date").orEmpty().let { if (DATE.containsMatchIn(it)) it.take(10) else "" }
     private val exact = o.str("ends")?.let(::instant)
     val name = title.replace(SUFFIX, "")
     val mobile = platforms == "Google Play" || platforms == "App Store"
@@ -47,6 +49,8 @@ internal class Offer(o: JSONObject) {
     fun active(now: Long, today: String) = exact?.let { it > now } ?: (ends.isEmpty() || ends >= today)
 
     companion object {
+        private val PRICE = Regex("""^\$(\d+(?:\.\d+)?)$""")
+        private val DATE = Regex("^20\\d\\d-\\d\\d-\\d\\d")
         private val SUFFIX = Regex("""\s*(\((Epic Games( Store)?|Steam|GOG|Itch\.?io|IndieGala|Mobile)\) )?((Steam|Key|DLC) )*Giveaway$""", RegexOption.IGNORE_CASE)
         fun instant(s: String): Long? = try {
             SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss", Locale.US).apply { timeZone = TimeZone.getTimeZone("UTC") }.parse(s.take(19))?.time
@@ -103,7 +107,10 @@ internal object App {
 
     val draft = Draft()
 
-    private var groups by mutableStateOf(emptyList<List<Offer>>())
+    var groups by mutableStateOf(emptyList<List<Offer>>())
+        private set
+    /** When the gathered list in groups was made, or 0 for any other list. */
+    private var made = 0L
     var soon by mutableStateOf(emptyList<Soon>())
         private set
     var rate by mutableStateOf(0.0)
@@ -178,7 +185,7 @@ internal object App {
         if (started) return
         started = true
         scope.launch {
-            withContext(Dispatchers.IO) { Catalog.saved(context) }?.let(::show)
+            withContext(Dispatchers.IO) { Catalog.saved(context) }?.let { show(it) }
             load()
         }
         if (auto || disk.contains("allow")) checkUpdate()
@@ -208,8 +215,12 @@ internal object App {
             busy = false
         }
     }
-    private fun show(feed: JSONObject) {
-        groups = feed.getJSONArray("items").objects().map { g -> g.getJSONArray("offers").objects().map(::Offer) }
+    private suspend fun show(feed: JSONObject) {
+        val stamp = feed.optLong("generated")
+        if (stamp == 0L || stamp != made) {
+            groups = withContext(Dispatchers.Default) { feed.getJSONArray("items").objects().map { g -> g.getJSONArray("offers").objects().map(::Offer) } }
+            made = stamp
+        }
         soon = feed.optJSONArray("upcoming")?.objects().orEmpty().mapNotNull {
             Soon(it.str("title").orEmpty(), it.str("image").orEmpty(), Offer.instant(it.str("start").orEmpty()) ?: return@mapNotNull null, Offer.instant(it.str("end").orEmpty()) ?: return@mapNotNull null)
         }
