@@ -1,5 +1,5 @@
 """Tes pengumpul data tanpa internet. Pakai: python3 -m unittest discover tools"""
-import http.server, os, sys, threading, unittest
+import http.server, json, os, sys, threading, unittest
 from datetime import datetime, timedelta, timezone
 from unittest import mock
 
@@ -69,6 +69,14 @@ class Landing(unittest.TestCase):
         with mock.patch.object(collect, 'get', return_value=''), mock.patch.object(collect, 'parse', return_value=collect.json.dumps(rows)), \
                 mock.patch.object(collect, 'landing', side_effect=found.get):
             self.assertEqual([i['id'] for i in collect.gamerpower({})], ['gp-0', 'gp-2'])
+
+class Alert(unittest.TestCase):
+    def test_reads_relay_address_from_app(self):
+        with mock.patch.dict(os.environ, {'ALERTS': '1'}), mock.patch.object(collect.urllib.request, 'urlopen') as send:
+            collect.alert('AppSales', 'OSError: mati')
+        sent = send.call_args.args[0]
+        self.assertTrue(sent.full_url.startswith('https://script.google.com/macros/s/'))
+        self.assertEqual(json.loads(sent.data)['title'], 'Sumber AppSales bermasalah')
 
 if __name__ == '__main__':
     unittest.main()
