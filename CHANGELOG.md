@@ -1,5 +1,13 @@
 # Riwayat perubahan
 
+## 4.3
+
+- Aplikasi lebih ringan saat dibuka. Daftar promo tidak lagi ikut dibaca sebelum layar pertama muncul.
+- Daftar promo hanya diunduh kalau isinya berubah, dan gambar di daftar memakai versi yang lebih kecil.
+- Kalau server data terlambat, aplikasi memakai tautan yang sudah diketahui dan hanya mengecek promo baru.
+- Kalau notifikasi dimatikan, daftar promo tidak lagi diunduh di latar belakang.
+- Ukuran APK turun dari 1,4 MB menjadi 1,3 MB karena font Ubuntu dikecilkan.
+
 ## 4.2
 
 - Menu Pengaturan sekarang berupa kotak ikon dengan nama di bawahnya, dalam empat kelompok: Tampilan, Promo, Aplikasi, dan Bantuan.

@@ -21,7 +21,7 @@ Steam, Epic Games, Google Play, dan toko lain sering menggratiskan game atau apl
 - Ada notifikasi kalau muncul promo baru.
 - Deskripsinya otomatis diterjemahkan ke bahasa Indonesia.
 - Tema, warna, dan huruf bisa kamu ganti sendiri.
-- Tanpa akun, iklan, atau pelacak. Ukuran APK-nya cuma sekitar 1,4 MB.
+- Tanpa akun, iklan, atau pelacak. Ukuran APK-nya cuma sekitar 1,3 MB.
 
 ## Cara memasang
 
