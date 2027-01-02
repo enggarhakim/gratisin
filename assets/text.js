@@ -1,5 +1,11 @@
 // Longer texts. Each pair is [Indonesia, English].
 const RELEASES=[
+ ['4.3',[
+  ['Aplikasi lebih ringan saat dibuka. Daftar promo tidak lagi ikut dibaca sebelum layar pertama muncul.','The app has less to do when it opens. The offer list is no longer read before the first screen appears.'],
+  ['Daftar promo hanya diunduh kalau isinya berubah, dan gambar di daftar memakai versi yang lebih kecil.','The offer list is only downloaded when it changed, and the list uses smaller pictures.'],
+  ['Kalau server data terlambat, aplikasi memakai tautan yang sudah diketahui dan hanya mengecek promo baru.','When the data server is late, the app reuses the links it already knows and only checks new offers.'],
+  ['Kalau notifikasi dimatikan, daftar promo tidak lagi diunduh di latar belakang.','With notifications off, the offer list is no longer downloaded in the background.'],
+  ['Ukuran APK turun dari 1,4 MB menjadi 1,3 MB karena font Ubuntu dikecilkan.','The APK shrank from 1.4 MB to 1.3 MB because the Ubuntu font was cut down.']]],
  ['4.2',[
   ['Menu Pengaturan sekarang berupa kotak ikon dengan nama di bawahnya, dalam empat kelompok: Tampilan, Promo, Aplikasi, dan Bantuan.','Settings now shows icon squares with their names below, in four groups: Appearance, Offers, App, and Help.'],
   ['Tema, Huruf, dan Bahasa punya kotak sendiri, tidak lagi menumpuk di satu tempat.','Theme, Text, and Language each have their own square instead of sharing one long list.'],
@@ -106,7 +112,7 @@ const ABOUT=[
   ['Rates By Exchange Rate API','https://www.exchangerate-api.com',['Kurs dolar ke rupiah','US dollar to rupiah rate']],
   ['MyMemory','https://mymemory.translated.net/',['Terjemahan','Translation']]]],
  [['Font','Fonts'],[
-  ['Ubuntu','/UFL.txt','Ubuntu Font Licence 1.0'],
+  ['Ubuntu derivative Gratisin','/UFL.txt','Ubuntu Font Licence 1.0'],
   ['Inter','/Inter-OFL.txt','SIL Open Font License 1.1'],
   ['Atkinson Hyperlegible Next','/Atkinson-OFL.txt','SIL Open Font License 1.1'],
   ['Plus Jakarta Sans','/Jakarta-OFL.txt','SIL Open Font License 1.1'],
