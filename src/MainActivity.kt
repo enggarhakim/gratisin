@@ -136,7 +136,7 @@ private fun Root() {
             }
         }
         Box(Modifier.align(Alignment.BottomCenter).safeDrawingPadding().onSizeChanged { barHeight = it.height }.padding(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 10.dp)) {
-            Row(Modifier.widthIn(max = 420.dp).fillMaxWidth().floating(page, 32.dp, 10.dp, .70f).padding(5.dp)) {
+            Row(Modifier.widthIn(max = 420.dp).fillMaxWidth().floating(page, 32.dp, 10.dp, .70f, .25f).padding(5.dp)) {
                 val feed = App.page == Page.FEED || App.page == Page.DETAILS
                 Tab(I.GIFT, t("Gratis", "Free"), feed, Modifier.weight(1f)) { App.page = Page.FEED }
                 Tab(I.SETTINGS, t("Pengaturan", "Settings"), !feed, Modifier.weight(1f).spot("prefs")) { App.topic = null; App.page = Page.SETTINGS }

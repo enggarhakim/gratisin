@@ -6,6 +6,7 @@
 - Pengaturan sekarang tersusun ke bawah dalam satu daftar: Tampilan, Promo, Aplikasi, dan Bantuan. Pilihan yang aktif langsung terlihat di sebelah kanan.
 - Tiap menu dibuka di halamannya sendiri, tidak lagi menumpuk di atas Pengaturan.
 - Ukuran huruf dan ukuran tampilan diatur dengan slider, lengkap dengan contohnya.
+- Transparansi kacanya juga bisa diatur dengan slider, di menu Tema.
 - Versi dan lisensi ada di bagian paling bawah Pengaturan. Ketuk versinya untuk melihat yang baru.
 - Notifikasi versi baru bisa dinyalakan di menu Notifikasi, terpisah dari notifikasi promo. Ketuk notifikasinya untuk langsung membuka Pembaruan.
 - Di Android 13 ke atas, Gratisin meminta izin notifikasi sekali supaya kabar versi baru bisa muncul.

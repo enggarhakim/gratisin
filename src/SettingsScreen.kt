@@ -162,7 +162,22 @@ private fun Theme() {
             Box(Modifier.size(22.dp).clip(CircleShape).background(Color(if (look.light) colors.second else colors.first)))
         }
     }
+    Size(t("Transparansi kaca", "Glass transparency"), App.clear) { Slider(it, App.clear, CLEAR, { v -> App.changeClear(v) }) }
+    Sample()
+    if (App.clear != 50) Txt(t("Kembalikan ke 50%", "Reset to 50%"), Modifier.clickable(role = Role.Button) { App.changeClear(50) }.padding(vertical = 12.dp), color = look.accent)
     Box(Modifier.size(14.dp))
+}
+
+/** A pane of glass over colored dots, which show how much comes through. */
+@Composable
+private fun Sample() {
+    val dots = rememberBackdrop()
+    Box(Modifier.padding(vertical = 8.dp).fillMaxWidth().clip(CARD), Alignment.Center) {
+        Row(Modifier.fillMaxWidth().behindGlass(dots).background(look.bg).padding(vertical = 14.dp), Arrangement.SpaceEvenly) {
+            for (colors in ACCENTS.values.take(6)) Box(Modifier.size(44.dp, 64.dp).clip(CircleShape).background(Color(if (look.light) colors.second else colors.first)))
+        }
+        Box(Modifier.padding(horizontal = 22.dp).fillMaxWidth().floating(dots, 24.dp, 10.dp, .70f, .25f).padding(14.dp), Alignment.Center) { Txt(t("Contoh kaca", "Glass sample")) }
+    }
 }
 
 @Composable
@@ -348,7 +363,7 @@ internal fun News(behind: Backdrop) {
     BackHandler { App.news = false }
     val close = t("Tutup", "Close")
     Box(Modifier.fillMaxSize().background(Color.Black.copy(alpha = .28f)).pointerInput(Unit) { detectTapGestures { App.news = false } }.safeDrawingPadding().padding(20.dp), Alignment.Center) {
-        Column(Modifier.widthIn(max = 520.dp).fillMaxWidth().fillMaxHeight(.84f).pointerInput(Unit) { detectTapGestures { } }.floating(behind, 28.dp, 24.dp, .84f)) {
+        Column(Modifier.widthIn(max = 520.dp).fillMaxWidth().fillMaxHeight(.84f).pointerInput(Unit) { detectTapGestures { } }.floating(behind, 28.dp, 24.dp, .84f, .50f)) {
             Row(Modifier.padding(start = 16.dp, end = 4.dp), verticalAlignment = Alignment.CenterVertically) {
                 Txt(t("Yang baru", "What’s new"), Modifier.weight(1f), 1.05f, bold = true)
                 IconButton(I.CLOSE, close) { App.news = false }

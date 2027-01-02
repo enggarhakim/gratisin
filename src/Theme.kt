@@ -29,9 +29,11 @@ internal val ACCENTS = linkedMapOf(
 internal val FONTS = linkedMapOf("inter" to ("Inter" to "Inter"),
     "jakarta" to ("Plus Jakarta Sans" to "Jakarta"), "cousine" to ("Cousine" to "Cousine"))
 
-/** Percentages the two size sliders offer, in steps of five. */
+/** Percentages the two size sliders offer. Every slider moves in steps of five. */
 internal val TEXT_SIZES = 80..140
 internal val DISPLAY_SIZES = 80..125
+/** Percentages of the transparency slider. */
+internal val CLEAR = 0..100
 
 private val families = HashMap<String, FontFamily>()
 internal fun family(assets: AssetManager, name: String): FontFamily = families.getOrPut(name) {
@@ -42,9 +44,9 @@ internal fun family(assets: AssetManager, name: String): FontFamily = families.g
 }
 
 internal class Look(val light: Boolean, val bg: Color, val card: Color, val line: Color, val ink: Color, val muted: Color, val good: Color, val bad: Color,
-    val accent: Color, val font: FontFamily) {
+    val accent: Color, val font: FontFamily, val clear: Int) {
     /** The color of glass that lies on the background. */
-    val glass = if (light) Color.White.copy(alpha = .55f) else Color.White.copy(alpha = .07f)
+    val glass = Color.White.copy(alpha = if (light) veil(.95f, .55f, .12f, clear) else veil(.16f, .07f, .015f, clear))
     val on = if (light) Color.White else Color(0xff17191c)
 }
 internal val LocalLook = compositionLocalOf<Look> { error("No look") }
@@ -61,16 +63,16 @@ internal fun Sized(percent: Int = App.display, content: @Composable () -> Unit) 
 internal fun Themed(activity: ComponentActivity, content: @Composable () -> Unit) {
     val assets = LocalContext.current.assets
     val mode = if (App.mode == "system") (if (isSystemInDarkTheme()) "dim" else "light") else App.mode
-    val now = remember(mode, App.accent, App.font) {
+    val now = remember(mode, App.accent, App.font, App.clear) {
         val (dark, light) = ACCENTS.getValue(App.accent)
         val f = family(assets, App.font)
         when (mode) {
-            "light" -> Look(true, Color(0xfffaf9f7), Color(0xfff0eeea), Color(0xffd9d5ce), Color(0xff1d1c1a), Color(0xff625f59), Color(0xff24834a), Color(0xffc23a26), Color(light), f)
-            "oled" -> Look(false, Color.Black, Color(0xff0e0e0f), Color(0xff2b2b2d), Color(0xfff2f2f2), Color(0xffa6a6a8), Color(0xff5fbf7f), Color(0xffe8705c), Color(dark), f)
-            else -> Look(false, Color(0xff17191c), Color(0xff202327), Color(0xff34383d), Color(0xffe8e9eb), Color(0xffa3a8ae), Color(0xff5fbf7f), Color(0xffe8705c), Color(dark), f)
+            "light" -> Look(true, Color(0xfffaf9f7), Color(0xfff0eeea), Color(0xffd9d5ce), Color(0xff1d1c1a), Color(0xff625f59), Color(0xff24834a), Color(0xffc23a26), Color(light), f, App.clear)
+            "oled" -> Look(false, Color.Black, Color(0xff0e0e0f), Color(0xff2b2b2d), Color(0xfff2f2f2), Color(0xffa6a6a8), Color(0xff5fbf7f), Color(0xffe8705c), Color(dark), f, App.clear)
+            else -> Look(false, Color(0xff17191c), Color(0xff202327), Color(0xff34383d), Color(0xffe8e9eb), Color(0xffa3a8ae), Color(0xff5fbf7f), Color(0xffe8705c), Color(dark), f, App.clear)
         }
     }
-    LaunchedEffect(now) {
+    LaunchedEffect(now.bg) {
         val bg = now.bg.toArgb()
         val bars = if (now.light) SystemBarStyle.light(bg, 0xff1d1c1a.toInt()) else SystemBarStyle.dark(bg)
         activity.enableEdgeToEdge(bars, bars)

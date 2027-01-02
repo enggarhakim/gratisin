@@ -94,6 +94,9 @@ internal object App {
     /** Percent of the normal size of everything on the screen. */
     var display by mutableStateOf(100)
         private set
+    /** How transparent the glass is, in percent. */
+    var clear by mutableStateOf(50)
+        private set
     var pageSize by mutableStateOf(15)
         private set
     var order by mutableStateOf(emptyList<String>())
@@ -169,6 +172,7 @@ internal object App {
         val named = when (disk.getString("text", "")) { "small" -> 90; "large" -> 110; "largest" -> 125; else -> 100 }
         textSize = disk.getInt("textPercent", named).coerceIn(TEXT_SIZES)
         display = disk.getInt("display", 100).coerceIn(DISPLAY_SIZES)
+        clear = disk.getInt("clear", 50).coerceIn(CLEAR)
         pageSize = disk.getInt("size", 15)
         order = disk.getString("order", "")!!.split('|').filter { it in CATEGORIES }
         auto = disk.getBoolean("auto", true)
@@ -313,6 +317,7 @@ internal object App {
     fun changeFont(v: String) { font = v; put("font", v) }
     fun changeText(v: Int) { textSize = v; put("textPercent", v) }
     fun changeDisplay(v: Int) { display = v; put("display", v) }
+    fun changeClear(v: Int) { clear = v; put("clear", v) }
     fun changeSize(v: Int) { pageSize = v; current = 0; put("size", v) }
     fun changeOrder(v: List<String>) {
         order = if (v == CATEGORIES.keys.toList()) emptyList() else v

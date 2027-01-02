@@ -46,7 +46,7 @@ Versi berikutnya bisa dipasang dari **Pengaturan → Pembaruan**, dan pengaturan
 
 | Kelompok | Isi |
 |---|---|
-| Tampilan | Tema dan warna, jenis huruf, slider ukuran huruf dan tampilan, bahasa |
+| Tampilan | Tema dan warna, slider transparansi kaca, jenis huruf, slider ukuran huruf dan tampilan, bahasa |
 | Promo | Jumlah promo per halaman, urutan kategori, notifikasi promo dan versi baru, status sumber data |
 | Aplikasi | Pembaruan, bagikan, tentang |
 | Bantuan | Panduan, lapor & saran, privasi |

@@ -129,6 +129,13 @@ try:
     tap(r'^Pengaturan$')
     wait(r'^Lapor & saran$')
     shot('6-pengaturan')
+    tap(r'^Tema$')
+    for name, change in (('bening', 'besarkan'), ('pekat', 'kecilkan')):
+        for _ in range(10 if change == 'besarkan' else 20):
+            tap(r'^Transparansi kaca, ' + change + '$')
+        shot('6-kaca-' + name)
+    tap(r'^Kembalikan ke 50%$')
+    tap(r'^Kembali$')
     tap(r'^Huruf$')
     small = wait(r'^Jenis huruf$')[1]
     for _ in range(4):

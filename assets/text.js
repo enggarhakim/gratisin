@@ -5,6 +5,7 @@ const RELEASES=[
   ['Pengaturan sekarang tersusun ke bawah dalam satu daftar: Tampilan, Promo, Aplikasi, dan Bantuan. Pilihan yang aktif langsung terlihat di sebelah kanan.','Settings is now one list from top to bottom: Appearance, Offers, App, and Help. What you chose shows on the right.'],
   ['Tiap menu dibuka di halamannya sendiri, tidak lagi menumpuk di atas Pengaturan.','Each item opens on its own page instead of on top of Settings.'],
   ['Ukuran huruf dan ukuran tampilan diatur dengan slider, lengkap dengan contohnya.','Text size and display size have sliders, with a sample below them.'],
+  ['Transparansi kacanya juga bisa diatur dengan slider, di menu Tema.','A slider in the Theme menu also sets how transparent the glass is.'],
   ['Versi dan lisensi ada di bagian paling bawah Pengaturan. Ketuk versinya untuk melihat yang baru.','The version and license are at the very bottom of Settings. Tap the version to see what’s new.'],
   ['Notifikasi versi baru bisa dinyalakan di menu Notifikasi, terpisah dari notifikasi promo. Ketuk notifikasinya untuk langsung membuka Pembaruan.','New version notifications can be turned on under Notifications, separately from offers. Tapping one goes straight to Updates.'],
   ['Di Android 13 ke atas, Gratisin meminta izin notifikasi sekali supaya kabar versi baru bisa muncul.','On Android 13 and later, Gratisin asks once to send notifications so you hear about new versions.'],

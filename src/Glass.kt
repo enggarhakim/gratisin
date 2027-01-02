@@ -66,15 +66,20 @@ private fun rim() = Brush.linearGradient(
 @Composable
 internal fun Modifier.glass(shape: Shape = PILL, color: Color = look.glass) = clip(shape).background(color).border(1.dp, rim(), shape)
 
-/** Glass that floats over other content. tint is how much of its own color it has, so that text on it stays readable. */
+/** How opaque glass is at the chosen transparency: solid at 0, normal at 50, and least at 100. */
+internal fun veil(solid: Float, normal: Float, least: Float, clear: Int): Float =
+    if (clear <= 50) solid + (normal - solid) * clear / 50f else normal + (least - normal) * (clear - 50) / 50f
+
+/** Glass that floats over other content. tint is how much of its own color it normally has, and least how much it keeps so that text on it stays readable. */
 @Composable
-internal fun Modifier.floating(b: Backdrop, radius: Dp, blur: Dp, tint: Float): Modifier {
+internal fun Modifier.floating(b: Backdrop, radius: Dp, blur: Dp, tint: Float, least: Float): Modifier {
     val shape = RoundedCornerShape(radius)
-    if (Build.VERSION.SDK_INT < 31) return clip(shape).background(look.card.copy(alpha = .96f)).border(1.dp, rim(), shape)
+    // Without blur, text behind the glass would run through the text on it.
+    if (Build.VERSION.SDK_INT < 31) return clip(shape).background(look.card.copy(alpha = veil(1f, .96f, .88f, look.clear))).border(1.dp, rim(), shape)
     val pane = rememberGraphicsLayer()
     var at by remember { mutableStateOf(Offset.Zero) }
     val bg = look.bg
-    val color = (if (look.light) Color.White else look.card).copy(alpha = tint)
+    val color = (if (look.light) Color.White else look.card).copy(alpha = veil(1f, tint, least, look.clear))
     return onGloballyPositioned { at = it.positionInRoot() }.clip(shape).drawBehind {
         pane.renderEffect = effect(size.width, size.height, radius.toPx().coerceAtMost(size.minDimension / 2), blur.toPx())
         pane.record(size = size.toIntSize()) {
